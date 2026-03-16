@@ -185,7 +185,12 @@ Bu sayfalara erişmek için kullanıcının sisteme giriş yapmış olması gere
     *   **Takas Detay (`/app/market/:id`)**: Seçili takas ilanının tüm detaylarını gösteren sayfa.
 *   **Mesajlar (`/app/messages` & `/app/messages/:thread_id`)**: Kullanıcıların kendi aralarında özel ve gerçek zamanlı mesajlaşmasını sağlayan iletişim modülü.
 *   **Bildirimler (`/app/notifications`)**: Yeni mesajlar, talep güncellemeleri veya sistem duyuruları için bildirim merkezi ekranı.
-*   **Muhabbet (`/app/muhabbet`)**: Yapay zeka destekli (Gemini API) sohbet robotu ile etkileşime girilen asistan sayfası. Eğlenceli ve interaktif bir deneyim sunar.
+*   **Muhabbet (`/app/muhabbet`)**: Eğlenceli ve güvenli bir gerçek zamanlı sohbet mekanıdır.
+    *   **Çift Odalı Sistem**: Gelişmiş "Global Kanal" ve kullanıcı isimlerine çift tıklayarak açılan "Özel Sohbet" (Private Room) desteği. Üst bar üzerinden odalar arası hızlı geçiş yapılabilir.
+    *   **Anlık (Ephemeral) Medya**: Tıpkı Snapchat gibi, sayfa yenilendiğinde tamamen kaybolan medya paylaşımı.
+        *   **Görseller**: Canvas API ile istemci tarafında sıkıştırılmış maks. 400px genişliğinde görüntüler anlık yayınlanır (Lightbox destekli Neon tasarım).
+        *   **Sesli Mesaj**: MediaRecorder entegrasyonu ile mikrofon üzerinden 15 saniyelik kaydedilen ses paketleri doğrudan yayınlanır. Veritabanına (Storage veya Tablolara) hiçbir medya verisi kaydedilmez.
+    *   **Yapay Zeka Asistanı**: Global kanalda `@workigom` veya `/workigom` yazarak anında Gemini tabanlı sohbet robotunu çağırabilirsiniz.
 
 ## 🛠️ Kurulum ve Çalıştırma
 
