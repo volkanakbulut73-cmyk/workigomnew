@@ -1,73 +1,223 @@
-# React + TypeScript + Vite
+# Workigom
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+1. Proje Genel Bakış
 
-Currently, two official plugins are available:
+Workigom, kullanıcıların yemek kartı bakiyelerini paylaşmalarını veya yemek kartı olmayan kullanıcıların paylaşılan bu yemek kartlarıyla indirimli yemek yemelerini sağlayan, ayrıca bir takas pazarı sunan bir platformdur. Veritabanı Yapısı (Supabase)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+2. Uygulama, veri saklama ve kimlik doğrulama için Supabase kullanır.
 
-## React Compiler
+## 🗄️ SUPABASE TABLOLARI VE AÇIKLAMALAR 
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### `transactions` — Yemek Kartı Paylaşma İşlemleri Tablosu
+**Açıklama:**
+`transactions` tablosu, uygulamadaki yemek kartı paylaşma veya destekleme işlemlerinin tüm yaşam döngüsünü izlemek ve kaydetmek için kullanılır. Her satır bir işlemi (transaction) temsil eder ve işlemin başlatılmasından tamamlanmasına kadar olan meta veriyi, taraf bilgilerini, tutarı ve doğrulama verilerini içerir.
 
-## Expanding the ESLint configuration
+**Tablonun Amacı:**
+* Kullanıcıların başlattığı talepleri (seeker) ve bu talepleri destekleyen/ödeyen kullanıcıları (supporter) ilişkilendirerek transfer/ödeme mantığını modellemek.
+* İşlemin durumunu ve zamanlamasını izleyerek uygulama akışlarını (onay, QR doğrulama, tamamlama, iptal vb.) kontrol etmek.
+* İşlem maliyeti, destek yüzdesi ve QR tabanlı doğrulama gibi operasyonel verileri saklamak.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+**Kolonlar — Detaylı Açıklama ve Kullanım Notları:**
+*   **`id` (uuid):** Her işlemin benzersiz kimliği. Varsayılan `gen_random_uuid()`. Primary key.
+*   **`seeker_id` (uuid):** İşlemi başlatan (talep eden) kullanıcının ID'si. `auth.users` ile ilişkili. (NOT NULL). RLS: `seeker_id = auth.uid()`.
+*   **`supporter_id` (uuid):** İşlemi destekleyen veya ödemeyi yapan kullanıcı. Destekçi yoksa NULL olabilir.
+*   **`amount` (numeric(12,2)):** İşlem tutarı (para değeri). Kısıt: `CHECK (amount >= 0)`.
+*   **`listing_title` (text):** İşlemle ilişkili açıklayıcı başlık / ilan başlığı.
+*   **`status` (text):** İşlemin durumu (ör. `pending`, `awaiting_qr`, `confirmed`, `completed`, `cancelled`, `failed`).
+*   **`support_percentage` (integer):** Supporter tarafından üstlenilen yüzdelik pay (0–100). Kısıt: `CHECK (support_percentage >= 0 AND support_percentage <= 100)`.
+*   **`qr_url` (text):** İşleme ait QR kodu ya da doğrulama görselinin depolandığı URL.
+*   **`created_at` (timestamptz):** Oluşturulma zamanı. Varsayılan `now()`.
+*   **`qr_uploaded_at` (timestamptz):** Eğer QR görseli yüklendiyse yükleme zamanı.
+*   **`completed_at` (timestamptz):** İşlemin tamamlandığı zaman. Sadece `status = 'completed'` olduğunda dolu olmalıdır.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+**Güvenlik / RLS Önerileri:**
+*   **SELECT:** Yalnızca `seeker_id` veya `supporter_id` giriş yapan kullanıcıya eşitse görebilsin.
+*   **INSERT:** Yalnızca `seeker_id = auth.uid()` olarak oluşturulabilir.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+________________________________________
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### `channel_messages` — Kanal Mesajları Tablosu
+**Açıklama:**
+Uygulamanın gerçek zamanlı iletişim (kanal/chat) sistemi için gönderilmiş tüm broadcast/mesaj verilerini saklar.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+**Tablonun Amacı:**
+Kanallara gönderilen mesajların kalıcı kaydını tutmak, arşivleme, moderasyon ve broadcast.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+**Beklenen Sütunlar:**
+*   **`id` (uuid):** Primary key.
+*   **`channel` (text):** Mesajın gönderildiği kanal/topic (ör. `room:123:messages`). (NOT NULL).
+*   **`sender_id` (uuid):** Mesajı gönderen kullanıcının ID'si (NOT NULL).
+*   **`event` (text):** Mesaj türü (ör. `message_created`, `system`).
+*   **`payload` (jsonb):** Mesaj içeriği (text, attachments, vb.).
+*   **`is_system` (boolean):** Sistem tarafından gönderilmiş mesaj mı?
+*   **`created_at` (timestamptz):** Gönderilme zamanı.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+________________________________________
+
+### `kv_store_07936b35` — Key-Value Depolama Tablosu
+**Açıklama:**
+Uygulama içinde küçük yapılandırma, önbellek, tekil anahtar-değer çiftleri veya durumu (state) saklamak için kullanılan bir KV tablosudur.
+
+**Beklenen Sütunlar:**
+*   **`key` (text):** Unique anahtar.
+*   **`value` (jsonb):** Anahtarın değeri.
+*   **`namespace` (text):** Kapsam sınırlaması, örneğin aynı `key` farklı `namespace`'ler içinde kullanılabilir.
+*   **`ttl` (timestamptz):** Geçerlilik süresi (expire).
+
+________________________________________
+
+### `messages` — Mesajlar (Genel Mesajlaşma) Tablosu
+**Açıklama:**
+Tekil 1:1 ya da genel uygulama içi mesajlaşma (örn. direkt mesajlar) saklanır. 
+
+**Beklenen Sütunlar:**
+*   **`id` (uuid):** Primary key.
+*   **`conversation_id` (uuid):** Konuşma id referansı (opsiyonel).
+*   **`sender_id` (uuid):** Gönderen.
+*   **`recipient_id` (uuid) / `recipient_group` (jsonb):** Alıcı(lar).
+*   **`content` (text) / `payload` (jsonb):** Mesaj metni veya objesi.
+*   **`read_at` (timestamptz):** Okuma zamanı.
+*   **`is_deleted` (boolean):** Soft delete mekanizması için.
+
+________________________________________
+
+### `notifications` — Bildirimler Tablosu
+**Açıklama:**
+Uygulama içi, push veya e-posta bildirimlerini saklar. 
+
+**Beklenen Sütunlar:**
+*   **`id` (uuid)**
+*   **`user_id` (uuid):** Hedef kullanıcı (NOT NULL).
+*   **`type` (text):** Bildirim cinsi (ör. `new_message`).
+*   **`payload` (jsonb):** Bildirim verisi (title, body).
+*   **`channel` (text):** Gönderim kanalı (`'push' | 'email' | 'in_app'`).
+*   **`status` (text):** Durum (`'pending'`, `'sent'`, `'delivered'`, `'failed'`).
+*   **`read_at` (timestamptz):** Görülme zamanı.
+
+________________________________________
+
+### `profiles` — Kullanıcı Profilleri Tablosu
+**Açıklama:**
+`auth.users` tablosuna bağlı kullanıcıya dair profil bilgilerini (ad, soyad, avatar, bio) tutar.
+
+**Beklenen Sütunlar:**
+*   **`id` (uuid):** `auth.users.id` (Primary Key).
+*   **`full_name` (text), `display_name` (text)**
+*   **`avatar_url` (text)**
+*   **`bio` (text)**
+*   **`role` (text):** Opsiyonel, kullanıcı yetki seviyesi.
+*   **`preferences` (jsonb):** Özel ayarları.
+
+________________________________________
+
+### `role_grantors` — Rol Yetkilendirenler Tablosu
+**Açıklama:**
+Kimin kime hangi rolü atayabildiğini takip eder.
+
+**Beklenen Sütunlar:**
+*   **`id` (uuid)**
+*   **`granter_id` (uuid):** Yetkiyi veren.
+*   **`grantee_id` (uuid):** Yetkiyi alan.
+*   **`role` (text):** Atanan rol.
+*   **`scope_type` (text) / `scope_id` (uuid):** Rolün kısıtlandığı alan.
+
+________________________________________
+
+### `swap_listings` — Takas/Paylaşım İlanları Tablosu
+**Açıklama:**
+Kullanıcıların takas veya değiş tokuş yapabileceği pazar yeri ilanlarını tutar.
+
+**Beklenen Sütunlar:**
+*   **`id` (uuid)**
+*   **`owner_id` (uuid):** İlan sahibi (NOT NULL).
+*   **`title` (text), `description` (text)**
+*   **`price` (numeric) / `trade_for` (jsonb):** İstenen/teklif edilen bedel.
+*   **`status` (text):** `'active', 'closed', 'cancelled'`.
+*   **`images` (jsonb):** Görsel URL'leri.
+
+________________________________________
+
+### `transactions_archive` — İşlemler Arşiv Tablosu
+**Açıklama:**
+`transactions` tablosundaki artık değişmeyecek, tamamlanmış ve arşivlenmesi gereken kayıtların taşındığı ve uygulamanın hızını koruyan ana arşiv tablosu. `archived_at` alanı da barındırır.
+
+________________________________________
+
+### `user_roles` — Kullanıcı Rolleri Tablosu
+**Açıklama:**
+Hangi kullanıcının sistem içinde hangi RBAC (Role-Based Access Control) yetkilendirmelerine (`'admin'`, `'moderator'`, `'user'`) sahip olduğunu işaretler. Tablo içi duplicate rollerin oluşması engellenmelidir.
+
+
+
+## 🚀 Kullanılan Teknolojiler
+
+Proje, modern ve yüksek performanslı bir frontend stack'i ile geliştirilmiştir:
+
+- **React (v19)**: Kullanıcı arayüzü kütüphanesi.
+- **Vite & TypeScript**: Hızlı geliştirme ortamı ve tip güvenliği.
+- **Tailwind CSS (v4)**: Utility-first CSS framework'ü ile modern ve esnek tasarım.
+- **Framer Motion**: Akıcı, modern sayfa geçişleri ve mikro-animasyonlar.
+- **Lucide React**: Tutarlı ve temiz ikon seti.
+- **React Router DOM**: İstemci tarafı sayfa yönlendirmeleri (SPA mimarisi).
+- **Supabase**: Backend-as-a-Service (BaaS) çözümü. Veritabanı, kimlik doğrulama (Auth) ve gerçek zamanlı özellikler için.
+- **Canvas Confetti**: Başarılı işlemlerde (örn. talep oluşturma, kayıt olma) kullanıcıyı tebrik eden kutlama efektleri.
+- **Vercel**: Uygulama dağıtımı ve Edge Functions (Gemini Bot entegrasyonu için).
+
+## 📂 Sayfalar ve Kullanımı
+
+Uygulama, temel olarak herkese açık sayfalar ve sadece giriş yapmış kullanıcıların görebildiği özel sayfalar (Private Routes) olarak ikiye ayrılır.
+
+### Genel Sayfalar (Public)
+*   **Açılış Sayfası (Landing - `/`)**: Uygulamanın ne işe yaradığını, nasıl çalıştığını anlatan modern ve etkileşimli tanıtım sayfası.
+*   **Giriş Yap (`/login`)**: Mevcut kullanıcıların sisteme giriş yapmasını sağlayan güvenli sayfa.
+*   **Kayıt Ol (`/register`)**: Yeni kullanıcıların platforma katılması için kayıt formu.
+
+### Özel Sayfalar (App / Private Routes)
+Bu sayfalara erişmek için kullanıcının sisteme giriş yapmış olması gerekir. Sol menülü veya alt bar tasarımlı ortak bir Layout (`/app`) üzerinden sunulur.
+
+*   **Ana Sayfa (Dashboard - `/app`)**: Kullanıcının uygulamaya girdiğinde karşılaştığı özet ekran.
+*   **Talepler (`/app/talepler`)**: Kullanıcıların mevcut taleplerini listelediği ve yönettiği sayfa.
+    *   **Talep Oluştur (`/app/talepler/create`)**: Yeni bir talep göndermek için kullanılan gelişmiş form.
+    *   **Tracker (`/app/tracker/:id`)**: Taleplerin veya işlemlerin durumunu tam ekranda (Layout olmadan) canlı olarak takip etme ekranı.
+*   **Profil (`/app/profile`)**: Kullanıcının kendi bilgilerini, hesap ayarlarını ve istatistiklerini görüntüleyip güncellediği sayfa.
+*   **Pazar & Takas (Market - `/app/market`)**: Kullanıcıların ürün veya hizmetlerini takas (swap) için listelediği platform.
+    *   **Takas İlanı Oluştur (`/app/market/create`)**: Pazar yerine yeni bir takas ilanı eklemek için kullanılan form.
+    *   **Takas Detay (`/app/market/:id`)**: Seçili takas ilanının tüm detaylarını gösteren sayfa.
+*   **Mesajlar (`/app/messages` & `/app/messages/:thread_id`)**: Kullanıcıların kendi aralarında özel ve gerçek zamanlı mesajlaşmasını sağlayan iletişim modülü.
+*   **Bildirimler (`/app/notifications`)**: Yeni mesajlar, talep güncellemeleri veya sistem duyuruları için bildirim merkezi ekranı.
+*   **Muhabbet (`/app/muhabbet`)**: Yapay zeka destekli (Gemini API) sohbet robotu ile etkileşime girilen asistan sayfası. Eğlenceli ve interaktif bir deneyim sunar.
+
+## 🛠️ Kurulum ve Çalıştırma
+
+Projeyi yerel bilgisayarınızda (local) çalıştırmak için aşağıdaki adımları izleyebilirsiniz.
+
+1. **Bağımlılıkların Yüklenmesi:**
+   ```bash
+   npm install
+   ```
+
+2. **Çevre Değişkenlerinin Ayarlanması:**
+   Proje ana dizininde `.env` isimli bir dosya oluşturun ve Supabase ile diğer gerekli API anahtarlarınızı ekleyin:
+   ```env
+   VITE_SUPABASE_URL=sizin_supabase_proje_url
+   VITE_SUPABASE_ANON_KEY=sizin_supabase_anon_key
+   ```
+
+3. **Geliştirme Sunucusunu Başlatma:**
+   ```bash
+   npm run dev
+   ```
+   Bu komut ile uygulama genellikle `http://localhost:5173` adresinde çalışmaya başlayacaktır.
+
+4. **Production İçin Derleme (Build):**
+   ```bash
+   npm run build
+   ```
+
+## 🎨 Tasarım ve UI/UX Detayları
+
+Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından en yüksek standartları hedefler:
+*   **Gelişmiş Renk Paletleri**: Modern ve yormayan renk kombinasyonları tercih edilmiştir.
+*   **Responsive Tasarım**: Mobile-first yaklaşımı ile hem cep telefonlarında hem de masaüstü cihazlarda kusursuz görünüm.
+*   **Dinamik Etkileşimler**: Butonlara tıklandığında, sayfa geçişlerinde ve listelemelerde Framer Motion kullanılarak akıcı mikro-animasyonlar sağlanır.
+*   **Bildirim Entegrasyonu**: Kullanıcı okumadığı mesajlar veya uyarılar için Layout üzerinde canlı uyarı noktaları görür.
