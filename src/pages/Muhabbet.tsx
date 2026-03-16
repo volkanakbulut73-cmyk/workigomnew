@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Menu } from 'lucide-react';
+import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Hash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../hooks/useNotifications';
 
@@ -489,12 +489,9 @@ const Muhabbet = () => {
             <header className="flex h-16 w-full items-center justify-between border-b border-white/10 bg-[#1C2541]/50 px-4 md:px-6 backdrop-blur-md shrink-0">
                 <div className="flex items-center gap-4 md:gap-6">
                     <div className="flex items-center gap-2">
-                        <button 
-                            onClick={() => setIsSidebarOpen(true)}
-                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF007F] shadow-[0_0_15px_rgba(255,0,127,0.5)] cursor-pointer hover:bg-[#FF007F]/80 transition"
-                        >
-                            <Menu className="text-white" size={20} />
-                        </button>
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF007F] shadow-[0_0_15px_rgba(255,0,127,0.5)]">
+                            <Hash className="text-white" size={20} />
+                        </div>
                         <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">NEON<span className="text-[#FF007F]">CHAT</span></h1>
                     </div>
 
@@ -529,84 +526,14 @@ const Muhabbet = () => {
                             </span>
                         )}
                     </Link>
-                    <div className="md:hidden flex items-center justify-center h-10 w-10 bg-white/5 rounded-xl text-slate-300">
+                    <button 
+                        className="md:hidden flex items-center justify-center h-10 w-10 bg-white/5 rounded-xl text-slate-300 hover:text-white transition-colors"
+                        onClick={() => setIsSidebarOpen(true)}
+                    >
                         <Users size={18} />
-                    </div>
+                    </button>
                 </div>
             </header>
-
-            {/* Sliding User List Sidebar */}
-            {isSidebarOpen && (
-                <div className="fixed inset-0 z-50 flex bg-black/60 backdrop-blur-sm animate-in fade-in" onClick={() => setIsSidebarOpen(false)}>
-                    <aside 
-                        className="w-64 lg:w-72 h-full flex flex-col border-r border-white/10 bg-[#1C2541] animate-in slide-in-from-left duration-300 shadow-[20px_0_50px_rgba(0,0,0,0.5)]"
-                        onClick={e => e.stopPropagation()}
-                    >
-                        <div className="flex h-16 items-center justify-between border-b border-white/10 px-6 shrink-0 bg-[#0B132B]/50">
-                            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14] animate-pulse"></span>
-                                Online — {onlineUsers.length}
-                            </h3>
-                            <button onClick={() => setIsSidebarOpen(false)} className="text-slate-400 hover:text-white transition-colors">
-                                <X size={20} />
-                            </button>
-                        </div>
-                        <div className="chat-scrollbar flex-1 overflow-y-auto p-4 space-y-6">
-                            
-                            {/* Bot Group */}
-                            <div>
-                                <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Droids</p>
-                                <div className="space-y-1">
-                                    <div className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer"
-                                         onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
-                                        <div className="relative">
-                                            <div className="h-10 w-10 rounded-xl bg-[#0a0b1e] border border-[#FF007F]/30 flex items-center justify-center text-xl">
-                                                🤖
-                                            </div>
-                                            <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#1C2541] bg-[#39FF14]"></div>
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="text-xs font-semibold text-[#FF007F]">Workigom AI</span>
-                                            </div>
-                                            <span className="text-[9px] text-slate-400">Global Kanal</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Users Group */}
-                            <div>
-                                <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Citizens (Özel Oda İçin Tıkla)</p>
-                                <div className="space-y-1">
-                                    {onlineUsers.map(ou => (
-                                        <div 
-                                            key={ou.id} 
-                                            className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer opacity-90 hover:opacity-100"
-                                            onClick={() => { handleUserDoubleClick(ou); setIsSidebarOpen(false); }}
-                                            title={ou.id !== user?.id ? "Tıklayarak özel sohbete geçin" : "Kendinize mesaj gönderemezsiniz"}
-                                        >
-                                            <div className="relative">
-                                                <div 
-                                                    className="h-10 w-10 rounded-xl bg-cover bg-center border border-white/10 bg-[#1C2541] flex items-center justify-center font-bold text-slate-300 uppercase" 
-                                                    style={{ backgroundImage: ou.avatar ? `url(${ou.avatar})` : 'none' }}>
-                                                    {!ou.avatar && ou.name.substring(0, 2)}
-                                                </div>
-                                                <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#1C2541] bg-[#39FF14]"></div>
-                                            </div>
-                                            <div className="flex flex-col">
-                                                <span className="text-xs font-semibold text-slate-200">{ou.id === user?.id ? (ou.name + ' (Siz)') : ou.name}</span>
-                                                <span className="text-[9px] text-slate-500">Online</span>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                        </div>
-                    </aside>
-                </div>
-            )}
 
             {/* Main Content Area */}
             <main className="flex flex-1 overflow-hidden relative">
@@ -795,6 +722,79 @@ const Muhabbet = () => {
                         </form>
                     </div>
                 </section>
+
+                {/* Mobile Overlay */}
+                {isSidebarOpen && (
+                    <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden animate-in fade-in" onClick={() => setIsSidebarOpen(false)}></div>
+                )}
+
+                {/* Sidebar: User List */}
+                <aside 
+                    className={`fixed inset-y-0 right-0 z-50 w-64 lg:w-72 flex flex-col border-l border-white/10 bg-[#1C2541] shadow-[-20px_0_50px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} md:relative md:translate-x-0 md:bg-[#1C2541]/30 md:shadow-none`}
+                >
+                    <div className="flex h-14 items-center justify-between border-b border-white/10 px-6 shrink-0 bg-[#0B132B]/50">
+                        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14] animate-pulse"></span>
+                            Online — {onlineUsers.length}
+                        </h3>
+                        <button onClick={() => setIsSidebarOpen(false)} className="md:hidden text-slate-400 hover:text-white transition-colors">
+                            <X size={20} />
+                        </button>
+                    </div>
+                    <div className="chat-scrollbar flex-1 overflow-y-auto p-4 space-y-6">
+                        
+                        {/* Bot Group */}
+                        <div>
+                            <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Droids</p>
+                            <div className="space-y-1">
+                                <div className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer"
+                                     onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
+                                    <div className="relative">
+                                        <div className="h-10 w-10 rounded-xl bg-[#0a0b1e] border border-[#FF007F]/30 flex items-center justify-center text-xl">
+                                            🤖
+                                        </div>
+                                        <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#1C2541] bg-[#39FF14]"></div>
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="text-xs font-semibold text-[#FF007F]">Workigom AI</span>
+                                        </div>
+                                        <span className="text-[9px] text-slate-400">Global Kanal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Users Group */}
+                        <div>
+                            <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Citizens (Özel Oda İçin Çift Tıkla)</p>
+                            <div className="space-y-1">
+                                {onlineUsers.map(ou => (
+                                    <div 
+                                        key={ou.id} 
+                                        className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer opacity-90 hover:opacity-100"
+                                        onDoubleClick={() => { handleUserDoubleClick(ou); setIsSidebarOpen(false); }}
+                                        title={ou.id !== user?.id ? "Çift tıklayarak özel sohbete geçin" : "Kendinize mesaj gönderemezsiniz"}
+                                    >
+                                        <div className="relative">
+                                            <div 
+                                                className="h-10 w-10 rounded-xl bg-cover bg-center border border-white/10 bg-[#1C2541] flex items-center justify-center font-bold text-slate-300 uppercase" 
+                                                style={{ backgroundImage: ou.avatar ? `url(${ou.avatar})` : 'none' }}>
+                                                {!ou.avatar && ou.name.substring(0, 2)}
+                                            </div>
+                                            <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#1C2541] bg-[#39FF14]"></div>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-xs font-semibold text-slate-200">{ou.id === user?.id ? (ou.name + ' (Siz)') : ou.name}</span>
+                                            <span className="text-[9px] text-slate-500">Online</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                    </div>
+                </aside>
             </main>
         </div>
     );
