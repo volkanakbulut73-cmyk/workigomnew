@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { Send, Smile, Hash, Users, Bell } from 'lucide-react';
+import { Send, Smile, Hash, Users, Bell, Image as ImageIcon, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../hooks/useNotifications';
 
@@ -13,6 +13,8 @@ interface ChatMessage {
     senderAvatar: string | null;
     timestamp: string;
     isBot: boolean;
+    imageUrl?: string; // New: added support for ephemeral image urls
+    roomId: string; // New: added room tracking
 }
 
 interface OnlineUser {
@@ -21,71 +23,188 @@ interface OnlineUser {
     avatar: string | null;
 }
 
+interface ChatRoom {
+    id: string;
+    name: string;
+    type: 'public' | 'private';
+}
+
+const GLOBAL_ROOM: ChatRoom = { id: 'public-chat', name: 'Global Chat', type: 'public' };
+
 const Muhabbet = () => {
     const { profile, user } = useAuth();
     const { unreadCount } = useNotifications();
     const [newMessage, setNewMessage] = useState('');
+    
+    // Room Management States
+    const [activeRoom, setActiveRoom] = useState<ChatRoom>(GLOBAL_ROOM);
+    const [joinedRooms, setJoinedRooms] = useState<ChatRoom[]>([GLOBAL_ROOM]);
+    
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
-    const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+    
+    // Lightbox State
+    const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+
+    const channelsRef = useRef<{ [key: string]: ReturnType<typeof supabase.channel> }>({});
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Filter messages for active room
+    const activeMessages = messages.filter(m => m.roomId === activeRoom.id);
 
     // Scroll to bottom on new message
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, isBotTyping]);
+    }, [activeMessages, isBotTyping]);
 
     useEffect(() => {
         if (!user || !profile) return;
 
-        // Initialize Supabase Realtime Channel
-        const channel = supabase.channel('public-chat');
-        channelRef.current = channel;
+        // Initialize Global Channel and Presence if not exists
+        if (!channelsRef.current['public-chat']) {
+            const globalChannel = supabase.channel('public-chat');
+            channelsRef.current['public-chat'] = globalChannel;
 
-        // Listen for incoming broadcast messages
-        channel.on('broadcast', { event: 'message' }, (payload) => {
-            setMessages((prev) => [...prev, payload.payload as ChatMessage]);
-        });
-
-        // Listen for online user presence
-        channel
-            .on('presence', { event: 'sync' }, () => {
-                const newState = channel.presenceState();
-                const usersMap = new Map<string, OnlineUser>();
-                
-                for (const id in newState) {
-                    const presences = newState[id] as unknown as { userId: string, name: string, avatar: string | null }[];
-                    if (presences.length > 0) {
-                        const presence = presences[0];
-                        usersMap.set(presence.userId, {
-                            id: presence.userId,
-                            name: presence.name,
-                            avatar: presence.avatar
-                        });
-                    }
-                }
-                setOnlineUsers(Array.from(usersMap.values()));
-            })
-            .subscribe(async (status) => {
-                if (status === 'SUBSCRIBED') {
-                    await channel.track({
-                        userId: user.id,
-                        name: profile.full_name || 'Kullanıcı',
-                        avatar: profile.avatar_url,
-                        onlineAt: new Date().toISOString()
-                    });
-                }
+            globalChannel.on('broadcast', { event: 'message' }, (payload) => {
+                setMessages((prev) => [...prev, payload.payload as ChatMessage]);
             });
 
+            globalChannel.on('broadcast', { event: 'image-share' }, (payload) => {
+                setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+            });
+
+            globalChannel
+                .on('presence', { event: 'sync' }, () => {
+                    const newState = globalChannel.presenceState();
+                    const usersMap = new Map<string, OnlineUser>();
+                    
+                    for (const id in newState) {
+                        const presences = newState[id] as unknown as { userId: string, name: string, avatar: string | null }[];
+                        if (presences.length > 0) {
+                            const presence = presences[0];
+                            usersMap.set(presence.userId, {
+                                id: presence.userId,
+                                name: presence.name,
+                                avatar: presence.avatar
+                            });
+                        }
+                    }
+                    setOnlineUsers(Array.from(usersMap.values()));
+                })
+                .subscribe(async (status) => {
+                    if (status === 'SUBSCRIBED') {
+                        await globalChannel.track({
+                            userId: user.id,
+                            name: profile.full_name || 'Kullanıcı',
+                            avatar: profile.avatar_url,
+                            onlineAt: new Date().toISOString()
+                        });
+                    }
+                });
+        }
+
+        // Handle Private Room Subscriptions dynamically based on joinedRooms
+        joinedRooms.forEach(room => {
+            if (!channelsRef.current[room.id]) {
+                const roomChannel = supabase.channel(room.id);
+                channelsRef.current[room.id] = roomChannel;
+
+                roomChannel.on('broadcast', { event: 'message' }, (payload) => {
+                    setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+                });
+
+                roomChannel.on('broadcast', { event: 'image-share' }, (payload) => {
+                    setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+                });
+
+                roomChannel.subscribe();
+            }
+        });
+
+        // Cleanup function (unsubscribes happen typically on component unmount to maintain BG listening)
         return () => {
-            channel.unsubscribe();
+            // We keep connections alive to listen to notifications while on the page
         };
-    }, [user, profile]);
+    }, [user, profile, joinedRooms]);
+
+    // Handle Image Selection and Client-Side Compression
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file || !user || !profile) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                const maxWidth = 400;
+
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx?.drawImage(img, 0, 0, width, height);
+
+                // Compress to 60% JPEG
+                const base64Image = canvas.toDataURL('image/jpeg', 0.6);
+
+                // Check size (approximate)
+                const sizeInBytes = Math.ceil((base64Image.length * 3) / 4);
+                if (sizeInBytes > 500 * 1024) {
+                    alert('Görsel sıkıştırılmasına rağmen çok büyük (>500KB).');
+                    return;
+                }
+
+                sendEphemeralImage(base64Image);
+            };
+            img.src = event.target?.result as string;
+        };
+        reader.readAsDataURL(file);
+        
+        // Reset input
+        e.target.value = '';
+    };
+
+    const sendEphemeralImage = async (base64Image: string) => {
+        if (!user || !profile) return;
+        const channel = channelsRef.current[activeRoom.id];
+        if (!channel) return;
+
+        const myMessage: ChatMessage = {
+            id: Date.now().toString() + Math.random().toString(36).substring(7),
+            text: 'Görsel paylaşıldı.',
+            senderId: user.id,
+            senderName: profile.full_name || 'Kullanıcı',
+            senderAvatar: profile.avatar_url,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isBot: false,
+            imageUrl: base64Image,
+            roomId: activeRoom.id
+        };
+
+        // Render locally
+        setMessages((prev) => [...prev, myMessage]);
+
+        // Broadcast to others without DB insert
+        await channel.send({
+            type: 'broadcast',
+            event: 'image-share',
+            payload: myMessage,
+        });
+    };
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newMessage.trim() || !user || !profile || !channelRef.current) return;
+        const channel = channelsRef.current[activeRoom.id];
+        if (!newMessage.trim() || !user || !profile || !channel) return;
 
         const msgText = newMessage.trim();
         setNewMessage(''); // optimistic clear
@@ -98,75 +217,94 @@ const Muhabbet = () => {
             senderAvatar: profile.avatar_url,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             isBot: false,
+            roomId: activeRoom.id,
         };
 
         // Render locally immediately
         setMessages((prev) => [...prev, myMessage]);
 
-        // Broadcast to others
-        await channelRef.current.send({
+        // Broadcast to others (no DB save based on current implementation)
+        await channel.send({
             type: 'broadcast',
             event: 'message',
             payload: myMessage,
         });
 
-        // Check for bot trigger
-        const isBotTriggered = msgText.toLowerCase().includes('@workigom') || msgText.toLowerCase().includes('/workigom');
-        
-        if (isBotTriggered) {
-            setIsBotTyping(true);
-            try {
-                const { data, error } = await supabase.functions.invoke('gemini-bot', {
-                    body: { message: msgText, user_name: profile.full_name }
-                });
+        // Check for bot trigger (Only in Global Chat for now)
+        if (activeRoom.type === 'public') {
+            const isBotTriggered = msgText.toLowerCase().includes('@workigom') || msgText.toLowerCase().includes('/workigom');
+            
+            if (isBotTriggered) {
+                setIsBotTyping(true);
+                try {
+                    const { data, error } = await supabase.functions.invoke('gemini-bot', {
+                        body: { message: msgText, user_name: profile.full_name }
+                    });
 
-                if (error) {
-                    console.error("Supabase Edge Function Error:", error);
-                    throw error;
+                    if (error) {
+                        console.error("Supabase Edge Function Error:", error);
+                        throw error;
+                    }
+
+                    if (data?.error) {
+                        console.error("Gemini API Error:", data.error, data.detail);
+                    }
+
+                    const botReply = data?.response || data?.error || "Sanırım sistemlerimde bir arıza var...";
+
+                    const botMessage: ChatMessage = {
+                        id: Date.now().toString() + '-bot',
+                        text: botReply,
+                        senderId: 'bot-1',
+                        senderName: 'Workigom AI',
+                        senderAvatar: null,
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        isBot: true,
+                        roomId: activeRoom.id,
+                    };
+
+                    setMessages((prev) => [...prev, botMessage]);
+                    
+                    await channel.send({
+                        type: 'broadcast',
+                        event: 'message',
+                        payload: botMessage,
+                    });
+                } catch (err) {
+                    console.error("Bot error details:", err);
+                    const errorMessage: ChatMessage = {
+                        id: Date.now().toString() + '-err',
+                        text: "Bağlantı hatası oluştu, Workigom AI'a ulaşılamıyor.",
+                        senderId: 'bot-1',
+                        senderName: 'Workigom AI',
+                        senderAvatar: null,
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        isBot: true,
+                        roomId: activeRoom.id,
+                    }
+                    setMessages((prev) => [...prev, errorMessage]);
+                } finally {
+                    setIsBotTyping(false);
                 }
-
-                // Check if the response contains an error from the Gemini API
-                if (data?.error) {
-                    console.error("Gemini API Error:", data.error, data.detail);
-                }
-
-                const botReply = data?.response || data?.error || "Sanırım sistemlerimde bir arıza var...";
-
-                const botMessage: ChatMessage = {
-                    id: Date.now().toString() + '-bot',
-                    text: botReply,
-                    senderId: 'bot-1',
-                    senderName: 'Workigom AI',
-                    senderAvatar: null,
-                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    isBot: true,
-                };
-
-                // Add to local state
-                setMessages((prev) => [...prev, botMessage]);
-                
-                // Broadcast bot reply so others see it
-                await channelRef.current.send({
-                    type: 'broadcast',
-                    event: 'message',
-                    payload: botMessage,
-                });
-            } catch (err) {
-                console.error("Bot error details:", err);
-                const errorMessage: ChatMessage = {
-                    id: Date.now().toString() + '-err',
-                    text: "Bağlantı hatası oluştu, Workigom AI'a ulaşılamıyor.",
-                    senderId: 'bot-1',
-                    senderName: 'Workigom AI',
-                    senderAvatar: null,
-                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    isBot: true,
-                }
-                setMessages((prev) => [...prev, errorMessage]);
-            } finally {
-                setIsBotTyping(false);
             }
         }
+    };
+
+    const handleUserDoubleClick = (targetUser: OnlineUser) => {
+        if (!user || user.id === targetUser.id) return;
+
+        // Generate deterministic private room ID
+        const ids = [user.id, targetUser.id].sort();
+        const roomId = `private_${ids[0]}_${ids[1]}`;
+        const roomName = `Özel: ${targetUser.name}`;
+
+        const newRoom: ChatRoom = { id: roomId, name: roomName, type: 'private' };
+        
+        if (!joinedRooms.find(r => r.id === roomId)) {
+            setJoinedRooms(prev => [...prev, newRoom]);
+        }
+        
+        setActiveRoom(newRoom);
     };
 
     return (
@@ -181,6 +319,10 @@ const Muhabbet = () => {
                     box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
                     border: 1px solid rgba(255, 0, 127, 0.5);
                 }
+                .neon-border-cyan {
+                    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+                    border: 1px solid rgba(0, 255, 255, 0.5);
+                }
                 .chat-scrollbar::-webkit-scrollbar {
                     width: 4px;
                 }
@@ -193,6 +335,28 @@ const Muhabbet = () => {
                 }
             `}</style>
             
+            {/* Lightbox */}
+            {lightboxImage && (
+                <div 
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in cursor-zoom-out"
+                    onClick={() => setLightboxImage(null)}
+                >
+                    <div className="relative max-w-4xl w-full flex flex-col items-center">
+                        <span className="absolute -top-10 text-[#FF007F] font-bold text-sm tracking-wider uppercase mb-2 drop-shadow-[0_0_8px_rgba(255,0,127,0.8)]">
+                            ⚠️ Anlık Veri - Sayfa yenilendiğinde silinir
+                        </span>
+                        <img 
+                            src={lightboxImage} 
+                            alt="Ephemeral" 
+                            className="max-h-[85vh] max-w-full rounded-2xl neon-border-cyan object-contain"
+                        />
+                        <button className="absolute top-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/80 transition" onClick={() => setLightboxImage(null)}>
+                            <X size={24} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
             {/* Top Navigation Bar */}
             <header className="flex h-16 w-full items-center justify-between border-b border-white/10 bg-[#1C2541]/50 px-4 md:px-6 backdrop-blur-md shrink-0">
                 <div className="flex items-center gap-4 md:gap-6">
@@ -202,7 +366,29 @@ const Muhabbet = () => {
                         </div>
                         <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">NEON<span className="text-[#FF007F]">CHAT</span></h1>
                     </div>
+
+                    {/* Room Selector Dropdown */}
+                    <div className="relative ml-2 md:ml-6 group">
+                        <select 
+                            value={activeRoom.id}
+                            onChange={(e) => {
+                                const room = joinedRooms.find(r => r.id === e.target.value);
+                                if (room) setActiveRoom(room);
+                            }}
+                            className="bg-[#0B132B]/80 text-white text-sm font-semibold rounded-lg border border-white/20 px-3 py-1.5 outline-none focus:ring-2 focus:ring-[#FF007F] appearance-none pr-8 cursor-pointer"
+                        >
+                            {joinedRooms.map(room => (
+                                <option key={room.id} value={room.id} className="bg-[#1C2541]">
+                                    {room.name}
+                                </option>
+                            ))}
+                        </select>
+                        <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none text-slate-400">
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd"></path></svg>
+                        </div>
+                    </div>
                 </div>
+
                 <div className="flex items-center gap-3">
                     <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-[#FF007F] transition-all relative">
                         <Bell size={20} />
@@ -227,11 +413,13 @@ const Muhabbet = () => {
                         {/* System Message */}
                         <div className="flex justify-center">
                             <span className="rounded-full bg-white/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-white/5 text-center shadow-sm">
-                                Şifreli oturuma hoş geldiniz. Realtime WebSocket Aktif.
+                                {activeRoom.type === 'public' 
+                                    ? 'Genel Sohbet. Şifreli oturuma hoş geldiniz.' 
+                                    : `${activeRoom.name} ile özel odadasınız. Mesajlar saklanmaz.`}
                             </span>
                         </div>
 
-                        {messages.map((msg) => {
+                        {activeMessages.map((msg) => {
                             const isMe = msg.senderId === user?.id;
 
                             if (msg.isBot) {
@@ -257,24 +445,57 @@ const Muhabbet = () => {
                             return (
                                 <div key={msg.id} className={`flex ${isMe ? 'flex-row-reverse' : 'flex-row'} items-start gap-3 md:gap-4 animate-in slide-in-from-bottom-2 duration-300`}>
                                     <div 
-                                        className={`h-10 w-10 shrink-0 rounded-2xl bg-cover bg-center border ${isMe ? 'border-[#FF007F]/30' : 'border-[#00FFFF]/30'} bg-[#1C2541] flex items-center justify-center font-bold text-white uppercase`}
-                                        style={{ backgroundImage: msg.senderAvatar ? `url(${msg.senderAvatar})` : 'none' }}>
+                                        className={`h-10 w-10 shrink-0 rounded-2xl bg-cover bg-center border ${isMe ? 'border-[#FF007F]/30' : 'border-[#00FFFF]/30'} bg-[#1C2541] flex items-center justify-center font-bold text-white uppercase cursor-pointer hover:border-white transition-colors`}
+                                        style={{ backgroundImage: msg.senderAvatar ? `url(${msg.senderAvatar})` : 'none' }}
+                                        onDoubleClick={() => {
+                                            if (!isMe) {
+                                                const ou = onlineUsers.find(u => u.id === msg.senderId);
+                                                if (ou) handleUserDoubleClick(ou);
+                                            }
+                                        }}
+                                        title={!isMe ? "Çift tıklayarak özel sohbete geçin" : undefined}
+                                    >
                                         {!msg.senderAvatar && msg.senderName.substring(0, 2)}
                                     </div>
                                     <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} gap-1 w-full max-w-[85%] md:max-w-md`}>
                                         <div className={`flex ${isMe ? 'flex-row-reverse' : 'flex-row'} items-center gap-2 px-1`}>
-                                            <span className={`text-xs font-bold ${isMe ? 'text-[#FF007F]' : 'text-[#00FFFF]'}`}>{msg.senderName}</span>
+                                            <span 
+                                                className={`text-xs font-bold ${isMe ? 'text-[#FF007F]' : 'text-[#00FFFF] hover:underline cursor-pointer'}`}
+                                                onDoubleClick={() => {
+                                                    if (!isMe) {
+                                                        const ou = onlineUsers.find(u => u.id === msg.senderId);
+                                                        if (ou) handleUserDoubleClick(ou);
+                                                    }
+                                                }}
+                                                title={!isMe ? "Çift tıklayarak özel sohbete geçin" : undefined}
+                                            >
+                                                {msg.senderName}
+                                            </span>
                                             <span className="text-[9px] text-slate-500">{msg.timestamp}</span>
                                         </div>
                                         <div className={`${isMe ? 'bg-[#FF007F] text-white rounded-tr-none shadow-[0_0_15px_rgba(255,0,127,0.2)]' : 'glass-panel-chat text-slate-100 rounded-tl-none shadow-md'} rounded-2xl px-4 py-2.5 text-xs leading-relaxed`}>
-                                            {msg.text}
+                                            {msg.imageUrl ? (
+                                                <div className="flex flex-col items-center gap-2">
+                                                    <span className="text-[10px] text-white/70 italic opacity-80 border-b border-white/20 pb-1 w-full text-center">
+                                                        ⚠️ Sayfa yenilendiğinde silinir
+                                                    </span>
+                                                    <img 
+                                                        src={msg.imageUrl} 
+                                                        alt="Ephemeral Shared" 
+                                                        className="w-48 h-auto rounded-lg mt-1 cursor-zoom-in hover:opacity-90 transition-opacity neon-border-cyan bg-black/40"
+                                                        onClick={() => setLightboxImage(msg.imageUrl!)} 
+                                                    />
+                                                </div>
+                                            ) : (
+                                                msg.text
+                                            )}
                                         </div>
                                     </div>
                                 </div>
                             );
                         })}
 
-                        {isBotTyping && (
+                        {isBotTyping && activeRoom.type === 'public' && (
                             <div className="flex items-start gap-3 md:gap-4 animate-pulse">
                                 <div className="h-10 w-10 shrink-0 rounded-2xl bg-[#0a0b1e] border border-[#FF007F]/50 flex items-center justify-center text-[#FF007F] shadow-[0_0_15px_rgba(255,0,127,0.3)] text-xl">
                                     🤖
@@ -294,12 +515,33 @@ const Muhabbet = () => {
                     {/* Chat Input Section */}
                     <div className="p-4 md:p-6 bg-[#0B132B]/80 backdrop-blur-md">
                         <form onSubmit={handleSendMessage} className="glass-panel-chat neon-border-pink relative flex items-center gap-2 rounded-2xl p-1.5 pr-1.5 focus-within:ring-1 focus-within:ring-[#FF007F]/50 transition-all bg-[#1C2541]">
-                            <button type="button" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#00FFFF]">
+                            
+                            {/* Hidden File Input */}
+                            <input 
+                                type="file" 
+                                accept="image/*" 
+                                className="hidden" 
+                                ref={fileInputRef} 
+                                onChange={handleImageSelect}
+                            />
+                            
+                            {/* Attachment Button */}
+                            <button 
+                                type="button" 
+                                onClick={() => fileInputRef.current?.click()}
+                                className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#39FF14] transition-colors"
+                                title="Anlık Görsel Paylaş (DB'ye kaydedilmez)"
+                            >
+                                <ImageIcon size={20} />
+                            </button>
+
+                            <button type="button" className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#00FFFF]">
                                 <Smile size={20} />
                             </button>
+                            
                             <input 
                                 className="flex-1 border-none bg-transparent py-2.5 px-2 text-[14px] text-white placeholder:text-white/30 focus:ring-0 outline-none" 
-                                placeholder="Workigom AI'ı çağırmak için konuşmanın başına @workigom yazın..." 
+                                placeholder={activeRoom.type === 'public' ? "Workigom AI'ı çağırmak için @workigom yazın..." : "Gizli mesaj yazın..."} 
                                 type="text"
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
@@ -328,7 +570,8 @@ const Muhabbet = () => {
                         <div>
                             <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Droids</p>
                             <div className="space-y-1">
-                                <div className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer">
+                                <div className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer"
+                                     onClick={() => setActiveRoom(GLOBAL_ROOM)}>
                                     <div className="relative">
                                         <div className="h-10 w-10 rounded-xl bg-[#0a0b1e] border border-[#FF007F]/30 flex items-center justify-center text-xl">
                                             🤖
@@ -339,7 +582,7 @@ const Muhabbet = () => {
                                         <div className="flex items-center gap-1.5">
                                             <span className="text-xs font-semibold text-[#FF007F]">Workigom AI</span>
                                         </div>
-                                        <span className="text-[9px] text-slate-400">Her zaman aktif</span>
+                                        <span className="text-[9px] text-slate-400">Global Kanal</span>
                                     </div>
                                 </div>
                             </div>
@@ -347,10 +590,15 @@ const Muhabbet = () => {
 
                         {/* Users Group */}
                         <div>
-                            <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Citizens</p>
+                            <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Citizens (Özel Oda İçin Çift Tıkla)</p>
                             <div className="space-y-1">
                                 {onlineUsers.map(ou => (
-                                    <div key={ou.id} className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer opacity-90 hover:opacity-100">
+                                    <div 
+                                        key={ou.id} 
+                                        className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer opacity-90 hover:opacity-100"
+                                        onDoubleClick={() => handleUserDoubleClick(ou)}
+                                        title={ou.id !== user?.id ? "Çift tıklayarak özel sohbete geçin" : "Kendinize mesaj gönderemezsiniz"}
+                                    >
                                         <div className="relative">
                                             <div 
                                                 className="h-10 w-10 rounded-xl bg-cover bg-center border border-white/10 bg-[#1C2541] flex items-center justify-center font-bold text-slate-300 uppercase" 
