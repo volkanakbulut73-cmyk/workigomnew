@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { Send, Smile, Hash, Users, Bell, Image as ImageIcon, X } from 'lucide-react';
+import { Send, Hash, Users, Bell, Image as ImageIcon, X, Mic, Square } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../hooks/useNotifications';
 
@@ -14,6 +14,7 @@ interface ChatMessage {
     timestamp: string;
     isBot: boolean;
     imageUrl?: string; // New: added support for ephemeral image urls
+    audioUrl?: string; // New: added support for ephemeral audio urls
     roomId: string; // New: added room tracking
 }
 
@@ -47,9 +48,16 @@ const Muhabbet = () => {
     // Lightbox State
     const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
+    // Audio Recording States
+    const [isRecording, setIsRecording] = useState(false);
+    const [recordingTime, setRecordingTime] = useState(0);
+
     const channelsRef = useRef<{ [key: string]: ReturnType<typeof supabase.channel> }>({});
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioChunksRef = useRef<Blob[]>([]);
+    const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     // Filter messages for active room
     const activeMessages = messages.filter(m => m.roomId === activeRoom.id);
@@ -72,6 +80,10 @@ const Muhabbet = () => {
             });
 
             globalChannel.on('broadcast', { event: 'image-share' }, (payload) => {
+                setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+            });
+
+            globalChannel.on('broadcast', { event: 'audio-share' }, (payload) => {
                 setMessages((prev) => [...prev, payload.payload as ChatMessage]);
             });
 
@@ -116,6 +128,10 @@ const Muhabbet = () => {
                 });
 
                 roomChannel.on('broadcast', { event: 'image-share' }, (payload) => {
+                    setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+                });
+
+                roomChannel.on('broadcast', { event: 'audio-share' }, (payload) => {
                     setMessages((prev) => [...prev, payload.payload as ChatMessage]);
                 });
 
@@ -197,6 +213,101 @@ const Muhabbet = () => {
         await channel.send({
             type: 'broadcast',
             event: 'image-share',
+            payload: myMessage,
+        });
+    };
+
+    // Audio Recording Logic
+    const startRecording = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+            mediaRecorderRef.current = mediaRecorder;
+            audioChunksRef.current = [];
+
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunksRef.current.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                if (recordingIntervalRef.current) clearInterval(recordingIntervalRef.current);
+                setIsRecording(false);
+                setRecordingTime(0);
+
+                const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+                
+                // Convert blob to base64
+                const reader = new FileReader();
+                reader.readAsDataURL(audioBlob);
+                reader.onloadend = () => {
+                    const base64Audio = reader.result as string;
+                    // Approximate size check
+                    const sizeInBytes = Math.ceil((base64Audio.length * 3) / 4);
+                    // allow up to ~1.5MB for 15s audio usually
+                    if (sizeInBytes > 1024 * 1024 * 2) {
+                        alert('Ses dosyası çok büyük.');
+                        return;
+                    }
+                    sendEphemeralAudio(base64Audio);
+                };
+
+                // Stop tracks to release mic
+                stream.getTracks().forEach(track => track.stop());
+            };
+
+            mediaRecorder.start();
+            setIsRecording(true);
+            setRecordingTime(0);
+
+            // Timer and auto-stop at 15s
+            recordingIntervalRef.current = setInterval(() => {
+                setRecordingTime(prev => {
+                    if (prev >= 14) { // Auto stop at 15 seconds
+                        stopRecording();
+                        return 0;
+                    }
+                    return prev + 1;
+                });
+            }, 1000);
+
+        } catch (error) {
+            console.error("Error accessing microphone:", error);
+            alert("Mikrofon erişimi reddedildi veya hata oluştu.");
+        }
+    };
+
+    const stopRecording = () => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+            mediaRecorderRef.current.stop();
+        }
+    };
+
+    const sendEphemeralAudio = async (base64Audio: string) => {
+        if (!user || !profile) return;
+        const channel = channelsRef.current[activeRoom.id];
+        if (!channel) return;
+
+        const myMessage: ChatMessage = {
+            id: Date.now().toString() + Math.random().toString(36).substring(7),
+            text: 'Sesli mesaj gönderdi.',
+            senderId: user.id,
+            senderName: profile.full_name || 'Kullanıcı',
+            senderAvatar: profile.avatar_url,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isBot: false,
+            audioUrl: base64Audio,
+            roomId: activeRoom.id
+        };
+
+        // Render locally
+        setMessages((prev) => [...prev, myMessage]);
+
+        // Broadcast to others
+        await channel.send({
+            type: 'broadcast',
+            event: 'audio-share',
             payload: myMessage,
         });
     };
@@ -332,6 +443,20 @@ const Muhabbet = () => {
                 .chat-scrollbar::-webkit-scrollbar-thumb {
                     background: rgba(0, 255, 255, 0.2);
                     border-radius: 10px;
+                }
+                
+                /* Custom Audio Player Styles */
+                audio::-webkit-media-controls-panel {
+                    background-color: rgba(28, 37, 65, 0.9);
+                }
+                audio::-webkit-media-controls-play-button,
+                audio::-webkit-media-controls-mute-button {
+                    background-color: rgba(255, 0, 127, 0.2);
+                    border-radius: 50%;
+                }
+                audio::-webkit-media-controls-current-time-display,
+                audio::-webkit-media-controls-time-remaining-display {
+                    color: white;
                 }
             `}</style>
             
@@ -486,6 +611,17 @@ const Muhabbet = () => {
                                                         onClick={() => setLightboxImage(msg.imageUrl!)} 
                                                     />
                                                 </div>
+                                            ) : msg.audioUrl ? (
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <span className="text-[10px] text-white/70 italic opacity-80">
+                                                        ⚠️ Sesli Mesaj (Anlık)
+                                                    </span>
+                                                    <audio 
+                                                        controls 
+                                                        src={msg.audioUrl} 
+                                                        className="h-10 mt-1 neon-border-cyan rounded-full shadow-lg"
+                                                    />
+                                                </div>
                                             ) : (
                                                 msg.text
                                             )}
@@ -529,26 +665,47 @@ const Muhabbet = () => {
                             <button 
                                 type="button" 
                                 onClick={() => fileInputRef.current?.click()}
-                                className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#39FF14] transition-colors"
+                                className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${isRecording ? 'hidden' : 'text-slate-400 hover:text-[#39FF14]'}`}
                                 title="Anlık Görsel Paylaş (DB'ye kaydedilmez)"
                             >
                                 <ImageIcon size={20} />
                             </button>
 
-                            <button type="button" className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#00FFFF]">
-                                <Smile size={20} />
-                            </button>
+                            {/* Audio Recording Button */}
+                            {isRecording ? (
+                                <button 
+                                    type="button" 
+                                    onClick={stopRecording}
+                                    className="flex h-10 px-3 items-center justify-center gap-2 rounded-xl bg-red-500/20 text-red-500 border border-red-500/50 hover:bg-red-500/40 transition-colors"
+                                    title="Kaydı Durdur ve Gönder"
+                                >
+                                    <Square size={16} className="fill-current animate-pulse" />
+                                    <span className="text-xs font-bold w-12 text-center">{recordingTime}s / 15s</span>
+                                </button>
+                            ) : (
+                                <button 
+                                    type="button" 
+                                    onClick={startRecording}
+                                    className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#FF007F] transition-colors"
+                                    title="Anlık Ses Gönder (15s limit)"
+                                >
+                                    <Mic size={20} />
+                                </button>
+                            )}
                             
-                            <input 
-                                className="flex-1 border-none bg-transparent py-2.5 px-2 text-[14px] text-white placeholder:text-white/30 focus:ring-0 outline-none" 
-                                placeholder={activeRoom.type === 'public' ? "Workigom AI'ı çağırmak için @workigom yazın..." : "Gizli mesaj yazın..."} 
-                                type="text"
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                            />
+                            {!isRecording && (
+                                <input 
+                                    className="flex-1 border-none bg-transparent py-2.5 px-2 text-[14px] text-white placeholder:text-white/30 focus:ring-0 outline-none" 
+                                    placeholder={activeRoom.type === 'public' ? "Workigom AI'ı çağırmak için @workigom yazın..." : "Gizli mesaj yazın..."} 
+                                    type="text"
+                                    value={newMessage}
+                                    onChange={(e) => setNewMessage(e.target.value)}
+                                />
+                            )}
+                            
                             <button 
                                 type="submit"
-                                disabled={!newMessage.trim()} 
+                                disabled={(!newMessage.trim() && !isRecording) || isRecording} 
                                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF007F] text-white shadow-[0_0_15px_rgba(255,0,127,0.4)] transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
                                 <Send size={18} className="translate-x-0.5" />
                             </button>
