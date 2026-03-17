@@ -126,6 +126,18 @@ const TaleplerCreate = () => {
                                         ₺
                                     </div>
                                 </div>
+
+                                {/* Dynamic Discount Alert Box */}
+                                {Number(amount) > 0 && (
+                                    <div className="mt-4 bg-[#39ff14]/5 border border-[#39ff14]/20 rounded-2xl p-5 animate-in fade-in slide-in-from-top-2 duration-300 shadow-[0_0_20px_rgba(57,255,20,0.03)]">
+                                        <p className="text-slate-300 font-bold text-sm mb-1">
+                                            Sizin ödeyeceğiniz tutar <span className="text-[#39ff14] font-black">{Math.round(Number(amount) * 0.90)} TL</span>'dir.
+                                        </p>
+                                        <p className="text-slate-500 text-[11px] font-medium leading-relaxed">
+                                            Eşleşme tamamlandığında ödeme sayfasına otomatik yönlendirileceksiniz.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Description Input */}
