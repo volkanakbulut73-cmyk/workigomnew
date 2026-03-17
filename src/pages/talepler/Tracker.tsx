@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { DBService, SwapService } from '../../lib/services';
 import type { Transaction } from '../../types';
+import confetti from 'canvas-confetti';
 
 import { supabase } from '../../lib/supabase';
 
@@ -12,6 +13,52 @@ const Tracker = () => {
     const { user } = useAuth();
     const [transaction, setTransaction] = useState<Transaction | null>(null);
     const [loading, setLoading] = useState(true);
+    const [hasFiredConfetti, setHasFiredConfetti] = useState(false);
+
+    const runConfetti = () => {
+        var count = 200;
+        var defaults = {
+            origin: { y: 0.7 }
+        };
+
+        function fire(particleRatio: number, opts: confetti.Options) {
+            confetti({
+                ...defaults,
+                ...opts,
+                particleCount: Math.floor(count * particleRatio)
+            });
+        }
+
+        fire(0.25, {
+            spread: 26,
+            startVelocity: 55,
+        });
+        fire(0.2, {
+            spread: 60,
+        });
+        fire(0.35, {
+            spread: 100,
+            decay: 0.91,
+            scalar: 0.8
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 25,
+            decay: 0.92,
+            scalar: 1.2
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 45,
+        });
+    };
+
+    useEffect(() => {
+        if (transaction?.status === 'completed' && !hasFiredConfetti) {
+            runConfetti();
+            setHasFiredConfetti(true);
+        }
+    }, [transaction?.status, hasFiredConfetti]);
 
     useEffect(() => {
         if (id) {
