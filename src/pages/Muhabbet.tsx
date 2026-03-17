@@ -492,7 +492,7 @@ const Muhabbet = () => {
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF007F] shadow-[0_0_15px_rgba(255,0,127,0.5)]">
                             <Hash className="text-white" size={20} />
                         </div>
-                        <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">NEON<span className="text-[#FF007F]">CHAT</span></h1>
+                        <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">{"WORKİGOM"}<span className="text-[#FF007F]">{"<CHAT>"}</span></h1>
                     </div>
 
                     {/* Room Selector Dropdown */}

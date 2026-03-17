@@ -90,21 +90,35 @@ const Profile = () => {
                     {/* Profile Header Content */}
                     <div className="flex flex-col items-center pb-8 pt-4 relative z-10 w-full">
                         <div className="relative group">
-                            <div className={`w-28 h-28 rounded-full border-[3px] border-white/10 p-1 mb-4 ${isUploading ? 'opacity-50' : ''}`}>
+                            <div className={`w-28 h-28 rounded-full border-[3px] border-white/10 p-1 mb-1 ${isUploading ? 'opacity-50 animate-pulse' : ''}`}>
                                 <div className="w-full h-full rounded-full bg-cover bg-center" style={{ backgroundImage: `url('${profile?.avatar_url || 'https://ui-avatars.com/api/?name=' + (profile?.full_name?.replace(' ', '+') || 'User') + '&background=16172d&color=fff&rounded=true'}')` }}></div>
                             </div>
-                            {isEditing && (
-                                <div className="absolute inset-0 top-1 left-1 w-[104px] h-[104px] rounded-full bg-black/60 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <button onClick={() => fileInputRef.current?.click()} className="text-white hover:text-[#3ff91a] transition-colors p-1" title="Fotoğraf Yükle">
-                                        <Camera size={20} />
-                                    </button>
-                                    <button onClick={handleDeleteAvatar} className="text-white hover:text-rose-500 transition-colors p-1" title="Fotoğrafı Sil">
-                                        <Trash2 size={20} />
-                                    </button>
-                                    <input type="file" ref={fileInputRef} onChange={handleAvatarUpload} className="hidden" accept="image/*" />
-                                </div>
+                            {/* Always-visible camera overlay */}
+                            <button 
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={isUploading}
+                                className="absolute bottom-2 right-0 w-9 h-9 rounded-full bg-[#3ff91a] border-2 border-[#0a0b1e] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
+                                title="Profil Fotoğrafı Değiştir"
+                            >
+                                <Camera size={16} className="text-[#0a0b1e]" />
+                            </button>
+                            {profile?.avatar_url && (
+                                <button 
+                                    onClick={handleDeleteAvatar}
+                                    className="absolute bottom-2 left-0 w-7 h-7 rounded-full bg-rose-500/80 border-2 border-[#0a0b1e] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform cursor-pointer opacity-0 group-hover:opacity-100"
+                                    title="Fotoğrafı Sil"
+                                >
+                                    <Trash2 size={12} className="text-white" />
+                                </button>
                             )}
+                            <input type="file" ref={fileInputRef} onChange={handleAvatarUpload} className="hidden" accept="image/*" />
                         </div>
+                        <button 
+                            onClick={() => fileInputRef.current?.click()} 
+                            className="text-[#3ff91a]/80 text-[10px] font-bold uppercase tracking-widest mt-1 mb-3 hover:text-[#3ff91a] transition-colors"
+                        >
+                            Fotoğrafı Değiştir
+                        </button>
                         <div className="text-center w-full px-4">
                             <h1 className="text-[28px] font-medium tracking-wide text-white mb-1 drop-shadow-md" style={{ fontFamily: "'Playfair Display', serif" }}>
                                 {formatProfileName(profile?.full_name)}
