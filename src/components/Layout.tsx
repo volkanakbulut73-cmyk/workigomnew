@@ -129,11 +129,6 @@ const Layout = () => {
                                     </span>
                                 )}
                             </Link>
-                            <Link to="/app/profile" className="w-12 h-12 rounded-full bg-[#16172d] border border-white/5 p-1 cursor-pointer hover:border-[#39ff14]/40 transition-all">
-                                <div className="w-full h-full rounded-full bg-gradient-to-tr from-[#39ff14]/20 to-blue-500/20 flex items-center justify-center opacity-80">
-                                    <User size={20} className="text-[#39ff14]" />
-                                </div>
-                            </Link>
                         </div>
                     </header>
                 )}
