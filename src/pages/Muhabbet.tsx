@@ -430,7 +430,7 @@ const Muhabbet = () => {
     };
 
     return (
-        <div className="flex h-[calc(100vh-70px)] md:h-screen w-full flex-col bg-[#0B132B] md:rounded-none overflow-hidden border-none shadow-2xl animate-in fade-in duration-500">
+        <div className="flex h-[calc(100dvh-70px)] md:h-screen w-full flex-col bg-[#0B132B] md:rounded-none overflow-hidden border-none shadow-2xl animate-in fade-in duration-500">
             <style>{`
                 .glass-panel-chat {
                     background: rgba(28, 37, 65, 0.7);
