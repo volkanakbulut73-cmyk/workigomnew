@@ -16,8 +16,8 @@ const Tracker = () => {
     const [hasFiredConfetti, setHasFiredConfetti] = useState(false);
 
     const runConfetti = () => {
-        var count = 200;
-        var defaults = {
+        const count = 200;
+        const defaults = {
             origin: { y: 0.7 }
         };
 
