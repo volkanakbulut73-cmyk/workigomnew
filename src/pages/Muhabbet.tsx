@@ -144,7 +144,15 @@ const Muhabbet = () => {
 
         // Cleanup function (unsubscribes happen typically on component unmount to maintain BG listening)
         return () => {
-            // We keep connections alive to listen to notifications while on the page
+            // Unsubscribe from channels on unmount to clean up presence properly
+            if (channelsRef.current['public-chat']) {
+                channelsRef.current['public-chat'].untrack();
+            }
+            
+            Object.values(channelsRef.current).forEach(channel => {
+                supabase.removeChannel(channel);
+            });
+            channelsRef.current = {};
         };
     }, [user, profile, joinedRooms]);
 

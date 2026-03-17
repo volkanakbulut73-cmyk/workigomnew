@@ -22,7 +22,7 @@ const Layout = () => {
     ];
 
     return (
-        <div className="flex h-screen bg-[#0a0b1e] text-slate-100 font-sans overflow-hidden">
+        <div className="flex h-[100dvh] bg-[#0a0b1e] text-slate-100 font-sans overflow-hidden">
             {/* Desktop Sidebar */}
             <aside className="hidden md:flex flex-col w-64 bg-[#0a0b1e] border-r border-[#39ff14]/10 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.2)] pb-6 relative">
                 <div className="flex flex-col items-center justify-center p-8">
@@ -111,7 +111,7 @@ const Layout = () => {
 
                 {/* Desktop Topbar */}
                 {!isMuhabbetActive && (
-                    <header className="hidden md:flex h-24 items-center justify-between px-10 sticky top-0 bg-[#0a0b1e]/90 backdrop-blur-xl z-40 border-b border-transparent">
+                    <header className="hidden md:flex h-24 items-center justify-between px-10 sticky top-0 bg-[#0a0b1e]/90 backdrop-blur-xl z-40 border-b border-transparent shrink-0">
                         <div className="flex-1"></div>
 
                         <div className="flex items-center gap-4">
@@ -138,7 +138,7 @@ const Layout = () => {
                     </header>
                 )}
 
-                <main className={`flex-1 w-full mx-auto pb-32 md:pb-10 ${isMuhabbetActive ? 'p-0 max-w-none' : 'p-5 md:p-10 max-w-[1400px]'}`}>
+                <main className={`flex-1 w-full mx-auto flex flex-col ${isMuhabbetActive ? 'p-0 max-w-none pb-[70px] md:pb-0' : 'pb-32 md:pb-10 p-5 md:p-10 max-w-[1400px]'}`}>
                     <Outlet />
                 </main>
 
