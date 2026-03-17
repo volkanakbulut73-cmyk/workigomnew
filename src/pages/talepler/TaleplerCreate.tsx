@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ChevronLeft, Info } from 'lucide-react';
+import { ChevronLeft, FileText, Wallet, Heart, Zap, Shield, Rocket, Users } from 'lucide-react';
 import { DBService } from '../../lib/services';
 
 const TaleplerCreate = () => {
@@ -39,97 +39,175 @@ const TaleplerCreate = () => {
     };
 
     return (
-        <div className="w-full h-full flex flex-col animate-in fade-in duration-500">
-            {/* Header Area matching screenshot */}
-            <div className="px-4 py-6 md:px-8 md:py-8 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors shrink-0"
-                    >
-                        <ChevronLeft size={20} />
-                    </button>
-                    <h2 className="text-white font-bold text-lg md:text-xl tracking-wide shrink-0">
-                        Paylaşım Talebi Oluştur
-                    </h2>
-                </div>
+        <div className="w-full min-h-screen bg-[#0a0b1e] flex flex-col items-center p-4 md:p-8 animate-in fade-in duration-700 overflow-y-auto">
+            <style>{`
+                .glass-card {
+                    background: rgba(22, 23, 45, 0.7);
+                    backdrop-filter: blur(20px);
+                    border: 1px solid rgba(255, 255, 255, 0.05);
+                }
+                .neon-shadow-green {
+                    box-shadow: 0 0 20px rgba(57, 255, 20, 0.15);
+                }
+                .neon-glow-top {
+                    box-shadow: 0 -4px 20px rgba(57, 255, 20, 0.2);
+                }
+                .custom-input-bg {
+                    background: rgba(10, 11, 30, 0.6);
+                }
+            `}</style>
 
-            </div>
-
-            {/* Dark Card Content */}
-            <div className="flex-1 bg-[#16172d] border-t border-white/5 rounded-t-[32px] md:rounded-[40px] px-6 py-8 md:p-12 shadow-[0_-10px_40px_rgba(0,0,0,0.3)] relative w-full overflow-y-auto mt-2 flex justify-center">
-                <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-6 pb-10">
-
-                    {/* Amount Input */}
+            <div className="w-full max-w-5xl">
+                {/* Header Section */}
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-6">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
-                            MENÜ TUTARI (TL)
-                        </label>
-                        <div className="relative overflow-hidden rounded-2xl bg-[#0a0b1e]/50 border border-white/10 transition-all focus-within:ring-1 focus-within:ring-[#39ff14]/50 focus-within:border-[#39ff14]/50">
-                            <input
-                                type="number"
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
-                                placeholder="0"
-                                className="w-full bg-transparent py-4 px-5 text-2xl font-black text-white placeholder:text-slate-600 focus:outline-none"
-                            />
-                            <div className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-lg pointer-events-none">
-                                ₺
-                            </div>
-                        </div>
-
-                        {/* Dynamic Discount Alert Box */}
-                        {Number(amount) > 0 && (
-                            <div className="mt-2 bg-[#39ff14]/10 border border-[#39ff14]/20 rounded-xl p-4 transition-all animate-in fade-in zoom-in-95 duration-300 shadow-[0_0_15px_rgba(57,255,20,0.05)]">
-                                <p className="text-white font-medium text-sm mb-1">
-                                    Sizin ödeyeceğiniz tutar <span className="text-[#39ff14] font-black">{Math.round(Number(amount) * 0.90)} TL</span>'dir.
-                                </p>
-                                <p className="text-slate-400 text-[11px] leading-relaxed">
-                                    Eşleşme tamamlandığında ödeme sayfasına otomatik yönlendirileceksiniz.
-                                </p>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Description Input */}
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
-                            AÇIKLAMA
-                        </label>
-                        <div className="rounded-2xl bg-[#0a0b1e]/50 border border-white/10 overflow-hidden transition-all focus-within:ring-1 focus-within:ring-[#39ff14]/50 focus-within:border-[#39ff14]/50">
-                            <textarea
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                placeholder="Örn: Burger King menü, Kadıköy şubesi..."
-                                rows={3}
-                                className="w-full bg-transparent py-4 px-5 text-sm font-medium text-slate-300 placeholder:text-slate-600 focus:outline-none resize-none"
-                            ></textarea>
-                        </div>
-                    </div>
-
-                    {/* Info Alert */}
-                    <div className="flex items-start gap-3 bg-blue-500/10 border border-blue-500/20 px-4 py-3 rounded-2xl">
-                        <div className="w-5 h-5 rounded-full flex items-center justify-center bg-blue-500/20 text-blue-400 shrink-0 mt-0.5">
-                            <Info size={12} className="font-bold" />
-                        </div>
-                        <p className="text-[11px] md:text-sm font-medium text-slate-300 leading-relaxed pt-0.5">
-                            Talep oluşturduğunuzda destekçiler sizi görecektir. Eşleşme sağlandığında bildirim alırsınız.
+                        <button
+                            onClick={() => navigate(-1)}
+                            className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-xs font-bold mb-4 uppercase tracking-widest"
+                        >
+                            <ChevronLeft size={16} />
+                            Geri Dön
+                        </button>
+                        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight leading-none">
+                            Paylaşım Talebi <span className="text-[#39ff14]">Oluştur</span>
+                        </h1>
+                        <p className="text-slate-400 font-medium text-sm md:text-base">
+                            Birlikte paylaşmak hem ekonomik hem eğlenceli! ✨
                         </p>
                     </div>
 
-                    {error && <p className="text-red-400 text-xs font-bold bg-red-500/10 border border-red-500/20 px-4 py-3 rounded-xl">{error}</p>}
-
-                    {/* Submit Button */}
-                    <div className="pt-2">
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full bg-[#39ff14] hover:bg-[#39ff14]/90 text-[#0a0b1e] py-4 rounded-2xl text-sm font-black tracking-wide shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all active:scale-95 disabled:opacity-70 disabled:active:scale-100 flex justify-center items-center"
-                        >
-                            {loading ? 'Oluşturuluyor...' : 'Paylaşım Talebi Oluştur'}
-                        </button>
+                    <div className="flex -space-x-3 overflow-hidden">
+                        {[1, 2, 3].map((i) => (
+                            <img
+                                key={i}
+                                className="inline-block h-10 w-10 rounded-full ring-4 ring-[#0a0b1e] object-cover"
+                                src={`https://ui-avatars.com/api/?name=User+${i}&background=random&color=fff`}
+                                alt=""
+                            />
+                        ))}
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1c2541] ring-4 ring-[#0a0b1e] text-[10px] font-bold text-[#39ff14]">
+                            +12
+                        </div>
                     </div>
-                </form>
+                </div>
+
+                {/* Main Content Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start">
+                    
+                    {/* Form Side - Left */}
+                    <div className="lg:col-span-7 glass-card rounded-[32px] p-6 md:p-10 neon-glow-top relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#39ff14]/50 to-transparent"></div>
+                        
+                        <form onSubmit={handleSubmit} className="space-y-8">
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="p-2 bg-[#39ff14]/10 rounded-lg text-[#39ff14]">
+                                    <FileText size={20} />
+                                </div>
+                                <h3 className="text-white font-bold text-lg">Talep Detayları</h3>
+                            </div>
+
+                            {/* Amount Input */}
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block ml-1">
+                                    MENÜ TUTARI (TL)
+                                </label>
+                                <div className="relative group">
+                                    <div className="absolute left-5 top-1/2 -translate-y-1/2 text-[#39ff14] opacity-70 group-focus-within:opacity-100 transition-opacity">
+                                        <Wallet size={20} />
+                                    </div>
+                                    <input
+                                        type="number"
+                                        value={amount}
+                                        onChange={(e) => setAmount(e.target.value)}
+                                        placeholder="Örn: 150.00"
+                                        className="w-full custom-input-bg border border-white/5 rounded-2xl py-5 pl-14 pr-12 text-xl font-bold text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all"
+                                    />
+                                    <div className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-lg">
+                                        ₺
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Description Input */}
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block ml-1">
+                                    AÇIKLAMA
+                                </label>
+                                <textarea
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                    placeholder="Hadi bu paylaşımı efsane yapalım! Beraber söyleyelim, kazançlı çıkalım... 🍕✨"
+                                    rows={4}
+                                    className="w-full custom-input-bg border border-white/5 rounded-2xl py-5 px-6 text-sm font-medium text-slate-200 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all resize-none"
+                                ></textarea>
+                            </div>
+
+                            {error && (
+                                <div className="bg-red-500/10 border border-red-500/20 px-4 py-3 rounded-xl text-red-500 text-xs font-bold leading-relaxed flex items-center gap-3">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></div>
+                                    {error}
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full py-5 rounded-2xl bg-[#52796F] hover:bg-[#39ff14] text-white hover:text-[#0a0b1e] font-black text-base md:text-lg transition-all active:scale-[0.98] shadow-lg hover:shadow-[0_10px_30px_rgba(57,255,20,0.3)] flex items-center justify-center gap-3 disabled:opacity-50"
+                            >
+                                {loading ? 'Oluşturuluyor...' : (
+                                    <>
+                                        Talebi Oluştur
+                                        <Rocket size={20} />
+                                    </>
+                                )}
+                            </button>
+                        </form>
+                    </div>
+
+                    {/* Content Side - Right */}
+                    <div className="lg:col-span-5 flex flex-col gap-6">
+                        {/* Featured Info Card */}
+                        <div className="bg-[#1C2541]/40 rounded-[32px] p-8 md:p-10 border border-white/5 flex flex-col items-center text-center group hover:border-[#39ff14]/20 transition-all duration-500 min-h-[300px] justify-center">
+                            <div className="w-20 h-20 rounded-full bg-[#1c2541] border border-[#39ff14]/20 flex items-center justify-center text-[#39ff14] mb-8 shadow-[0_0_30px_rgba(57,255,20,0.1)] group-hover:scale-110 transition-transform">
+                                <Heart size={40} className="fill-current" />
+                            </div>
+                            <h4 className="text-white font-black text-2xl mb-4 tracking-tight">Birlikten Kuvvet Doğar</h4>
+                            <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed max-w-[280px]">
+                                Paylaştığın her menüde ortalama <span className="text-[#39ff14]">%30 daha fazla</span> tasarruf edersin.
+                            </p>
+                        </div>
+
+                        {/* Bottom Grid Cards */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-[#1C2541]/30 rounded-[24px] p-5 border border-white/5 flex flex-col items-center text-center gap-2">
+                                <div className="w-8 h-8 rounded-lg bg-[#39ff14]/10 flex items-center justify-center text-[#39ff14] mb-1">
+                                    <Zap size={18} fill="currentColor" />
+                                </div>
+                                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">HIZLI EŞLEŞME</span>
+                                <span className="text-white font-bold text-sm">~5 Dakika</span>
+                            </div>
+                            <div className="bg-[#1C2541]/30 rounded-[24px] p-5 border border-white/5 flex flex-col items-center text-center gap-2">
+                                <div className="w-8 h-8 rounded-lg bg-[#39ff14]/10 flex items-center justify-center text-[#39ff14] mb-1">
+                                    <Shield size={18} />
+                                </div>
+                                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">GÜVENLİ</span>
+                                <span className="text-white font-bold text-sm">%100 Koruma</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Bottom Informational Chips */}
+                <div className="flex flex-wrap items-center justify-center gap-3 mt-12 md:mt-16">
+                    <div className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#1C2541]/40 border border-white/5 text-slate-400 text-[11px] md:text-xs font-bold transition-all hover:bg-[#39ff14]/5 hover:border-[#39ff14]/20 cursor-default group">
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#39ff14]/40 group-hover:bg-[#39ff14]"></div>
+                        Net tutar girerek daha hızlı onay alabilirsin
+                    </div>
+                    <div className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#1C2541]/40 border border-white/5 text-slate-400 text-[11px] md:text-xs font-bold transition-all hover:bg-[#39ff14]/5 hover:border-[#39ff14]/20 cursor-default group">
+                        <Users size={14} className="group-hover:text-[#39ff14]" />
+                        Arkadaşlarını davet et, ekstra puan kazan
+                    </div>
+                </div>
             </div>
         </div>
     );
