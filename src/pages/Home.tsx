@@ -169,7 +169,7 @@ const Home = () => {
                                         <CreditCard className="text-orange-500" size={24} />
                                     </div>
                                     <div>
-                                        <p className="font-bold text-sm text-white">Multinet Takas</p>
+                                        <p className="font-bold text-sm text-white">Market Alışverişi</p>
                                         <p className="text-[11px] text-slate-500">Market Alımı</p>
                                     </div>
                                 </div>
@@ -192,7 +192,7 @@ const Home = () => {
                                         <Gift className="text-pink-500" size={24} />
                                     </div>
                                     <div>
-                                        <p className="font-bold text-sm text-white">Sodexo Paylaşım</p>
+                                        <p className="font-bold text-sm text-white">Restoran Ödemesi</p>
                                         <p className="text-[11px] text-slate-500">Grup Talebi</p>
                                     </div>
                                 </div>

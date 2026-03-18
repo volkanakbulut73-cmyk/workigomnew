@@ -32,7 +32,7 @@ const Layout = () => {
                         </div>
                         <div>
                             <h1 className="text-xl font-bold text-white tracking-tight leading-tight">Workigom</h1>
-                            <p className="text-[9px] text-[#39ff14] tracking-widest uppercase font-bold">Cyber Finance P2P</p>
+                            <p className="text-[9px] text-[#39ff14] tracking-widest uppercase font-bold">Siber P2P Platformu</p>
                         </div>
                     </div>
                 </div>
