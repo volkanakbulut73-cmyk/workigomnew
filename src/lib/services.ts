@@ -1,20 +1,57 @@
-import { supabase } from './supabase';
+import { supabase, isSupabaseConfigured } from './supabase';
 import type { Profile, Transaction, SwapListing } from '../types';
+
+const isUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+// Timeout helper to prevent hanging requests
+const withTimeout = <T>(promise: PromiseLike<T>, ms: number = 10000): Promise<T> => {
+    return Promise.race([
+        Promise.resolve(promise),
+        new Promise<T>((_, reject) =>
+            setTimeout(() => reject(new Error('Request timeout')), ms)
+        )
+    ]);
+};
 
 export const DBService = {
     async ensureUserProfile(userId: string, fullName: string, avatarUrl: string | null = null) {
-        const { data, error } = await supabase
-            .from('profiles')
-            .upsert({
-                id: userId,
-                full_name: fullName,
-                avatar_url: avatarUrl,
-            }, { onConflict: 'id' })
-            .select()
-            .single();
+        if (!isSupabaseConfigured()) return null;
 
-        if (error) throw error;
-        return data as Profile;
+        try {
+            // 1. Check if profile already exists
+            const { data: existing } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', userId)
+                .single();
+
+            if (existing) return existing as Profile;
+
+            // 2. Create profile if not found
+            const { data, error } = await supabase
+                .from('profiles')
+                .insert({
+                    id: userId,
+                    full_name: fullName,
+                    avatar_url: avatarUrl || 'https://picsum.photos/200',
+                    rating: 5.0,
+                })
+                .select()
+                .single();
+
+            if (error) {
+                // Race condition: another insert happened first, try re-fetching
+                if (error.code === '23505') {
+                    const { data: retryData } = await supabase.from('profiles').select('*').eq('id', userId).single();
+                    if (retryData) return retryData as Profile;
+                }
+                throw error;
+            }
+            return data as Profile;
+        } catch (e) {
+            console.error('Profile ensure error:', e);
+            return null;
+        }
     },
 
     async getProfile(userId: string) {
@@ -41,31 +78,66 @@ export const DBService = {
     },
 
     async createTransactionRequest(seekerId: string, amount: number, listingTitle: string) {
-        const { data, error } = await supabase
-            .from('transactions')
-            .insert({
-                seeker_id: seekerId,
-                amount,
-                listing_title: listingTitle,
-                status: 'waiting-supporter',
-                support_percentage: 12,
-            })
-            .select()
-            .single();
+        // Get the authenticated user directly for RLS compliance
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error('Oturum açmanız gerekiyor.');
 
-        if (error) throw error;
+        const authenticatedUserId = user.id;
+
+        // Ensure profile exists before creating transaction (FK requirement)
+        const profile = await this.ensureUserProfile(authenticatedUserId, listingTitle);
+        if (!profile) {
+            throw new Error('Kullanıcı profili oluşturulamadı. Lütfen tekrar deneyin.');
+        }
+
+        const { data, error } = await withTimeout(
+            supabase
+                .from('transactions')
+                .insert({
+                    seeker_id: authenticatedUserId,
+                    amount,
+                    listing_title: listingTitle,
+                    status: 'waiting-supporter',
+                    support_percentage: 12,
+                })
+                .select()
+                .single(),
+            10000
+        ) as any;
+
+        if (error) {
+            console.error('Create Transaction Error:', error);
+            throw error;
+        }
         return data as Transaction;
     },
 
     async getPendingTransactions() {
-        const { data, error } = await supabase
-            .from('transactions')
-            .select(`*, profiles!transactions_seeker_id_fkey(full_name, rating, avatar_url)`)
-            .eq('status', 'waiting-supporter')
-            .order('created_at', { ascending: false });
+        try {
+            const { data, error } = await withTimeout(
+                supabase
+                    .from('transactions')
+                    .select(`*, profiles!transactions_seeker_id_fkey(full_name, rating, avatar_url)`)
+                    .eq('status', 'waiting-supporter')
+                    .order('created_at', { ascending: false }),
+                15000
+            ) as any;
 
-        if (error) throw error;
-        return data;
+            if (error) throw error;
+            return data || [];
+        } catch (e) {
+            console.warn('Pending fetch (with join) failed, trying fallback:', e);
+            // Fallback without join
+            const { data } = await withTimeout(
+                supabase
+                    .from('transactions')
+                    .select('*')
+                    .eq('status', 'waiting-supporter')
+                    .order('created_at', { ascending: false }),
+                5000
+            ) as any;
+            return data || [];
+        }
     },
 
     async getUserActiveTransaction(userId: string) {
@@ -106,7 +178,31 @@ export const DBService = {
     },
 
     async acceptTransaction(transactionId: string, supporterId: string, supportPercentage: number) {
-        return this.updateTransactionStatus(transactionId, 'waiting-cash-payment', { supporter_id: supporterId, support_percentage: supportPercentage });
+        if (!isUUID(transactionId)) return null;
+
+        // Ensure profile exists before accepting (FK requirement)
+        const profile = await this.ensureUserProfile(supporterId, 'Kullanıcı');
+        if (!profile) throw new Error('Profil oluşturulamadı, işlem gerçekleştirilemiyor.');
+
+        const { data, error } = await withTimeout(
+            supabase
+                .from('transactions')
+                .update({
+                    supporter_id: supporterId,
+                    status: 'waiting-cash-payment',
+                    support_percentage: supportPercentage,
+                })
+                .eq('id', transactionId)
+                .select()
+                .single(),
+            15000
+        ) as any;
+
+        if (error) {
+            console.error('Accept Transaction Error:', error);
+            throw error;
+        }
+        return data as Transaction;
     }
 };
 

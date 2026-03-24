@@ -39,6 +39,24 @@ import { createClient } from '@supabase/supabase-js';
  *   auth.uid() = seeker_id or 
  *   auth.uid() = supporter_id
  * );
+ * 
+ * -- 4. YARDIMCI FONKSİYONLAR (HELPER FUNCTIONS)
+ * -- İşlem görünürlüğünü kontrol eden güvenli fonksiyon
+ * CREATE OR REPLACE FUNCTION public.can_view_transaction(tx_id uuid, user_id uuid)
+ * RETURNS boolean LANGUAGE sql SECURITY DEFINER AS $$
+ *   SELECT EXISTS (
+ *     SELECT 1 FROM public.transactions
+ *     WHERE id = tx_id
+ *     AND (
+ *       status = 'waiting-supporter'
+ *       OR seeker_id = user_id
+ *       OR supporter_id = user_id
+ *     )
+ *   );
+ * $$;
+ * 
+ * REVOKE EXECUTE ON FUNCTION public.can_view_transaction(uuid, uuid) FROM PUBLIC;
+ * GRANT EXECUTE ON FUNCTION public.can_view_transaction(uuid, uuid) TO authenticated;
  */
 
 // @ts-ignore
