@@ -6,7 +6,7 @@ import { DBService } from '../../lib/services';
 
 const TaleplerCreate = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user: _user } = useAuth();
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [loading, setLoading] = useState(false);
@@ -25,7 +25,6 @@ const TaleplerCreate = () => {
             setError('');
 
             const newTx = await DBService.createTransactionRequest(
-                user!.id,
                 Number(amount),
                 description || 'Paylaşım Talebi'
             );

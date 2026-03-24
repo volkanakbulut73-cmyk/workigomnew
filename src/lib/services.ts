@@ -77,7 +77,7 @@ export const DBService = {
         return data as Profile;
     },
 
-    async createTransactionRequest(seekerId: string, amount: number, listingTitle: string) {
+    async createTransactionRequest(amount: number, listingTitle: string) {
         // Get the authenticated user directly for RLS compliance
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error('Oturum açmanız gerekiyor.');
