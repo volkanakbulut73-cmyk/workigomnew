@@ -28,13 +28,21 @@ const Profile = () => {
     const handleSave = async () => {
         if (!user) return;
         try {
+            console.log("Saving profile for user:", user.id);
             const updates: any = { location: city.toUpperCase() };
             if (fullName.trim()) updates.full_name = fullName.trim();
+            
+            console.log("Sending updates to Supabase:", updates);
             await DBService.updateProfile(user.id, updates);
+            
+            console.log("Update successful, refreshing profile...");
             await refreshProfile();
+            
+            alert("Profil başarıyla güncellendi! Yeni isim: " + (fullName || profile?.full_name));
             setIsEditing(false);
-        } catch (error) {
-            console.error("Error saving profile", error);
+        } catch (error: any) {
+            console.error("Error saving profile:", error);
+            alert("Profil güncellenirken hata oluştu: " + (error.message || JSON.stringify(error)));
         }
     };
 
@@ -233,6 +241,7 @@ const Profile = () => {
                                 <Save size={18} />
                                 Profili Kaydet
                             </button>
+                            <p className="text-center text-[8px] text-white/20 mt-2 uppercase tracking-widest">Sistem Sürümü: v2.0.1 (Debug Mode)</p>
                         </div>
                     ) : (
                         <>
