@@ -1,15 +1,70 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+/**
+ * --- SQL KURULUMU VE POLİTİKALAR (RLS) ---
+ * Uygulamanın veritabanına yazabilmesi için aşağıdaki SQL komutlarını 
+ * Supabase SQL Editöründe çalıştırmanız gerekir.
+ * 
+ * -- 1. Depolama (Storage) Ayarı
+ * insert into storage.buckets (id, name, public) values ('images', 'images', true);
+ * insert into storage.buckets (id, name, public) values ('qr-codes', 'qr-codes', true);
+ * create policy "Resim Yukleme" on storage.objects for insert with check (bucket_id = 'images' OR bucket_id = 'qr-codes');
+ * create policy "Resim Goruntuleme" on storage.objects for select using (bucket_id = 'images' OR bucket_id = 'qr-codes');
+ * 
+ * -- 2. İlanlar Tablosu Politikaları
+ * alter table public.swap_listings enable row level security;
+ * create policy "Ilanlari Goruntuleme" on public.swap_listings for select using (true);
+ * create policy "Ilan Ekleme" on public.swap_listings for insert with check (auth.uid() = owner_id);
+ * create policy "Ilan Silme" on public.swap_listings for delete using (auth.uid() = owner_id);
+ * 
+ * -- 3. İŞLEMLER (TRANSACTIONS) TABLOSU POLİTİKALARI
+ * alter table public.transactions enable row level security;
+ * 
+ * -- Görüntüleme: İlgili taraflar veya işlem beklemedeyse herkes
+ * create policy "Islemleri Goruntuleme" on public.transactions for select using (
+ *   auth.uid() = seeker_id or auth.uid() = supporter_id or status = 'waiting-supporter'
+ * );
+ * 
+ * -- Oluşturma: Sadece talep sahibi
+ * create policy "Talep Olusturma" on public.transactions for insert with check (
+ *   auth.uid() = seeker_id
+ * );
+ * 
+ * -- Güncelleme: İlgili taraflar veya destekçi katılımı
+ * create policy "Talep Guncelleme" on public.transactions for update using (
+ *   auth.uid() = seeker_id or 
+ *   auth.uid() = supporter_id or 
+ *   (supporter_id is null and status = 'waiting-supporter')
+ * ) with check (
+ *   auth.uid() = seeker_id or 
+ *   auth.uid() = supporter_id
+ * );
+ */
 
-if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn(
-        'Supabase URL or Anon Key is missing. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.'
-    );
-}
+// @ts-ignore
+const env = import.meta.env || {};
+
+// @ts-ignore
+const supabaseUrl = env.VITE_SUPABASE_URL;
+// @ts-ignore
+const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY;
+
+const isConfigured = 
+  !!supabaseUrl && 
+  !!supabaseAnonKey && 
+  !supabaseUrl.includes('placeholder') && 
+  (supabaseUrl.startsWith('http://') || supabaseUrl.startsWith('https://'));
 
 export const supabase = createClient(
-    supabaseUrl || 'https://placeholder-url.supabase.co',
-    supabaseAnonKey || 'placeholder-key'
+  isConfigured ? supabaseUrl : 'https://placeholder.supabase.co',
+  isConfigured ? supabaseAnonKey : 'placeholder',
+  {
+    auth: {
+      persistSession: isConfigured,
+      autoRefreshToken: isConfigured,
+      detectSessionInUrl: isConfigured,
+    }
+  }
 );
+
+export const isSupabaseConfigured = () => isConfigured;
