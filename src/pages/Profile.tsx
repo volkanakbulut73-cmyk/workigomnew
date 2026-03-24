@@ -10,6 +10,7 @@ const Profile = () => {
     const navigate = useNavigate();
 
     const [isEditing, setIsEditing] = useState(false);
+    const [fullName, setFullName] = useState('');
     const [city, setCity] = useState('İSTANBUL');
     const [phone, setPhone] = useState('+90 555 123 4567');
     const [email, setEmail] = useState('kullanici@workigom.com');
@@ -18,6 +19,7 @@ const Profile = () => {
 
     // Initialize local state when profile/user loads
     useEffect(() => {
+        if (profile?.full_name) setFullName(profile.full_name);
         if (profile?.location) setCity(profile.location);
         if (user?.phone) setPhone(user.phone);
         if (user?.email) setEmail(user.email);
@@ -26,9 +28,9 @@ const Profile = () => {
     const handleSave = async () => {
         if (!user) return;
         try {
-            await DBService.updateProfile(user.id, { location: city.toUpperCase() });
-            // Note: Email/Phone update typically requires Supabase Auth API calls, 
-            // skipping those here for safety, but updating the UI.
+            const updates: any = { location: city.toUpperCase() };
+            if (fullName.trim()) updates.full_name = fullName.trim();
+            await DBService.updateProfile(user.id, updates);
             await refreshProfile();
             setIsEditing(false);
         } catch (error) {
@@ -187,6 +189,16 @@ const Profile = () => {
                     {/* User Edit Inputs */}
                     {isEditing ? (
                         <div className="bg-white/5 backdrop-blur-xl p-5 rounded-xl border border-[#3ff91a]/30 mb-8 space-y-4">
+                            <div>
+                                <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block">Ad Soyad</label>
+                                <input
+                                    type="text"
+                                    value={fullName}
+                                    onChange={(e) => setFullName(e.target.value)}
+                                    className="w-full bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 text-sm font-mono text-slate-300 focus:border-[#3ff91a]/50 focus:outline-none transition-colors"
+                                    placeholder="İsim Soyisim"
+                                />
+                            </div>
                             <div>
                                 <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block">İl (Şehir)</label>
                                 <input
