@@ -28,14 +28,20 @@ export const DBService = {
             if (existing) return existing as Profile;
 
             // 2. Create profile if not found
+            const newProfile = {
+                id: userId,
+                full_name: fullName,
+                avatar_url: avatarUrl || 'https://picsum.photos/200',
+                rating: 5.0,
+                location: 'İSTANBUL',
+                referral_code: 'REF' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+                wallet_balance: 0,
+                total_earnings: 0
+            };
+
             const { data, error } = await supabase
                 .from('profiles')
-                .insert({
-                    id: userId,
-                    full_name: fullName,
-                    avatar_url: avatarUrl || 'https://picsum.photos/200',
-                    rating: 5.0,
-                })
+                .insert(newProfile)
                 .select()
                 .single();
 
@@ -45,6 +51,7 @@ export const DBService = {
                     const { data: retryData } = await supabase.from('profiles').select('*').eq('id', userId).single();
                     if (retryData) return retryData as Profile;
                 }
+                console.error('Final Profile insert error:', error);
                 throw error;
             }
             return data as Profile;

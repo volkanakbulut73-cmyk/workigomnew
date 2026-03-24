@@ -39,10 +39,16 @@ const Register = () => {
             if (authData?.user) {
                 try {
                     const { DBService } = await import('../lib/services');
-                    await DBService.ensureUserProfile(authData.user.id, fullName);
+                    const profile = await DBService.ensureUserProfile(authData.user.id, fullName);
+                    if (!profile) {
+                        console.error('Profile could not be created for user:', authData.user.id);
+                        // Optional: alert('Profil oluşturulamadı, lütfen desteğe ulaşın.');
+                    }
                 } catch (e) {
-                    console.warn('Profile auto-creation error:', e);
+                    console.error('Profile auto-creation exception:', e);
                 }
+            } else {
+                 console.error('No user object returned from signUp');
             }
 
             navigate('/app');
