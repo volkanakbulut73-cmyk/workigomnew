@@ -48,6 +48,7 @@ export const DBService = {
                 amount,
                 listing_title: listingTitle,
                 status: 'waiting-supporter',
+                support_percentage: 12,
             })
             .select()
             .single();

@@ -70,13 +70,14 @@ const Tracker = () => {
 
             // Realtime subscription (works if enabled in Supabase)
             const channel = supabase
-                .channel(`tracker-${id}`)
+                .channel(`tx_${id}`)
                 .on('postgres_changes', {
                     event: 'UPDATE',
                     schema: 'public',
                     table: 'transactions',
                     filter: `id=eq.${id}`
                 }, () => {
+                    // We must refetch to get the nested profile names
                     DBService.getTransactionById(id)
                         .then(tx => setTransaction(tx as Transaction))
                         .catch(err => console.error(err));
@@ -139,8 +140,9 @@ const Tracker = () => {
     const handleConfirmTransaction = async () => {
         if (!id) return;
         try {
-            await DBService.updateTransactionStatus(id, 'completed');
-            setTransaction({ ...transaction, status: 'completed' } as Transaction);
+            const completedAt = new Date().toISOString();
+            await DBService.updateTransactionStatus(id, 'completed', { completed_at: completedAt });
+            setTransaction({ ...transaction, status: 'completed', completed_at: completedAt } as Transaction);
         } catch (err) {
             console.error(err);
         }
@@ -167,8 +169,9 @@ const Tracker = () => {
 
         try {
             const url = await SwapService.uploadImage(file, 'images');
-            await DBService.updateTransactionStatus(id, 'qr-uploaded', { qr_url: url });
-            setTransaction({ ...transaction, status: 'qr-uploaded', qr_url: url } as Transaction);
+            const qrUploadedAt = new Date().toISOString();
+            await DBService.updateTransactionStatus(id, 'qr-uploaded', { qr_url: url, qr_uploaded_at: qrUploadedAt });
+            setTransaction({ ...transaction, status: 'qr-uploaded', qr_url: url, qr_uploaded_at: qrUploadedAt } as Transaction);
         } catch (err) {
             console.error(err);
             alert('Fotoğraf yüklenirken bir hata oluştu.');

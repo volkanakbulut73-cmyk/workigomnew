@@ -23,7 +23,7 @@ const Register = () => {
 
         try {
             // 1. Create Auth User
-            const { error: authError } = await supabase.auth.signUp({
+            const { data: authData, error: authError } = await supabase.auth.signUp({
                 email,
                 password,
                 options: {
@@ -35,8 +35,15 @@ const Register = () => {
 
             if (authError) throw authError;
 
-            // 2. Profile row will be automatically created via Supabase Database Trigger
-            // No need to call DBService.ensureUserProfile() manually here anymore.
+            // 2. Profile row created manually to prevent foreign key errors if trigger is delayed or missing
+            if (authData?.user) {
+                try {
+                    const { DBService } = await import('../lib/services');
+                    await DBService.ensureUserProfile(authData.user.id, fullName);
+                } catch (e) {
+                    console.warn('Profile auto-creation error:', e);
+                }
+            }
 
             navigate('/app');
         } catch (err: unknown) {
