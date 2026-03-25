@@ -9,6 +9,7 @@ const Register = () => {
     const [fullName, setFullName] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
     const navigate = useNavigate();
     const { user } = useAuth();
 
@@ -51,7 +52,13 @@ const Register = () => {
                  console.error('No user object returned from signUp');
             }
 
-            navigate('/app');
+            // 3. Handle Confirmation/Session
+            if (authData?.session) {
+                navigate('/app');
+            } else {
+                setSuccessMessage('Kayıt başarılı! Lütfen e-posta adresinizi onaylayın. Onay maili kutunuza gönderildi.');
+                setLoading(false);
+            }
         } catch (err: unknown) {
             if (err instanceof Error) {
                 setError(err.message);
@@ -79,6 +86,12 @@ const Register = () => {
                     {error && (
                         <div className="bg-red-50 text-red-500 p-3 rounded-md text-sm text-center">
                             {error}
+                        </div>
+                    )}
+                    {successMessage && (
+                        <div className="bg-green-50 text-green-600 p-4 rounded-md text-sm text-center border border-green-100 flex flex-col gap-2">
+                            <span className="font-bold">📩 E-posta Onayı Gerekli</span>
+                            {successMessage}
                         </div>
                     )}
                     <div className="rounded-md shadow-sm -space-y-px flex flex-col gap-2">

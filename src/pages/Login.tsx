@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Mail, Lock, Eye, EyeOff, Key, Repeat } from 'lucide-react';
 
@@ -11,6 +11,8 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const stateError = location.state?.error;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -54,9 +56,9 @@ const Login = () => {
 
                 {/* Form Area */}
                 <div className="flex-1 px-6 py-8">
-                    {error && (
+                    {(error || stateError) && (
                         <div className="bg-red-500/10 border border-red-500/50 text-red-500 text-sm p-3 rounded-lg mb-4 text-center">
-                            {error}
+                            {error || stateError}
                         </div>
                     )}
                     <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 shadow-2xl relative z-20">
