@@ -65,7 +65,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 
     const signOut = async () => {
-        await supabase.auth.signOut();
+        try {
+            await supabase.auth.signOut();
+        } finally {
+            // Explicitly clear state and local storage
+            setUser(null);
+            setSession(null);
+            setProfile(null);
+            localStorage.clear(); // Clear all auth and cached data
+            window.location.href = '/login'; // Force full refresh to clear any in-memory state
+        }
     };
 
     const refreshProfile = async () => {

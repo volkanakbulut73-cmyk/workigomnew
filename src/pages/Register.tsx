@@ -13,7 +13,8 @@ const Register = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
 
-    if (user) {
+    const isConfirmed = !!(user?.email_confirmed_at || user?.confirmed_at);
+    if (user && isConfirmed) {
         return <Navigate to="/app" replace />;
     }
 

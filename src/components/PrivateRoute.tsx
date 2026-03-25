@@ -14,10 +14,10 @@ const PrivateRoute = () => {
     }
 
     // 1. User is authenticated (user exists)
-    // 2. Email is confirmed (if the provider returns confirmed_at)
+    // 2. Email is confirmed (must have email_confirmed_at or confirmed_at)
     // 3. Profile was successfully created in public.profiles
-    const isConfirmed = user?.email_confirmed_at || user?.confirmed_at || user?.last_sign_in_at; // Added last_sign_in_at as a fallback or check
-    const canAccess = user && isConfirmed && profile;
+    const isConfirmed = !!(user?.email_confirmed_at || user?.confirmed_at);
+    const canAccess = !!(user && isConfirmed && profile);
 
     console.log('PrivateRoute Check:', {
         userId: user?.id,

@@ -17,9 +17,10 @@ const Login = () => {
     const location = useLocation();
     const stateError = location.state?.error;
 
-    // Redirect if already logged in
+    // Redirect if already logged in and confirmed
     useEffect(() => {
-        if (!authLoading && user && profile) {
+        const isConfirmed = !!(user?.email_confirmed_at || user?.confirmed_at);
+        if (!authLoading && user && isConfirmed && profile) {
             navigate('/app', { replace: true });
         }
     }, [user, profile, authLoading, navigate]);
