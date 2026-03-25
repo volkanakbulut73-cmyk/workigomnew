@@ -31,28 +31,37 @@ const Register = () => {
                 options: {
                     data: {
                         full_name: fullName,
-                    }
+                    },
+                    emailRedirectTo: `${window.location.origin}/login`
                 }
             });
 
-            if (authError) throw authError;
+            console.log('Signup Attempt Result:', { 
+                user: authData?.user?.id, 
+                session: !!authData?.session, 
+                error: authError 
+            });
+
+            if (authError) {
+                console.error('Signup Error:', authError);
+                alert('Kayıt Hatası: ' + authError.message);
+                throw authError;
+            }
 
             // 2. Handle Result
-            const isConfirmed = authData?.user?.email_confirmed_at || authData?.user?.confirmed_at;
+            const isConfirmed = !!(authData?.user?.email_confirmed_at || authData?.user?.confirmed_at);
 
             if (authData?.session && isConfirmed) {
-                // If automatically logged in and confirmed
+                alert('Giriş başarılı, yönlendiriliyorsunuz...');
                 navigate('/app');
             } else {
-                // Email confirmation required or session not yet active
+                alert('Kayıt İsteği Gönderildi! Lütfen e-postanızı kontrol edin.');
                 setSuccessMessage('Kayıt başarılı! Lütfen e-posta adresinizi onaylayın. Onay maili kutunuza gönderildi.');
             }
         } catch (err: unknown) {
-            if (err instanceof Error) {
-                setError(err.message);
-            } else {
-                setError('Kayıt olurken bir hata oluştu.');
-            }
+            const msg = err instanceof Error ? err.message : 'Kayıt sırasında bir hata oluştu.';
+            setError(msg);
+            console.error('Handle Register Exception:', err);
         } finally {
             setLoading(false);
         }
