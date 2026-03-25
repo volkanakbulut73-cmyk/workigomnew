@@ -53,9 +53,12 @@ const Register = () => {
             }
 
             // 3. Handle Confirmation/Session
+            console.log('Signup Result:', { hasUser: !!authData?.user, hasSession: !!authData?.session });
             if (authData?.session) {
+                console.log('Session present, navigating to /app');
                 navigate('/app');
             } else {
+                console.log('No session, showing confirmation message');
                 setSuccessMessage('Kayıt başarılı! Lütfen e-posta adresinizi onaylayın. Onay maili kutunuza gönderildi.');
                 setLoading(false);
             }

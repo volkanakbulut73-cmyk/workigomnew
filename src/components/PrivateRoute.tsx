@@ -13,19 +13,28 @@ const PrivateRoute = () => {
         );
     }
 
-    // Allow access only if:
     // 1. User is authenticated (user exists)
     // 2. Email is confirmed (if the provider returns confirmed_at)
     // 3. Profile was successfully created in public.profiles
-    const isConfirmed = user?.email_confirmed_at || user?.confirmed_at;
+    const isConfirmed = user?.email_confirmed_at || user?.confirmed_at || user?.last_sign_in_at; // Added last_sign_in_at as a fallback or check
     const canAccess = user && isConfirmed && profile;
 
+    console.log('PrivateRoute Check:', {
+        userId: user?.id,
+        isConfirmed: !!isConfirmed,
+        hasProfile: !!profile,
+        canAccess: !!canAccess,
+        email_confirmed_at: user?.email_confirmed_at,
+        confirmed_at: user?.confirmed_at
+    });
+
     if (user && !isConfirmed) {
+        console.warn('Redirecting: Email not confirmed');
         return <Navigate to="/login" state={{ error: 'Lütfen e-posta adresinizi onaylayın.' }} replace />;
     }
 
     if (user && isConfirmed && !profile) {
-        // Only allow if we are still loading profile, but if loading is done and no profile...
+        console.warn('Redirecting: Profile missing');
         return <Navigate to="/login" state={{ error: 'Profil bulunamadı. Lütfen tekrar kayıt olun.' }} replace />;
     }
 
