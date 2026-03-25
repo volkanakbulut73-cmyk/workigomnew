@@ -51,12 +51,17 @@ export const DBService = {
                     const { data: retryData } = await supabase.from('profiles').select('*').eq('id', userId).single();
                     if (retryData) return retryData as Profile;
                 }
-                console.error('Final Profile insert error:', error);
+                console.error('CRITICAL: Final Profile insert error:', {
+                    code: error.code,
+                    message: error.message,
+                    details: error.details,
+                    hint: error.hint
+                });
                 throw error;
             }
             return data as Profile;
         } catch (e) {
-            console.error('Profile ensure error:', e);
+            console.error('Profile ensure exception:', e);
             return null;
         }
     },

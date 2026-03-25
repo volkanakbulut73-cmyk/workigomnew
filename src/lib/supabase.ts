@@ -22,62 +22,95 @@ import { createClient } from '@supabase/supabase-js';
  * );
  * 
  * alter table public.profiles enable row level security;
+ * drop policy if exists "Profiller herkes tarafından görülebilir" on public.profiles;
+ * drop policy if exists "Kullanıcılar kendi profilini güncelleyebilir" on public.profiles;
+ * drop policy if exists "Kullanıcılar kendi profilini ekleyebilir" on public.profiles;
  * create policy "Profiller herkes tarafından görülebilir" on public.profiles for select using (true);
  * create policy "Kullanıcılar kendi profilini güncelleyebilir" on public.profiles for update using (auth.uid() = id);
  * create policy "Kullanıcılar kendi profilini ekleyebilir" on public.profiles for insert with check (auth.uid() = id);
  * 
- * -- 2. Depolama (Storage) Ayarı
- * insert into storage.buckets (id, name, public) values ('images', 'images', true);
- * insert into storage.buckets (id, name, public) values ('qr-codes', 'qr-codes', true);
- * create policy "Resim Yukleme" on storage.objects for insert with check (bucket_id = 'images' OR bucket_id = 'qr-codes');
- * create policy "Resim Goruntuleme" on storage.objects for select using (bucket_id = 'images' OR bucket_id = 'qr-codes');
- * 
- * -- 2. İlanlar Tablosu Politikaları
+ * -- 2. İlanlar Tablosu (swap_listings)
+ * create table if not exists public.swap_listings (
+ *   id uuid default gen_random_uuid() primary key,
+ *   owner_id uuid references public.profiles(id) not null,
+ *   title text not null,
+ *   description text,
+ *   price numeric,
+ *   image_url text,
+ *   category text,
+ *   condition text,
+ *   status text default 'active',
+ *   created_at timestamptz default now()
+ * );
  * alter table public.swap_listings enable row level security;
  * create policy "Ilanlari Goruntuleme" on public.swap_listings for select using (true);
  * create policy "Ilan Ekleme" on public.swap_listings for insert with check (auth.uid() = owner_id);
  * create policy "Ilan Silme" on public.swap_listings for delete using (auth.uid() = owner_id);
  * 
- * -- 3. İŞLEMLER (TRANSACTIONS) TABLOSU POLİTİKALARI
+ * -- 3. İŞLEMLER (TRANSACTIONS) TABLOSU
+ * create table if not exists public.transactions (
+ *   id uuid default gen_random_uuid() primary key,
+ *   seeker_id uuid references public.profiles(id) not null,
+ *   supporter_id uuid references public.profiles(id),
+ *   amount numeric not null,
+ *   listing_title text,
+ *   status text default 'waiting-supporter',
+ *   support_percentage numeric default 20,
+ *   qr_url text,
+ *   created_at timestamptz default now(),
+ *   qr_uploaded_at timestamptz,
+ *   completed_at timestamptz
+ * );
  * alter table public.transactions enable row level security;
+ * create policy "Islemleri Goruntuleme" on public.transactions for select using (auth.uid() = seeker_id or auth.uid() = supporter_id or status = 'waiting-supporter');
+ * create policy "Talep Olusturma" on public.transactions for insert with check (auth.uid() = seeker_id);
+ * create policy "Talep Guncelleme" on public.transactions for update using (auth.uid() = seeker_id or auth.uid() = supporter_id or (supporter_id is null and status = 'waiting-supporter')) with check (auth.uid() = seeker_id or auth.uid() = supporter_id);
  * 
- * -- Görüntüleme: İlgili taraflar veya işlem beklemedeyse herkes
- * create policy "Islemleri Goruntuleme" on public.transactions for select using (
- *   auth.uid() = seeker_id or auth.uid() = supporter_id or status = 'waiting-supporter'
+ * -- 4. MESAJLAŞMA (THREADS & MESSAGES)
+ * create table if not exists public.threads (
+ *   id uuid default gen_random_uuid() primary key,
+ *   listing_id uuid references public.swap_listings(id) on delete set null,
+ *   buyer_id uuid references public.profiles(id) not null,
+ *   seller_id uuid references public.profiles(id) not null,
+ *   type text check (type in ('market', 'task', 'private')),
+ *   last_message text,
+ *   updated_at timestamptz default now(),
+ *   created_at timestamptz default now()
  * );
+ * alter table public.threads enable row level security;
+ * create policy "Mesajlasmalari Goruntuleme" on public.threads for select using (auth.uid() = buyer_id or auth.uid() = seller_id);
+ * create policy "Mesajlasma Olusturma" on public.threads for insert with check (auth.uid() = buyer_id or auth.uid() = seller_id);
  * 
- * -- Oluşturma: Sadece talep sahibi
- * create policy "Talep Olusturma" on public.transactions for insert with check (
- *   auth.uid() = seeker_id
+ * create table if not exists public.messages (
+ *   id uuid default gen_random_uuid() primary key,
+ *   thread_id uuid references public.threads(id) on delete cascade not null,
+ *   sender_id uuid references public.profiles(id) not null,
+ *   receiver_id uuid references public.profiles(id) not null,
+ *   content text not null,
+ *   read boolean default false,
+ *   created_at timestamptz default now()
  * );
+ * alter table public.messages enable row level security;
+ * create policy "Mesajlari Goruntuleme" on public.messages for select using (auth.uid() = sender_id or auth.uid() = receiver_id);
+ * create policy "Mesaj Gonderme" on public.messages for insert with check (auth.uid() = sender_id);
  * 
- * -- Güncelleme: İlgili taraflar veya destekçi katılımı
- * create policy "Talep Guncelleme" on public.transactions for update using (
- *   auth.uid() = seeker_id or 
- *   auth.uid() = supporter_id or 
- *   (supporter_id is null and status = 'waiting-supporter')
- * ) with check (
- *   auth.uid() = seeker_id or 
- *   auth.uid() = supporter_id
+ * -- 5. BİLDİRİMLER (NOTIFICATIONS)
+ * create table if not exists public.notifications (
+ *   id uuid default gen_random_uuid() primary key,
+ *   user_id uuid references public.profiles(id) on delete cascade not null,
+ *   type text not null,
+ *   title text not null,
+ *   content text,
+ *   link text,
+ *   read boolean default false,
+ *   created_at timestamptz default now()
  * );
+ * alter table public.notifications enable row level security;
+ * create policy "Bildirimleri Goruntuleme" on public.notifications for select using (auth.uid() = user_id);
+ * create policy "Bildirim Guncelleme" on public.notifications for update using (auth.uid() = user_id);
  * 
- * -- 4. YARDIMCI FONKSİYONLAR (HELPER FUNCTIONS)
- * -- İşlem görünürlüğünü kontrol eden güvenli fonksiyon
- * CREATE OR REPLACE FUNCTION public.can_view_transaction(tx_id uuid, user_id uuid)
- * RETURNS boolean LANGUAGE sql SECURITY DEFINER AS $$
- *   SELECT EXISTS (
- *     SELECT 1 FROM public.transactions
- *     WHERE id = tx_id
- *     AND (
- *       status = 'waiting-supporter'
- *       OR seeker_id = user_id
- *       OR supporter_id = user_id
- *     )
- *   );
- * $$;
- * 
- * REVOKE EXECUTE ON FUNCTION public.can_view_transaction(uuid, uuid) FROM PUBLIC;
- * GRANT EXECUTE ON FUNCTION public.can_view_transaction(uuid, uuid) TO authenticated;
+ * -- 6. Depolama (Storage) Ayarı
+ * -- Supabase Dashboard -> Storage üzerinden 'images' ve 'qr-codes' bucketlarını public olarak oluşturmalısınız.
  */
 
 // @ts-ignore
