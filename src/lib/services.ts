@@ -31,7 +31,7 @@ export const DBService = {
             const newProfile = {
                 id: userId,
                 full_name: fullName,
-                avatar_url: avatarUrl || 'https://picsum.photos/200',
+                avatar_url: avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=random&color=fff`,
                 rating: 5.0,
                 location: 'İSTANBUL',
                 referral_code: 'REF' + Math.random().toString(36).substring(2, 8).toUpperCase(),

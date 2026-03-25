@@ -25,7 +25,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.log('Syncing profile for user:', user.id);
         try {
             const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Yeni Kullanıcı';
-            const avatar = user.user_metadata?.avatar_url || 'https://picsum.photos/200';
+            const avatar = user.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`;
             
             const p = await DBService.ensureUserProfile(user.id, name, avatar);
             setProfile(p);
