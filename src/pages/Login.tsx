@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { Mail, Lock, Eye, EyeOff, Key, Repeat } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Key, Repeat, Loader2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useEffect } from 'react';
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -10,9 +12,17 @@ const Login = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
+    const { user, profile, isLoading: authLoading } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const stateError = location.state?.error;
+
+    // Redirect if already logged in
+    useEffect(() => {
+        if (!authLoading && user && profile) {
+            navigate('/app', { replace: true });
+        }
+    }, [user, profile, authLoading, navigate]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -70,6 +80,7 @@ const Login = () => {
                                     <input
                                         type="email"
                                         required
+                                        autoComplete="username"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         className="w-full bg-slate-900/50 border border-[#39ff14]/20 rounded-xl h-14 pl-12 pr-4 text-white placeholder:text-slate-600 focus:ring-1 focus:ring-[#39ff14] focus:border-[#39ff14] outline-none transition-all"
@@ -85,6 +96,7 @@ const Login = () => {
                                     <input
                                         type={showPassword ? 'text' : 'password'}
                                         required
+                                        autoComplete="current-password"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         className="w-full bg-slate-900/50 border border-[#39ff14]/20 rounded-xl h-14 pl-12 pr-12 text-white placeholder:text-slate-600 focus:ring-1 focus:ring-[#39ff14] focus:border-[#39ff14] outline-none transition-all"
@@ -109,8 +121,17 @@ const Login = () => {
                                 type="submit"
                                 className="w-full bg-[#39ff14] hover:bg-[#39ff14]/90 text-[#0a0b1e] font-bold text-lg h-14 rounded-xl shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all active:scale-[0.98] mt-4 flex items-center justify-center gap-2 disabled:opacity-50"
                             >
-                                {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
-                                {!loading && <Key size={20} />}
+                                {loading ? (
+                                    <span className="flex items-center gap-2">
+                                        <Loader2 className="animate-spin" size={20} />
+                                        Giriş yapılıyor...
+                                    </span>
+                                ) : (
+                                    <>
+                                        Giriş Yap
+                                        <Key size={20} />
+                                    </>
+                                )}
                             </button>
                         </form>
 

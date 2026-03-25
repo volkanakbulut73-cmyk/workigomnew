@@ -21,23 +21,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [profile, setProfile] = useState<Profile | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    const fetchProfile = async (userId: string) => {
+    const syncProfile = async (user: User) => {
         try {
-            const p = await DBService.getProfile(userId);
+            const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Yeni Kullanıcı';
+            const avatar = user.user_metadata?.avatar_url || 'https://picsum.photos/200';
+            
+            const p = await DBService.ensureUserProfile(user.id, name, avatar);
             setProfile(p);
         } catch (err) {
-            console.error('Error fetching profile:', err);
+            console.error('Error syncing profile:', err);
         }
     };
 
     useEffect(() => {
-        supabase.auth.getSession().then(async ({ data: { session } }) => {
+        supabase.auth.getSession().then(({ data: { session } }) => {
             setSession(session);
             setUser(session?.user ?? null);
             if (session?.user) {
-                await fetchProfile(session.user.id);
+                syncProfile(session.user).finally(() => setIsLoading(false));
+            } else {
+                setIsLoading(false);
             }
-            setIsLoading(false);
         });
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -45,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setUser(session?.user ?? null);
 
             if (session?.user) {
-                fetchProfile(session.user.id).finally(() => setIsLoading(false));
+                syncProfile(session.user).finally(() => setIsLoading(false));
             } else {
                 setProfile(null);
                 setIsLoading(false);
@@ -66,7 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const refreshProfile = async () => {
         if (user) {
-            await fetchProfile(user.id);
+            await syncProfile(user);
         }
     };
 

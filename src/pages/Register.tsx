@@ -36,42 +36,15 @@ const Register = () => {
 
             if (authError) throw authError;
 
-            // 2. Profile row created manually to prevent foreign key errors if trigger is delayed or missing
-            if (authData?.user) {
-                try {
-                    const { DBService } = await import('../lib/services');
-                    const profile = await DBService.ensureUserProfile(authData.user.id, fullName);
-                    if (!profile) {
-                        console.error('Profile could not be created for user:', authData.user.id);
-                        // Optional: alert('Profil oluşturulamadı, lütfen desteğe ulaşın.');
-                    }
-                } catch (e) {
-                    console.error('Profile auto-creation exception:', e);
-                }
-            } else {
-                 console.error('No user object returned from signUp');
-            }
-
-            // 3. Handle Confirmation/Session
-            console.log('Signup Result:', { 
-                hasUser: !!authData?.user, 
-                hasSession: !!authData?.session,
-                confirmed_at: authData?.user?.email_confirmed_at || authData?.user?.confirmed_at 
-            });
-
+            // 2. Handle Result
             const isConfirmed = authData?.user?.email_confirmed_at || authData?.user?.confirmed_at;
 
             if (authData?.session && isConfirmed) {
-                console.log('Session present and confirmed, navigating to /app');
+                // If automatically logged in and confirmed
                 navigate('/app');
             } else {
-                console.log('Confirmation required or session missing');
-                // Force sign out if session was created but not confirmed
-                if (authData?.session) {
-                    await supabase.auth.signOut();
-                }
+                // Email confirmation required or session not yet active
                 setSuccessMessage('Kayıt başarılı! Lütfen e-posta adresinizi onaylayın. Onay maili kutunuza gönderildi.');
-                setLoading(false);
             }
         } catch (err: unknown) {
             if (err instanceof Error) {

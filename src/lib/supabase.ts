@@ -5,7 +5,28 @@ import { createClient } from '@supabase/supabase-js';
  * Uygulamanın veritabanına yazabilmesi için aşağıdaki SQL komutlarını 
  * Supabase SQL Editöründe çalıştırmanız gerekir.
  * 
- * -- 1. Depolama (Storage) Ayarı
+ * -- 1. PROFILES TABLOSU (Kullanıcı Bilgileri)
+ * create table if not exists public.profiles (
+ *   id uuid references auth.users on delete cascade primary key,
+ *   full_name text,
+ *   avatar_url text,
+ *   rating numeric default 5.0,
+ *   location text default 'İstanbul',
+ *   golden_hearts integer default 0,
+ *   silver_hearts integer default 0,
+ *   referral_code text unique,
+ *   wallet_balance numeric default 0,
+ *   total_earnings numeric default 0,
+ *   iban text,
+ *   created_at timestamptz default now()
+ * );
+ * 
+ * alter table public.profiles enable row level security;
+ * create policy "Profiller herkes tarafından görülebilir" on public.profiles for select using (true);
+ * create policy "Kullanıcılar kendi profilini güncelleyebilir" on public.profiles for update using (auth.uid() = id);
+ * create policy "Kullanıcılar kendi profilini ekleyebilir" on public.profiles for insert with check (auth.uid() = id);
+ * 
+ * -- 2. Depolama (Storage) Ayarı
  * insert into storage.buckets (id, name, public) values ('images', 'images', true);
  * insert into storage.buckets (id, name, public) values ('qr-codes', 'qr-codes', true);
  * create policy "Resim Yukleme" on storage.objects for insert with check (bucket_id = 'images' OR bucket_id = 'qr-codes');

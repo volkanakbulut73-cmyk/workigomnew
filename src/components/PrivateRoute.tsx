@@ -29,16 +29,21 @@ const PrivateRoute = () => {
     });
 
     if (user && !isConfirmed) {
-        console.warn('Redirecting: Email not confirmed');
+        console.warn('PrivateRoute: Email not confirmed, redirecting to login');
         return <Navigate to="/login" state={{ error: 'Lütfen e-posta adresinizi onaylayın.' }} replace />;
     }
 
     if (user && isConfirmed && !profile) {
-        console.warn('Redirecting: Profile missing');
-        return <Navigate to="/login" state={{ error: 'Profil bulunamadı. Lütfen tekrar kayıt olun.' }} replace />;
+        console.warn('PrivateRoute: Profile missing, redirecting to login');
+        return <Navigate to="/login" state={{ error: 'Profil yüklenemedi. Lütfen sayfayı yenileyin veya tekrar giriş yapın.' }} replace />;
     }
 
-    return canAccess ? <Outlet /> : <Navigate to="/login" replace />;
+    if (!canAccess) {
+        console.warn('PrivateRoute: Not authenticated, redirecting to login');
+        return <Navigate to="/login" replace />;
+    }
+
+    return <Outlet />;
 };
 
 export default PrivateRoute;
