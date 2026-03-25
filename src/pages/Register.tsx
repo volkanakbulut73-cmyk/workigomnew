@@ -53,12 +53,23 @@ const Register = () => {
             }
 
             // 3. Handle Confirmation/Session
-            console.log('Signup Result:', { hasUser: !!authData?.user, hasSession: !!authData?.session });
-            if (authData?.session) {
-                console.log('Session present, navigating to /app');
+            console.log('Signup Result:', { 
+                hasUser: !!authData?.user, 
+                hasSession: !!authData?.session,
+                confirmed_at: authData?.user?.email_confirmed_at || authData?.user?.confirmed_at 
+            });
+
+            const isConfirmed = authData?.user?.email_confirmed_at || authData?.user?.confirmed_at;
+
+            if (authData?.session && isConfirmed) {
+                console.log('Session present and confirmed, navigating to /app');
                 navigate('/app');
             } else {
-                console.log('No session, showing confirmation message');
+                console.log('Confirmation required or session missing');
+                // Force sign out if session was created but not confirmed
+                if (authData?.session) {
+                    await supabase.auth.signOut();
+                }
                 setSuccessMessage('Kayıt başarılı! Lütfen e-posta adresinizi onaylayın. Onay maili kutunuza gönderildi.');
                 setLoading(false);
             }

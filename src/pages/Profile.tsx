@@ -292,7 +292,7 @@ const Profile = () => {
                 <div className="mt-8 pb-10 flex flex-col items-center opacity-30">
                     <div className="h-[1px] w-20 bg-white/10 mb-2"></div>
                     <p className="text-[9px] uppercase tracking-[0.3em] text-white">Workigom Modern</p>
-                    <p className="text-[8px] mt-1 text-[#3ff91a] font-bold">VERSIYON: v2.0.4 (DEBUG)</p>
+                    <p className="text-[8px] mt-1 text-[#3ff91a] font-bold">VERSIYON: v2.0.5 (DEBUG)</p>
                 </div>
             </div>
         </div>
