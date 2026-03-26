@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase';
 import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Hash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../hooks/useNotifications';
+import { generateSwapDescription } from '../services/geminiService';
+
 
 interface ChatMessage {
     id: string;
@@ -366,16 +368,23 @@ const Muhabbet = () => {
                         body: { message: msgText, user_name: profile.full_name }
                     });
 
-                    if (error) {
-                        console.error("Supabase Edge Function Error:", error);
-                        throw error;
+                    let botReply = data?.response || data?.reply;
+
+                    if (error || data?.error || !botReply) {
+                        console.warn("Supabase Edge Function failed, falling back to frontend AI:", error || data?.error);
+                        // Fallback to frontend service using a generic prompt
+                        botReply = await generateSwapDescription(msgText, 0); 
                     }
 
                     if (data?.error) {
                         console.error("Gemini API Error:", data.error, data.detail);
                     }
 
-                    const botReply = data?.response || data?.error || "Sanırım sistemlerimde bir arıza var...";
+
+                    if (!botReply) {
+                        botReply = "Sanırım sistemlerimde bir arıza var...";
+                    }
+
 
                     const botMessage: ChatMessage = {
                         id: Date.now().toString() + '-bot',

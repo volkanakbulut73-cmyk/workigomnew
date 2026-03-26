@@ -4,6 +4,9 @@ import { useAuth } from '../../context/AuthContext';
 import { ChevronLeft, Camera, Wallet, Sparkles, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { SwapService } from '../../lib/services';
+import { generateSwapDescription } from '../../services/geminiService';
+import { Loader2 } from 'lucide-react';
+
 
 const SwapCreate = () => {
     const navigate = useNavigate();
@@ -14,7 +17,9 @@ const SwapCreate = () => {
     const [images, setImages] = useState<string[]>([]);
     const [imageFiles, setImageFiles] = useState<File[]>([]);
     const [loading, setLoading] = useState(false);
+    const [isGenerating, setIsGenerating] = useState(false);
     const [error, setError] = useState('');
+
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files) {
@@ -32,6 +37,26 @@ const SwapCreate = () => {
         setImages(images.filter((_, index) => index !== indexToRemove));
         setImageFiles(imageFiles.filter((_, index) => index !== indexToRemove));
     };
+
+    const handleGenerateAI = async () => {
+        if (!title.trim()) {
+            setError('AI açıklaması için lütfen önce bir başlık girin');
+            return;
+        }
+        
+        try {
+            setIsGenerating(true);
+            setError('');
+            const generatedText = await generateSwapDescription(title, Number(amount) || 0);
+            setDescription(generatedText);
+        } catch (err) {
+            console.error(err);
+            setError('Açıklama oluşturulurken bir hata oluştu');
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -194,10 +219,16 @@ const SwapCreate = () => {
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
                             <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Açıklama</label>
-                            <button type="button" className="flex items-center gap-1.5 text-[10px] font-bold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-md border border-teal-100 uppercase tracking-widest hover:bg-teal-100 transition-colors">
-                                <Sparkles size={12} />
+                            <button 
+                                type="button" 
+                                onClick={handleGenerateAI}
+                                disabled={isGenerating}
+                                className="flex items-center gap-1.5 text-[10px] font-bold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-md border border-teal-100 uppercase tracking-widest hover:bg-teal-100 transition-colors disabled:opacity-50"
+                            >
+                                {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
                                 AI ile Yaz
                             </button>
+
                         </div>
                         <textarea
                             value={description}
