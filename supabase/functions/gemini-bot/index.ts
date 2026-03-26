@@ -46,8 +46,8 @@ Kullanıcı '${user_name || 'Bir kullanıcı'}' sana şu mesajı gönderdi:
 
 Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 cümle olsun. Gereksiz nezaket ifadelerinden kaçın, doğrudan konuya gir.`
 
-    // gemini-1.5-flash: requires v1beta endpoint
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`
+    // gemini-2.0-flash: current production model (gemini-1.5-flash is deprecated)
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`
     
     console.log("Calling Gemini API...")
 
