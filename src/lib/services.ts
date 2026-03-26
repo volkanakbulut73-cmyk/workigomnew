@@ -129,7 +129,7 @@ export const DBService = {
             const { data, error } = await withTimeout(
                 supabase
                     .from('transactions')
-                    .select(`*, profiles!transactions_seeker_id_fkey(full_name, rating, avatar_url)`)
+                    .select(`*, profiles!seeker_id(full_name, rating, avatar_url)`)
                     .eq('status', 'waiting-supporter')
                     .order('created_at', { ascending: false }),
                 15000
@@ -155,7 +155,7 @@ export const DBService = {
     async getUserActiveTransaction(userId: string) {
         const { data, error } = await supabase
             .from('transactions')
-            .select(`*, seeker:profiles!transactions_seeker_id_fkey(full_name), supporter:profiles!transactions_supporter_id_fkey(full_name)`)
+            .select(`*, seeker:profiles!seeker_id(full_name), supporter:profiles!supporter_id(full_name)`)
             .or(`seeker_id.eq.${userId},supporter_id.eq.${userId}`)
             .in('status', ['waiting-supporter', 'waiting-cash-payment', 'cash-paid', 'qr-uploaded'])
             .order('created_at', { ascending: false })
@@ -169,7 +169,7 @@ export const DBService = {
     async getTransactionById(transactionId: string) {
         const { data, error } = await supabase
             .from('transactions')
-            .select(`*, seeker:profiles!transactions_seeker_id_fkey(full_name), supporter:profiles!transactions_supporter_id_fkey(full_name)`)
+            .select(`*, seeker:profiles!seeker_id(full_name), supporter:profiles!supporter_id(full_name)`)
             .eq('id', transactionId)
             .single();
 
@@ -269,7 +269,7 @@ export const MessageService = {
     async getThreadMessages(threadId: string) {
         const { data, error } = await supabase
             .from('messages')
-            .select(`*, sender:profiles!messages_sender_id_fkey(full_name, avatar_url), receiver:profiles!messages_receiver_id_fkey(full_name, avatar_url)`)
+            .select(`*, sender:profiles!sender_id(full_name, avatar_url), receiver:profiles!receiver_id(full_name, avatar_url)`)
             .eq('thread_id', threadId)
             .order('created_at', { ascending: true });
 
@@ -282,8 +282,8 @@ export const MessageService = {
             .from('threads')
             .select(`
                 *,
-                buyer:profiles!threads_buyer_id_fkey(full_name, avatar_url),
-                seller:profiles!threads_seller_id_fkey(full_name, avatar_url),
+                buyer:profiles!buyer_id(full_name, avatar_url),
+                seller:profiles!seller_id(full_name, avatar_url),
                 listing:swap_listings(title, photo_url, required_balance)
             `)
             .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
@@ -298,8 +298,8 @@ export const MessageService = {
             .from('threads')
             .select(`
                 *,
-                buyer:profiles!threads_buyer_id_fkey(full_name, avatar_url),
-                seller:profiles!threads_seller_id_fkey(full_name, avatar_url),
+                buyer:profiles!buyer_id(full_name, avatar_url),
+                seller:profiles!seller_id(full_name, avatar_url),
                 listing:swap_listings(title, photo_url, required_balance)
             `)
             .eq('id', threadId)

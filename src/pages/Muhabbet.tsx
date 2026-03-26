@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Hash } from 'lucide-react';
@@ -36,15 +36,15 @@ const Muhabbet = () => {
     const { profile, user } = useAuth();
     const { unreadCount } = useNotifications();
     const [newMessage, setNewMessage] = useState('');
-    
+
     // Room Management States
     const [activeRoom, setActiveRoom] = useState<ChatRoom>(GLOBAL_ROOM);
     const [joinedRooms, setJoinedRooms] = useState<ChatRoom[]>([GLOBAL_ROOM]);
-    
+
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
-    
+
     // Lightbox State
     const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
@@ -62,13 +62,16 @@ const Muhabbet = () => {
     const audioChunksRef = useRef<Blob[]>([]);
     const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-    // Filter messages for active room
-    const activeMessages = messages.filter(m => m.roomId === activeRoom.id);
+    // Filter messages for active room - Memoized to prevent redundant renders and effect triggers
+    const activeMessages = useMemo(() => 
+        messages.filter(m => m.roomId === activeRoom.id),
+        [messages, activeRoom.id]
+    );
 
-    // Scroll to bottom on new message
+    // Scroll to bottom only when message count changes or bot starts typing
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [activeMessages, isBotTyping]);
+    }, [activeMessages.length, isBotTyping]);
 
     useEffect(() => {
         if (!user || !profile) return;
@@ -94,7 +97,7 @@ const Muhabbet = () => {
                 .on('presence', { event: 'sync' }, () => {
                     const newState = globalChannel.presenceState();
                     const usersMap = new Map<string, OnlineUser>();
-                    
+
                     for (const id in newState) {
                         const presences = newState[id] as unknown as { userId: string, name: string, avatar: string | null }[];
                         if (presences.length > 0) {
@@ -148,7 +151,7 @@ const Muhabbet = () => {
             if (channelsRef.current['public-chat']) {
                 channelsRef.current['public-chat'].untrack();
             }
-            
+
             Object.values(channelsRef.current).forEach(channel => {
                 supabase.removeChannel(channel);
             });
@@ -195,7 +198,7 @@ const Muhabbet = () => {
             img.src = event.target?.result as string;
         };
         reader.readAsDataURL(file);
-        
+
         // Reset input
         e.target.value = '';
     };
@@ -248,7 +251,7 @@ const Muhabbet = () => {
                 setRecordingTime(0);
 
                 const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-                
+
                 // Convert blob to base64
                 const reader = new FileReader();
                 reader.readAsDataURL(audioBlob);
@@ -355,7 +358,7 @@ const Muhabbet = () => {
         // Check for bot trigger (Only in Global Chat for now)
         if (activeRoom.type === 'public') {
             const isBotTriggered = msgText.toLowerCase().includes('@workigom') || msgText.toLowerCase().includes('/workigom');
-            
+
             if (isBotTriggered) {
                 setIsBotTyping(true);
                 try {
@@ -386,7 +389,7 @@ const Muhabbet = () => {
                     };
 
                     setMessages((prev) => [...prev, botMessage]);
-                    
+
                     await channel.send({
                         type: 'broadcast',
                         event: 'message',
@@ -421,16 +424,16 @@ const Muhabbet = () => {
         const roomName = `Özel: ${targetUser.name}`;
 
         const newRoom: ChatRoom = { id: roomId, name: roomName, type: 'private' };
-        
+
         if (!joinedRooms.find(r => r.id === roomId)) {
             setJoinedRooms(prev => [...prev, newRoom]);
         }
-        
+
         setActiveRoom(newRoom);
     };
 
     return (
-        <div className="flex h-[calc(100dvh-70px)] md:h-screen w-full flex-col bg-[#0B132B] md:rounded-none overflow-hidden border-none shadow-2xl animate-in fade-in duration-500">
+        <div className="flex-1 flex w-full flex-col bg-[#0B132B] md:rounded-none overflow-hidden border-none shadow-2xl animate-in fade-in duration-500">
             <style>{`
                 .glass-panel-chat {
                     background: rgba(28, 37, 65, 0.7);
@@ -470,10 +473,10 @@ const Muhabbet = () => {
                     color: white;
                 }
             `}</style>
-            
+
             {/* Lightbox */}
             {lightboxImage && (
-                <div 
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in cursor-zoom-out"
                     onClick={() => setLightboxImage(null)}
                 >
@@ -481,9 +484,9 @@ const Muhabbet = () => {
                         <span className="absolute -top-10 text-[#FF007F] font-bold text-sm tracking-wider uppercase mb-2 drop-shadow-[0_0_8px_rgba(255,0,127,0.8)]">
                             ⚠️ Anlık Veri - Sayfa yenilendiğinde silinir
                         </span>
-                        <img 
-                            src={lightboxImage} 
-                            alt="Ephemeral" 
+                        <img
+                            src={lightboxImage}
+                            alt="Ephemeral"
                             className="max-h-[85vh] max-w-full rounded-2xl neon-border-cyan object-contain"
                         />
                         <button className="absolute top-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/80 transition" onClick={() => setLightboxImage(null)}>
@@ -505,7 +508,7 @@ const Muhabbet = () => {
 
                     {/* Room Selector Dropdown */}
                     <div className="relative ml-2 md:ml-6 group">
-                        <select 
+                        <select
                             value={activeRoom.id}
                             onChange={(e) => {
                                 const room = joinedRooms.find(r => r.id === e.target.value);
@@ -534,7 +537,7 @@ const Muhabbet = () => {
                             </span>
                         )}
                     </Link>
-                    <button 
+                    <button
                         className="md:hidden flex items-center justify-center h-10 w-10 bg-white/5 rounded-xl text-slate-300 hover:text-white transition-colors"
                         onClick={() => setIsSidebarOpen(true)}
                     >
@@ -552,13 +555,13 @@ const Muhabbet = () => {
                         {/* System Message */}
                         <div className="flex justify-center">
                             <span className="rounded-full bg-white/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-white/5 text-center shadow-sm">
-                                {activeRoom.type === 'public' 
-                                    ? 'Genel Sohbet. Şifreli oturuma hoş geldiniz.' 
+                                {activeRoom.type === 'public'
+                                    ? 'Genel Sohbet. Şifreli oturuma hoş geldiniz.'
                                     : `${activeRoom.name} ile özel odadasınız. Mesajlar saklanmaz.`}
                             </span>
                         </div>
 
-                        {activeMessages.map((msg) => {
+                        {activeMessages.map((msg: ChatMessage) => {
                             const isMe = msg.senderId === user?.id;
 
                             if (msg.isBot) {
@@ -583,7 +586,7 @@ const Muhabbet = () => {
 
                             return (
                                 <div key={msg.id} className={`flex ${isMe ? 'flex-row-reverse' : 'flex-row'} items-start gap-3 md:gap-4 animate-in slide-in-from-bottom-2 duration-300`}>
-                                    <div 
+                                    <div
                                         className={`h-10 w-10 shrink-0 rounded-2xl bg-cover bg-center border ${isMe ? 'border-[#FF007F]/30' : 'border-[#00FFFF]/30'} bg-[#1C2541] flex items-center justify-center font-bold text-white uppercase cursor-pointer hover:border-white transition-colors`}
                                         style={{ backgroundImage: msg.senderAvatar ? `url(${msg.senderAvatar})` : 'none' }}
                                         onDoubleClick={() => {
@@ -598,7 +601,7 @@ const Muhabbet = () => {
                                     </div>
                                     <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} gap-1 w-full max-w-[85%] md:max-w-md`}>
                                         <div className={`flex ${isMe ? 'flex-row-reverse' : 'flex-row'} items-center gap-2 px-1`}>
-                                            <span 
+                                            <span
                                                 className={`text-xs font-bold ${isMe ? 'text-[#FF007F]' : 'text-[#00FFFF] hover:underline cursor-pointer'}`}
                                                 onDoubleClick={() => {
                                                     if (!isMe) {
@@ -618,11 +621,11 @@ const Muhabbet = () => {
                                                     <span className="text-[10px] text-white/70 italic opacity-80 border-b border-white/20 pb-1 w-full text-center">
                                                         ⚠️ Sayfa yenilendiğinde silinir
                                                     </span>
-                                                    <img 
-                                                        src={msg.imageUrl} 
-                                                        alt="Ephemeral Shared" 
+                                                    <img
+                                                        src={msg.imageUrl}
+                                                        alt="Ephemeral Shared"
                                                         className="w-48 h-auto rounded-lg mt-1 cursor-zoom-in hover:opacity-90 transition-opacity neon-border-cyan bg-black/40"
-                                                        onClick={() => setLightboxImage(msg.imageUrl!)} 
+                                                        onClick={() => setLightboxImage(msg.imageUrl!)}
                                                     />
                                                 </div>
                                             ) : msg.audioUrl ? (
@@ -630,9 +633,9 @@ const Muhabbet = () => {
                                                     <span className="text-[10px] text-white/70 italic opacity-80">
                                                         ⚠️ Sesli Mesaj (Anlık)
                                                     </span>
-                                                    <audio 
-                                                        controls 
-                                                        src={msg.audioUrl} 
+                                                    <audio
+                                                        controls
+                                                        src={msg.audioUrl}
                                                         className="h-10 mt-1 neon-border-cyan rounded-full shadow-lg"
                                                     />
                                                 </div>
@@ -665,20 +668,20 @@ const Muhabbet = () => {
                     {/* Chat Input Section */}
                     <div className="p-4 md:p-6 bg-[#0B132B]/80 backdrop-blur-md">
                         <form onSubmit={handleSendMessage} className="glass-panel-chat neon-border-pink relative flex items-center gap-2 rounded-2xl p-1.5 pr-1.5 focus-within:ring-1 focus-within:ring-[#FF007F]/50 transition-all bg-[#1C2541]">
-                            
+
                             {/* Hidden File Input */}
-                            <input 
-                                type="file" 
-                                accept="image/*" 
-                                className="hidden" 
-                                ref={fileInputRef} 
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                ref={fileInputRef}
                                 onChange={handleImageSelect}
                             />
-                            
+
                             {/* Attachment Button */}
                             {activeRoom.type === 'private' && (
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     onClick={() => fileInputRef.current?.click()}
                                     className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${isRecording ? 'hidden' : 'text-slate-400 hover:text-[#39FF14]'}`}
                                     title="Anlık Görsel Paylaş (DB'ye kaydedilmez)"
@@ -690,8 +693,8 @@ const Muhabbet = () => {
                             {/* Audio Recording Button */}
                             {activeRoom.type === 'private' && (
                                 isRecording ? (
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         onClick={stopRecording}
                                         className="flex h-10 px-3 items-center justify-center gap-2 rounded-xl bg-red-500/20 text-red-500 border border-red-500/50 hover:bg-red-500/40 transition-colors"
                                         title="Kaydı Durdur ve Gönder"
@@ -700,8 +703,8 @@ const Muhabbet = () => {
                                         <span className="text-xs font-bold w-12 text-center">{recordingTime}s / 15s</span>
                                     </button>
                                 ) : (
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         onClick={startRecording}
                                         className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#FF007F] transition-colors"
                                         title="Anlık Ses Gönder (15s limit)"
@@ -710,20 +713,20 @@ const Muhabbet = () => {
                                     </button>
                                 )
                             )}
-                            
+
                             {!isRecording && (
-                                <input 
-                                    className="flex-1 border-none bg-transparent py-2.5 px-2 text-[14px] text-white placeholder:text-white/30 focus:ring-0 outline-none" 
-                                    placeholder={activeRoom.type === 'public' ? "Workigom AI'ı çağırmak için @workigom yazın..." : "Gizli mesaj yazın..."} 
+                                <input
+                                    className="flex-1 border-none bg-transparent py-2.5 px-2 text-[14px] text-white placeholder:text-white/30 focus:ring-0 outline-none"
+                                    placeholder={activeRoom.type === 'public' ? "Workigom AI'ı çağırmak için @workigom yazın..." : "Gizli mesaj yazın..."}
                                     type="text"
                                     value={newMessage}
                                     onChange={(e) => setNewMessage(e.target.value)}
                                 />
                             )}
-                            
-                            <button 
+
+                            <button
                                 type="submit"
-                                disabled={(!newMessage.trim() && !isRecording) || isRecording} 
+                                disabled={(!newMessage.trim() && !isRecording) || isRecording}
                                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF007F] text-white shadow-[0_0_15px_rgba(255,0,127,0.4)] transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
                                 <Send size={18} className="translate-x-0.5" />
                             </button>
@@ -737,7 +740,7 @@ const Muhabbet = () => {
                 )}
 
                 {/* Sidebar: User List */}
-                <aside 
+                <aside
                     className={`fixed inset-y-0 right-0 z-50 w-64 lg:w-72 flex flex-col border-l border-white/10 bg-[#1C2541] shadow-[-20px_0_50px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} md:relative md:translate-x-0 md:bg-[#1C2541]/30 md:shadow-none`}
                 >
                     <div className="flex h-14 items-center justify-between border-b border-white/10 px-6 shrink-0 bg-[#0B132B]/50">
@@ -750,13 +753,13 @@ const Muhabbet = () => {
                         </button>
                     </div>
                     <div className="chat-scrollbar flex-1 overflow-y-auto p-4 space-y-6">
-                        
+
                         {/* Bot Group */}
                         <div>
                             <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Droids</p>
                             <div className="space-y-1">
                                 <div className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer"
-                                     onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
+                                    onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
                                     <div className="relative">
                                         <div className="h-10 w-10 rounded-xl bg-[#0a0b1e] border border-[#FF007F]/30 flex items-center justify-center text-xl">
                                             🤖
@@ -778,15 +781,15 @@ const Muhabbet = () => {
                             <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Citizens (Özel Oda İçin Çift Tıkla)</p>
                             <div className="space-y-1">
                                 {onlineUsers.map(ou => (
-                                    <div 
-                                        key={ou.id} 
+                                    <div
+                                        key={ou.id}
                                         className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer opacity-90 hover:opacity-100"
                                         onDoubleClick={() => { handleUserDoubleClick(ou); setIsSidebarOpen(false); }}
                                         title={ou.id !== user?.id ? "Çift tıklayarak özel sohbete geçin" : "Kendinize mesaj gönderemezsiniz"}
                                     >
                                         <div className="relative">
-                                            <div 
-                                                className="h-10 w-10 rounded-xl bg-cover bg-center border border-white/10 bg-[#1C2541] flex items-center justify-center font-bold text-slate-300 uppercase" 
+                                            <div
+                                                className="h-10 w-10 rounded-xl bg-cover bg-center border border-white/10 bg-[#1C2541] flex items-center justify-center font-bold text-slate-300 uppercase"
                                                 style={{ backgroundImage: ou.avatar ? `url(${ou.avatar})` : 'none' }}>
                                                 {!ou.avatar && ou.name.substring(0, 2)}
                                             </div>

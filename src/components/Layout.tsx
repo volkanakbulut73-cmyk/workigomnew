@@ -43,23 +43,23 @@ const Layout = () => {
                             key={item.to}
                             to={item.to}
                             end={item.end}
-                                className={({ isActive }) =>
-                                    `flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all ${isActive
-                                        ? 'bg-[#16172d] text-[#39ff14] shadow-lg shadow-[#39ff14]/5 border border-[#39ff14]/20'
-                                        : 'text-slate-400 hover:text-white hover:bg-white/5'
-                                    }`
-                                }
-                            >
-                                <div className="flex items-center">
-                                    <item.icon className="w-5 h-5 mr-3" />
-                                    {item.label}
-                                </div>
-                                {item.label === 'Mesajlarım' && unreadMessageCount > 0 && (
-                                    <span className="min-w-[20px] h-5 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg">
-                                        {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
-                                    </span>
-                                )}
-                            </NavLink>
+                            className={({ isActive }) =>
+                                `flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all ${isActive
+                                    ? 'bg-[#16172d] text-[#39ff14] shadow-lg shadow-[#39ff14]/5 border border-[#39ff14]/20'
+                                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                                }`
+                            }
+                        >
+                            <div className="flex items-center">
+                                <item.icon className="w-5 h-5 mr-3" />
+                                {item.label}
+                            </div>
+                            {item.label === 'Mesajlarım' && unreadMessageCount > 0 && (
+                                <span className="min-w-[20px] h-5 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg">
+                                    {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
+                                </span>
+                            )}
+                        </NavLink>
                     ))}
                 </nav>
 
@@ -89,7 +89,7 @@ const Layout = () => {
             </aside>
 
             {/* Main Content Area w/ Desktop Topbar */}
-            <div className="flex-1 flex flex-col h-full relative overflow-y-auto no-scrollbar bg-[#0a0b1e]">
+            <div className={`flex-1 flex flex-col h-full relative ${isMuhabbetActive ? 'overflow-hidden' : 'overflow-y-auto no-scrollbar'} bg-[#0a0b1e]`}>
 
                 {/* Mobile Topbar */}
                 <header className="md:hidden flex h-[70px] items-center justify-between px-5 sticky top-0 bg-[#0a0b1e]/90 backdrop-blur-xl z-40 border-b border-[#39ff14]/10 shrink-0">
@@ -133,7 +133,7 @@ const Layout = () => {
                     </header>
                 )}
 
-                <main className={`flex-1 w-full mx-auto flex flex-col ${isMuhabbetActive ? 'p-0 max-w-none pb-[70px] md:pb-0' : 'pb-32 md:pb-10 p-5 md:p-10 max-w-[1400px]'}`}>
+                <main className={`flex-1 w-full mx-auto flex flex-col ${isMuhabbetActive ? 'p-0 max-w-none pb-[70px] md:pb-0 h-full overflow-hidden' : 'pb-32 md:pb-10 p-5 md:p-10 max-w-[1400px]'}`}>
                     <Outlet />
                 </main>
 
