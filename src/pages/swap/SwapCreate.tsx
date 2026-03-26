@@ -4,8 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { ChevronLeft, Camera, Wallet, Sparkles, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { SwapService } from '../../lib/services';
-import { generateSwapDescription } from '../../services/geminiService';
 import { Loader2 } from 'lucide-react';
+
 
 
 const SwapCreate = () => {
@@ -47,15 +47,24 @@ const SwapCreate = () => {
         try {
             setIsGenerating(true);
             setError('');
-            const generatedText = await generateSwapDescription(title, Number(amount) || 0);
-            setDescription(generatedText);
+            const { data, error } = await supabase.functions.invoke('gemini-bot', {
+                body: { 
+                    message: `"Workigom" platformunda listelenecek bir ürün için kısa, samimi, satış odaklı Türkçe açıklama yaz. Başlık: ${title}, Fiyat: ${Number(amount) || 0} TL. Emojiler kullan. Max 400 karakter.`,
+                    user_name: 'Sistem'
+                }
+            });
+            if (error || data?.error) {
+                throw new Error('AI servisi şu an meşgul.');
+            }
+            setDescription(data?.response || 'Açıklama üretilemedi.');
         } catch (err) {
             console.error(err);
-            setError('Açıklama oluşturulurken bir hata oluştu');
+            setError('Sistem meşgul, lütfen daha sonra tekrar deneyin.');
         } finally {
             setIsGenerating(false);
         }
     };
+
 
 
     const handleSubmit = async (e: React.FormEvent) => {

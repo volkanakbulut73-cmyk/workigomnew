@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Hash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../hooks/useNotifications';
-import { generateSwapDescription } from '../services/geminiService';
+
 
 
 interface ChatMessage {
@@ -368,21 +368,10 @@ const Muhabbet = () => {
                         body: { message: msgText, user_name: profile.full_name }
                     });
 
-                    let botReply = data?.response || data?.reply;
+                    const botReply = data?.response || data?.reply || "Sanırım sistemlerimde bir arıza var...";
 
-                    if (error || data?.error || !botReply) {
-                        console.warn("Supabase Edge Function failed, falling back to frontend AI:", error || data?.error);
-                        // Fallback to frontend service using a generic prompt
-                        botReply = await generateSwapDescription(msgText, 0); 
-                    }
-
-                    if (data?.error) {
-                        console.error("Gemini API Error:", data.error, data.detail);
-                    }
-
-
-                    if (!botReply) {
-                        botReply = "Sanırım sistemlerimde bir arıza var...";
+                    if (error || data?.error) {
+                        console.error("Edge Function error:", error || data?.error);
                     }
 
 
@@ -405,10 +394,10 @@ const Muhabbet = () => {
                         payload: botMessage,
                     });
                 } catch (err) {
-                    console.error("Bot error details:", err);
+                    console.error("Bot error:", err);
                     const errorMessage: ChatMessage = {
                         id: Date.now().toString() + '-err',
-                        text: "Bağlantı hatası oluştu, Workigom AI'a ulaşılamıyor.",
+                        text: "Sistem meşgul, lütfen daha sonra tekrar deneyin.",
                         senderId: 'bot-1',
                         senderName: 'Workigom AI',
                         senderAvatar: null,
