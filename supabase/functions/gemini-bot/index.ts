@@ -46,18 +46,24 @@ Kullanıcı '${user_name || 'Bir kullanıcı'}' sana şu mesajı gönderdi:
 
 Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 cümle olsun. Gereksiz nezaket ifadelerinden kaçın, doğrudan konuya gir.`
 
-    // gemini-2.0-flash: current production model (gemini-1.5-flash is deprecated)
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`
+    // gemini-1.5-flash: User confirmed working model
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`
     
     console.log("Calling Gemini API...")
 
-    const geminiResponse = await fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-      }),
-    })
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+    try {
+      const geminiResponse = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+        }),
+        signal: controller.signal
+      })
+      clearTimeout(timeoutId);
 
     const responseBody = await geminiResponse.text()
     console.log("Gemini API status:", geminiResponse.status)
@@ -69,7 +75,7 @@ Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 
         error: `Gemini API error: ${geminiResponse.status}`,
         detail: responseBody 
       }), {
-        status: 200, // Return 200 so we can see the error in the client
+        status: 200, 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
@@ -81,12 +87,22 @@ Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })
+    } catch (e) {
+      const error = e as Error;
+      if (error.name === 'AbortError') {
+        return new Response(JSON.stringify({ error: "Gemini API timeout (10s)" }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+      throw error;
+    }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
     console.error("Edge function error:", errorMessage)
     return new Response(JSON.stringify({ error: errorMessage }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200, // Return 200 so we can see the error in the client
+      status: 200, 
     })
   }
 })
