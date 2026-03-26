@@ -56,7 +56,7 @@ const Layout = () => {
                             </div>
                             {item.label === 'Mesajlarım' && unreadMessageCount > 0 && (
                                 <span className="min-w-[20px] h-5 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg">
-                                    {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
+                                    <span>{unreadMessageCount > 9 ? '9+' : unreadMessageCount}</span>
                                 </span>
                             )}
                         </NavLink>
@@ -103,8 +103,8 @@ const Layout = () => {
                         <Bell size={20} />
                         {unreadCount > 0 && (
                             <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#16172d]">
-                                {unreadCount > 9 ? '9+' : unreadCount}
-                            </span>
+                            <span>{unreadCount > 9 ? '9+' : unreadCount}</span>
+                        </span>
                         )}
                     </Link>
                 </header>

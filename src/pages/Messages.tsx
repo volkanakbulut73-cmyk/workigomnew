@@ -218,7 +218,7 @@ const MessagesPage = () => {
                                             {getOtherParty(activeThread)?.full_name || 'Kullanıcı'}
                                         </h3>
                                         <p className="text-[10px] text-[#39ff14] uppercase tracking-widest font-bold flex items-center gap-1 mt-0.5">
-                                            Çevrimiçi
+                                            <span>Çevrimiçi</span>
                                         </p>
                                     </div>
                                 </div>
@@ -260,9 +260,9 @@ const MessagesPage = () => {
                                                         ? 'bg-[#005c4b] text-[#e9edef] rounded-2xl rounded-tr-sm' // WhatsApp Dark Mode Sender
                                                         : 'bg-[#202c33] border border-white/5 text-[#e9edef] rounded-2xl rounded-tl-sm' // WhatsApp Dark Mode Receiver
                                                         }`}>
-                                                        {msg.content}
+                                                        <span>{msg.content}</span>
                                                         <div className={`text-[10px] mt-1 text-right flex items-center justify-end gap-1 ${isMe ? 'text-white/60' : 'text-slate-400'}`}>
-                                                            {formatTime(msg.created_at)}
+                                                            <span>{formatTime(msg.created_at)}</span>
                                                             {isMe && <span className="text-[#53bdeb] text-[8px]">✓✓</span>}
                                                         </div>
                                                     </div>
