@@ -24,12 +24,12 @@
   --color-warning: #FFD700;
 
   --font-display: "Orbitron", sans-serif;
-  --font-body: "Rajdhani", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
 
-  --shadow-neon: 0 0 15px rgba(0, 240, 255, 0.5);
-  --shadow-neon-primary: 0 0 20px rgba(255, 0, 122, 0.6);
-  --shadow-neon-success: 0 0 20px rgba(0, 255, 102, 0.6);
-  --shadow-neon-warning: 0 0 20px rgba(255, 215, 0, 0.6);
+  --shadow-neon: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-neon-primary: 0 4px 20px rgba(57, 255, 20, 0.15);
+  --shadow-neon-success: 0 4px 20px rgba(0, 255, 102, 0.15);
+  --shadow-neon-warning: 0 4px 20px rgba(255, 215, 0, 0.15);
 
   --animate-pulse-glow: pulse-glow 2s infinite;
   --animate-gradient-bg: gradient-bg 10s ease infinite;
@@ -125,7 +125,7 @@
 }
 
 body {
-  @apply bg-[#0a0b1e] text-gray-100 antialiased;
+  @apply bg-[#0a0b1e] text-slate-200 antialiased font-body;
 }
 
 .material-symbols-outlined {
@@ -177,8 +177,8 @@ body {
 }
 
 .hover-glow:hover {
-  box-shadow: 0 0 20px rgba(57, 255, 20, 0.4);
-  @apply border-[#39ff14]/50;
+  box-shadow: 0 8px 24px rgba(57, 255, 20, 0.15);
+  @apply border-[#39ff14]/30;
 }
 
 /* Tracker Animations */

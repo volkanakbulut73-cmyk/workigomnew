@@ -27,7 +27,7 @@ const Layout = () => {
             <aside className="hidden md:flex flex-col w-64 bg-[#0a0b1e] border-r border-[#39ff14]/10 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.2)] pb-6 relative">
                 <div className="flex flex-col items-center justify-center p-8">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-[#39ff14] rounded-xl flex items-center justify-center overflow-hidden shadow-[0_0_15px_rgba(57,255,20,0.4)]">
+                        <div className="w-10 h-10 bg-[#39ff14] rounded-xl flex items-center justify-center overflow-hidden shadow-sm">
                             <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
                         </div>
                         <div>
@@ -45,7 +45,7 @@ const Layout = () => {
                             end={item.end}
                             className={({ isActive }) =>
                                 `flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all ${isActive
-                                    ? 'bg-[#16172d] text-[#39ff14] shadow-lg shadow-[#39ff14]/5 border border-[#39ff14]/20'
+                                    ? 'bg-[#16172d] text-[#39ff14] border border-[#39ff14]/20'
                                     : 'text-slate-400 hover:text-white hover:bg-white/5'
                                 }`
                             }
@@ -81,8 +81,12 @@ const Layout = () => {
                                 <span className="text-xs font-bold">Çıkış</span>
                             </button>
                         </div>
+                        <div className="flex justify-between items-center mb-1.5">
+                            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">İlerleme</span>
+                            <span className="text-[10px] text-[#39ff14] font-bold">750 Puan</span>
+                        </div>
                         <div className="w-full h-1.5 bg-[#0a0b1e] rounded-full overflow-hidden">
-                            <div className="w-2/3 h-full bg-[#39ff14] rounded-full shadow-[0_0_10px_#39ff14]"></div>
+                            <div className="w-2/3 h-full bg-[#39ff14] rounded-full"></div>
                         </div>
                     </div>
                 </div>
@@ -94,7 +98,7 @@ const Layout = () => {
                 {/* Mobile Topbar */}
                 <header className="md:hidden flex h-[70px] items-center justify-between px-5 sticky top-0 bg-[#0a0b1e]/90 backdrop-blur-xl z-40 border-b border-[#39ff14]/10 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-[#39ff14] rounded-lg flex items-center justify-center overflow-hidden shadow-[0_0_15px_rgba(57,255,20,0.4)]">
+                        <div className="w-9 h-9 bg-[#39ff14] rounded-lg flex items-center justify-center overflow-hidden shadow-sm">
                             <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
                         </div>
                         <h1 className="text-lg font-bold text-white tracking-tight">Workigom</h1>
@@ -116,7 +120,7 @@ const Layout = () => {
 
                         <div className="flex items-center gap-4">
                             {isTaleplerActive && (
-                                <Link to="/app/talepler/create" className="bg-[#39ff14] text-[#0a0b1e] hover:bg-[#39ff14]/90 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-transform active:scale-95 shadow-[0_0_15px_rgba(57,255,20,0.3)]">
+                                <Link to="/app/talepler/create" className="bg-[#39ff14] text-[#0a0b1e] hover:bg-[#39ff14]/90 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-transform active:scale-95 shadow-md">
                                     <Plus size={18} />
                                     Talep Oluştur
                                 </Link>

@@ -33,7 +33,7 @@ const Home = () => {
     return (
         <div className="w-full flex flex-col gap-6 md:gap-8 animate-in fade-in duration-500">
             {/* Banner Section - Slider */}
-            <section className="relative w-full rounded-[24px] md:rounded-[32px] overflow-hidden shadow-[0_10px_40px_rgba(57,255,20,0.15)] flex flex-col justify-center min-h-[260px] md:min-h-[300px] group">
+            <section className="relative w-full rounded-[24px] md:rounded-[32px] overflow-hidden shadow-xl flex flex-col justify-center min-h-[260px] md:min-h-[300px] group border border-white/5">
                 {/* Slides */}
                 <div
                     className="flex h-full w-full transition-transform duration-700 ease-in-out absolute inset-0"
@@ -60,7 +60,7 @@ const Home = () => {
                                 <p className="text-slate-200 text-sm md:text-base mb-6 md:mb-8 max-w-sm md:max-w-md font-medium drop-shadow-md">
                                     {slide.description}
                                 </p>
-                                <button className="self-start bg-[#39ff14] text-[#0a0b1e] hover:bg-[#39ff14]/90 px-6 py-3 rounded-2xl text-sm font-bold flex items-center gap-3 transition-all active:scale-95 shadow-[0_0_20px_rgba(57,255,20,0.3)] hover:shadow-[0_0_25px_rgba(57,255,20,0.5)]">
+                                <button className="self-start bg-[#39ff14] text-[#0a0b1e] hover:bg-[#39ff14]/90 px-6 py-3 rounded-2xl text-sm font-bold flex items-center gap-3 transition-all active:scale-95 shadow-md">
                                     {slide.buttonText}
                                     <ArrowRight size={18} />
                                 </button>
@@ -98,8 +98,8 @@ const Home = () => {
             {/* Stats Grid */}
             <section className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                 {/* Card 1 */}
-                <div className="bg-[#16172d] border border-white/5 p-6 rounded-[24px] shadow-lg relative overflow-hidden group hover:border-[#39ff14]/30 transition-colors">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-[#39ff14]/5 rounded-full blur-2xl group-hover:bg-[#39ff14]/10 transition-colors"></div>
+                <div className="bg-[#111226] border border-white/10 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:border-[#39ff14]/20 transition-colors">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-[#39ff14]/2 rounded-full blur-2xl group-hover:bg-[#39ff14]/5 transition-colors"></div>
                     <div className="flex justify-between items-start mb-4 relative z-10">
                         <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-[#39ff14]/20 flex items-center justify-center">
                             <Landmark className="text-[#39ff14]" size={24} />
@@ -113,8 +113,8 @@ const Home = () => {
                 </div>
 
                 {/* Card 2 */}
-                <div className="bg-[#16172d] border border-white/5 p-6 rounded-[24px] shadow-lg relative overflow-hidden group hover:border-indigo-500/30 transition-colors">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 transition-colors"></div>
+                <div className="bg-[#111226] border border-white/10 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:border-indigo-500/20 transition-colors">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/2 rounded-full blur-2xl group-hover:bg-indigo-500/5 transition-colors"></div>
                     <div className="flex justify-between items-start mb-4 relative z-10">
                         <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-indigo-500/20 flex items-center justify-center">
                             <ArrowRightLeft className="text-indigo-400" size={24} />
@@ -128,8 +128,8 @@ const Home = () => {
                 </div>
 
                 {/* Card 3 */}
-                <div className="bg-[#16172d] border border-white/5 p-6 rounded-[24px] shadow-lg relative overflow-hidden group hover:border-blue-500/30 transition-colors">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl group-hover:bg-blue-500/10 transition-colors"></div>
+                <div className="bg-[#111226] border border-white/10 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:border-blue-500/20 transition-colors">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/2 rounded-full blur-2xl group-hover:bg-blue-500/5 transition-colors"></div>
                     <div className="flex justify-between items-start mb-4 relative z-10">
                         <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-blue-500/20 flex items-center justify-center">
                             <Activity className="text-blue-400" size={24} />
@@ -153,7 +153,7 @@ const Home = () => {
                         <Link to="/app/market" className="text-sm font-bold text-[#39ff14] hover:underline">Tümünü Gör</Link>
                     </div>
 
-                    <div className="bg-[#16172d] border border-white/5 rounded-[24px] overflow-hidden shadow-lg">
+                    <div className="bg-[#111226] border border-white/10 rounded-[24px] overflow-hidden shadow-sm">
                         <div className="hidden md:grid grid-cols-4 gap-4 p-5 border-b border-white/5 text-xs font-bold text-slate-500 uppercase tracking-widest">
                             <div className="col-span-1">İşlem</div>
                             <div className="col-span-1">Tarih</div>
@@ -243,11 +243,11 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <div className="bg-[#16172d] border border-white/5 rounded-[24px] p-6 shadow-lg flex flex-col gap-6">
+                    <div className="bg-[#111226] border border-white/10 rounded-[24px] p-6 shadow-sm flex flex-col gap-6">
 
                         {/* User 1 */}
                         <div className="flex items-center gap-4 relative">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-yellow-300 to-yellow-600 p-0.5 shadow-[0_0_15px_rgba(234,179,8,0.4)]">
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-yellow-300 to-yellow-600 p-0.5 shadow-md">
                                 <img alt="User" src="https://ui-avatars.com/api/?name=Ahmet+Yilmaz&background=fff&color=ea580c" className="w-full h-full rounded-[14px] object-cover" />
                             </div>
                             <div className="absolute -top-2 -left-2 w-6 h-6 bg-yellow-400 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#16172d] flex items-center justify-center">1</div>
@@ -255,12 +255,12 @@ const Home = () => {
                                 <p className="font-bold text-sm text-white leading-tight mb-0.5">Ahmet Yılmaz</p>
                                 <p className="text-[10px] text-slate-500 font-medium">12.4k Puan</p>
                             </div>
-                            <Trophy size={18} className="text-yellow-400 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)] fill-yellow-400" />
+                            <Trophy size={18} className="text-yellow-400 fill-yellow-400" />
                         </div>
 
                         {/* User 2 */}
                         <div className="flex items-center gap-4 relative">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-300 to-slate-500 p-0.5 shadow-[0_0_15px_rgba(148,163,184,0.3)]">
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-300 to-slate-500 p-0.5 shadow-md">
                                 <img alt="User" src="https://ui-avatars.com/api/?name=Selin+Demir&background=1e293b&color=fff" className="w-full h-full rounded-[14px] object-cover" />
                             </div>
                             <div className="absolute -top-2 -left-2 w-6 h-6 bg-slate-300 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#16172d] flex items-center justify-center">2</div>
@@ -273,7 +273,7 @@ const Home = () => {
 
                         {/* User 3 */}
                         <div className="flex items-center gap-4 relative">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-700 p-0.5 shadow-[0_0_15px_rgba(234,88,12,0.3)]">
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-700 p-0.5 shadow-md">
                                 <img alt="User" src="https://ui-avatars.com/api/?name=Caner+Sahin&background=ea580c&color=fff" className="w-full h-full rounded-[14px] object-cover" />
                             </div>
                             <div className="absolute -top-2 -left-2 w-6 h-6 bg-orange-500 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#16172d] flex items-center justify-center">3</div>

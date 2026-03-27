@@ -179,7 +179,7 @@ const SwapDetail = () => {
                             <button
                                 onClick={handleStartChat}
                                 disabled={startingChat}
-                                className="px-8 py-3.5 bg-[#39ff14] text-[#0a0b1e] border border-[#39ff14]/50 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#39ff14]/90 hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(57,255,20,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 hover:scale-[1.02] active:scale-95 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {startingChat ? (
                                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#0a0b1e]"></div>

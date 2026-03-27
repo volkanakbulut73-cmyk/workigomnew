@@ -204,7 +204,7 @@ const Tracker = () => {
                     <span className="text-white font-medium text-sm">{transaction.listing_title || 'Gourmet Burger'}</span>
                 </div>
                 {isSeeker ? (
-                    <button onClick={handlePaymentComplete} className="mt-4 w-full py-3 bg-[#00e5ff] hover:bg-[#00e5ff]/80 text-[#050A19] rounded-xl font-bold shadow-[0_0_15px_rgba(0,229,255,0.4)] transition-all">
+                    <button onClick={handlePaymentComplete} className="mt-4 w-full py-3 bg-[#0a0f2d] hover:bg-[#151b4a] text-cyan-400 border border-cyan-500/30 rounded-xl font-bold transition-all">
                         Ödemeyi Yaptım
                     </button>
                 ) : (
@@ -259,7 +259,7 @@ const Tracker = () => {
                             <span className="material-symbols-outlined text-4xl text-slate-400">image</span>
                         )}
                     </div>
-                    <button onClick={handleConfirmTransaction} className="w-full py-3 bg-[#00ff88] hover:bg-[#00ff88]/80 text-[#0A1529] rounded-xl font-bold shadow-[0_0_15px_rgba(0,255,136,0.4)] transition-all">
+                    <button onClick={handleConfirmTransaction} className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all">
                         İşlemi Onayla
                     </button>
                     <button className="w-full py-3 border border-slate-700 text-slate-300 rounded-xl font-bold hover:bg-white/5 transition-all">
@@ -394,7 +394,7 @@ const Tracker = () => {
 
             <header className="relative z-10 flex items-center justify-end p-5 pt-6">
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A1529] border border-[#00ff88]/30">
-                    <div className="w-2 h-2 rounded-full bg-[#00ff88] animate-pulse shadow-[0_0_8px_rgba(0,255,136,0.8)]"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse border border-indigo-400/50"></div>
                     <span className="text-xs font-medium text-[#00ff88] tracking-wider uppercase">Canlı</span>
                 </div>
             </header>
@@ -407,7 +407,7 @@ const Tracker = () => {
 
                 <div className="relative pl-4">
                     <div className="absolute left-[18px] top-2 bottom-10 bg-[#0A1529] z-0 energy-line-bg border border-white/5"></div>
-                    <div className="absolute left-[18px] top-2 bg-gradient-to-b from-[#00ff88] via-[#00ff88] to-transparent z-0 shadow-[0_0_15px_rgba(0,255,136,0.5)] energy-line-active transition-all duration-1000" style={{ height: `${Math.min(currentStepIndex * 25 + 20, 100)}%` }}></div>
+                    <div className="absolute left-[18px] top-2 bg-gradient-to-b from-indigo-500 via-indigo-600/50 to-transparent z-0 transition-all duration-1000" style={{ height: `${Math.min(currentStepIndex * 25 + 20, 100)}%` }}></div>
 
                     {stepsToRender.map((step, index) => {
                         const state = getStepState(step.id);
@@ -426,12 +426,12 @@ const Tracker = () => {
                                     {isActive ? (
                                         <div className="relative w-10 h-10 flex items-center justify-center z-10 shrink-0">
                                             <div className="absolute inset-0 bg-[#00e5ff]/30 rounded-full animate-ping"></div>
-                                            <div className="relative w-10 h-10 rounded-full bg-[#00e5ff] flex items-center justify-center text-[#050A19] font-bold shadow-[0_0_20px_rgba(0,229,255,0.6)] border-2 border-white/20">
+                                            <div className="relative w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold border-2 border-white/20 shadow-md">
                                                 <div className="w-3 h-3 bg-[#050A19] rounded-full animate-pulse"></div>
                                             </div>
                                         </div>
                                     ) : isCompleted ? (
-                                        <div className="w-10 h-10 rounded-full bg-[#0A1529] border-2 border-[#00e5ff] flex items-center justify-center text-[#00e5ff] shadow-[0_0_15px_rgba(0,229,255,0.3)] z-10 shrink-0">
+                                        <div className="w-10 h-10 rounded-full bg-slate-900 border-2 border-indigo-500/50 flex items-center justify-center text-indigo-400 z-10 shrink-0 shadow-sm">
                                             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                             </svg>
@@ -446,7 +446,7 @@ const Tracker = () => {
                                     <div className="flex flex-wrap items-center gap-2 mb-1">
                                         <h3 className={"text-lg font-bold text-white leading-none md:break-words break-all " + (isActive ? "neon-text-blue" : "")}>{step.label}</h3>
                                         {isActive && (
-                                            <span className="bg-[#00e5ff] text-[#050A19] text-[9px] font-bold px-2 py-0.5 rounded shadow-[0_0_10px_rgba(0,229,255,0.4)] animate-pulse whitespace-nowrap">
+                                            <span className="bg-cyan-500/10 text-cyan-400 text-[9px] font-bold px-2 py-0.5 rounded border border-cyan-500/20 whitespace-nowrap">
                                                 ŞU AN BURADASINIZ
                                             </span>
                                         )}

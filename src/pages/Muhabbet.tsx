@@ -441,66 +441,26 @@ const Muhabbet = () => {
         if (!joinedRooms.find(r => r.id === roomId)) {
             setJoinedRooms(prev => [...prev, newRoom]);
         }
-
         setActiveRoom(newRoom);
+        setIsSidebarOpen(false);
     };
 
     return (
-        <div className="flex-1 flex w-full flex-col bg-[#0B132B] md:rounded-none overflow-hidden border-none shadow-2xl animate-in fade-in duration-500">
-            <style>{`
-                .glass-panel-chat {
-                    background: rgba(28, 37, 65, 0.7);
-                    backdrop-filter: blur(12px);
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                }
-                .neon-border-pink {
-                    box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
-                    border: 1px solid rgba(255, 0, 127, 0.5);
-                }
-                .neon-border-cyan {
-                    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
-                    border: 1px solid rgba(0, 255, 255, 0.5);
-                }
-                .chat-scrollbar::-webkit-scrollbar {
-                    width: 4px;
-                }
-                .chat-scrollbar::-webkit-scrollbar-track {
-                    background: transparent;
-                }
-                .chat-scrollbar::-webkit-scrollbar-thumb {
-                    background: rgba(0, 255, 255, 0.2);
-                    border-radius: 10px;
-                }
-                
-                /* Custom Audio Player Styles */
-                audio::-webkit-media-controls-panel {
-                    background-color: rgba(28, 37, 65, 0.9);
-                }
-                audio::-webkit-media-controls-play-button,
-                audio::-webkit-media-controls-mute-button {
-                    background-color: rgba(255, 0, 127, 0.2);
-                    border-radius: 50%;
-                }
-                audio::-webkit-media-controls-current-time-display,
-                audio::-webkit-media-controls-time-remaining-display {
-                    color: white;
-                }
-            `}</style>
-
+        <div className="flex-1 flex w-full flex-col bg-[#0a0b1e] overflow-hidden border-none animate-in fade-in duration-500">
             {/* Lightbox */}
             {lightboxImage && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in cursor-zoom-out"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in cursor-zoom-out"
                     onClick={() => setLightboxImage(null)}
                 >
                     <div className="relative max-w-4xl w-full flex flex-col items-center">
-                        <span className="absolute -top-10 text-[#FF007F] font-bold text-sm tracking-wider uppercase mb-2 drop-shadow-[0_0_8px_rgba(255,0,127,0.8)]">
-                            ⚠️ Anlık Veri - Sayfa yenilendiğinde silinir
+                        <span className="absolute -top-10 text-slate-400 font-bold text-xs uppercase mb-2">
+                            Anlık Veri - Sayfa yenilendiğinde silinir
                         </span>
                         <img
                             src={lightboxImage}
                             alt="Ephemeral"
-                            className="max-h-[85vh] max-w-full rounded-2xl neon-border-cyan object-contain"
+                            className="max-h-[85vh] max-w-full rounded-2xl border border-white/10 object-contain shadow-2xl"
                         />
                         <button className="absolute top-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/80 transition" onClick={() => setLightboxImage(null)}>
                             <X size={24} />
@@ -510,42 +470,41 @@ const Muhabbet = () => {
             )}
 
             {/* Top Navigation Bar */}
-            <header className="flex h-16 w-full items-center justify-between border-b border-white/10 bg-[#1C2541]/50 px-4 md:px-6 backdrop-blur-md shrink-0">
-                <div className="flex items-center gap-4 md:gap-6">
-                    <div className="flex items-center gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF007F] shadow-[0_0_15px_rgba(255,0,127,0.5)]">
-                            <Hash className="text-white" size={20} />
+            <header className="flex h-16 w-full items-center justify-between border-b border-white/5 bg-[#111226]/80 px-4 md:px-6 backdrop-blur-md shrink-0">
+                <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 border border-white/10 shadow-sm">
+                            <Hash className="text-indigo-400" size={20} />
                         </div>
-                        <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">{"WORKİGOM"}<span className="text-[#FF007F]">{"<CHAT>"}</span></h1>
+                        <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">Global Sohbet</h1>
                     </div>
 
-                    {/* Room Selector Dropdown */}
-                    <div className="relative ml-2 md:ml-6 group">
+                    <div className="relative ml-2 group">
                         <select
                             value={activeRoom.id}
                             onChange={(e) => {
                                 const room = joinedRooms.find(r => r.id === e.target.value);
                                 if (room) setActiveRoom(room);
                             }}
-                            className="bg-[#0B132B]/80 text-white text-sm font-semibold rounded-lg border border-white/20 px-3 py-1.5 outline-none focus:ring-2 focus:ring-[#FF007F] appearance-none pr-8 cursor-pointer"
+                            className="bg-slate-900/50 text-white text-sm font-semibold rounded-lg border border-white/10 px-3 py-1.5 outline-none focus:border-indigo-500 appearance-none pr-8 cursor-pointer"
                         >
                             {joinedRooms.map(room => (
-                                <option key={room.id} value={room.id} className="bg-[#1C2541]">
-                                    {room.name}
+                                <option key={room.id} value={room.id} className="bg-[#111226]">
+                                    {room.name === 'Global Chat' ? 'Genel Sohbet' : room.name}
                                 </option>
                             ))}
                         </select>
-                        <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none text-slate-400">
+                        <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none text-slate-500">
                             <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd"></path></svg>
                         </div>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-[#FF007F] transition-all relative">
+                    <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-indigo-400 transition-all relative">
                         <Bell size={20} />
                         {unreadCount > 0 && (
-                            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#1C2541]">
+                            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#111226]">
                                 {unreadCount > 9 ? '9+' : unreadCount}
                             </span>
                         )}
@@ -562,12 +521,10 @@ const Muhabbet = () => {
             {/* Main Content Area */}
             <main className="flex flex-1 overflow-hidden relative">
                 {/* Chat Flow Section */}
-                <section className="flex flex-1 flex-col bg-[#0B132B]/50 relative z-10">
-                    {/* Messages List */}
-                    <div className="chat-scrollbar flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
-                        {/* System Message */}
-                        <div className="flex justify-center">
-                            <span className="rounded-full bg-white/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-white/5 text-center shadow-sm">
+                <section className="flex flex-1 flex-col bg-[#0a0b1e] relative z-10">
+                    <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 no-scrollbar">
+                        <div className="flex justify-center mb-4">
+                            <span className="rounded-full bg-slate-900 border border-white/5 px-4 py-1.5 text-[11px] font-medium text-slate-500">
                                 {activeRoom.type === 'public'
                                     ? 'Genel Sohbet. Şifreli oturuma hoş geldiniz.'
                                     : `${activeRoom.name} ile özel odadasınız. Mesajlar saklanmaz.`}
@@ -580,16 +537,16 @@ const Muhabbet = () => {
                             if (msg.isBot) {
                                 return (
                                     <div key={msg.id} className="flex items-start gap-3 md:gap-4 animate-in slide-in-from-left-4 duration-300">
-                                        <div className="h-10 w-10 shrink-0 rounded-2xl bg-[#0a0b1e] border border-[#FF007F]/50 flex items-center justify-center text-[#FF007F] shadow-[0_0_15px_rgba(255,0,127,0.3)] text-xl">
+                                        <div className="h-10 w-10 shrink-0 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center text-indigo-400 text-xl shadow-sm">
                                             🤖
                                         </div>
                                         <div className="flex flex-col gap-1 w-full max-w-[85%] md:max-w-md">
                                             <div className="flex items-center gap-2 px-1">
-                                                <span className="text-xs font-bold text-[#FF007F]">{msg.senderName}</span>
-                                                <span className="flex items-center gap-1 rounded bg-[#FF007F]/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#FF007F]">AI</span>
-                                                <span className="text-[9px] text-slate-500">{msg.timestamp}</span>
+                                                <span className="text-[11px] font-bold text-slate-400">{msg.senderName}</span>
+                                                <span className="bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">AI</span>
+                                                <span className="text-[9px] text-slate-500 uppercase font-medium">{msg.timestamp}</span>
                                             </div>
-                                            <div className="glass-panel-chat rounded-2xl rounded-tl-none px-4 py-2.5 text-xs leading-relaxed text-slate-100 border-[#FF007F]/20 shadow-md">
+                                            <div className="bg-slate-800 text-slate-100 rounded-2xl rounded-tl-none px-4 py-2.5 text-sm leading-relaxed border border-white/5 shadow-sm">
                                                 {msg.text}
                                             </div>
                                         </div>
@@ -600,56 +557,45 @@ const Muhabbet = () => {
                             return (
                                 <div key={msg.id} className={`flex ${isMe ? 'flex-row-reverse' : 'flex-row'} items-start gap-3 md:gap-4 animate-in slide-in-from-bottom-2 duration-300`}>
                                     <div
-                                        className={`h-10 w-10 shrink-0 rounded-2xl bg-cover bg-center border ${isMe ? 'border-[#FF007F]/30' : 'border-[#00FFFF]/30'} bg-[#1C2541] flex items-center justify-center font-bold text-white uppercase cursor-pointer hover:border-white transition-colors`}
-                                        style={{ backgroundImage: msg.senderAvatar ? `url(${msg.senderAvatar})` : 'none' }}
-                                        onDoubleClick={() => {
+                                        className={`h-10 w-10 shrink-0 rounded-full border border-white/10 bg-slate-800 flex items-center justify-center overflow-hidden font-bold text-white uppercase cursor-pointer hover:border-white transition-colors`}
+                                        onClick={() => {
                                             if (!isMe) {
                                                 const ou = onlineUsers.find(u => u.id === msg.senderId);
                                                 if (ou) handleUserDoubleClick(ou);
                                             }
                                         }}
-                                        title={!isMe ? "Çift tıklayarak özel sohbete geçin" : undefined}
                                     >
-                                        {!msg.senderAvatar && msg.senderName.substring(0, 2)}
+                                        {msg.senderAvatar ? (
+                                            <img src={msg.senderAvatar} className="w-full h-full object-cover" alt="" />
+                                        ) : msg.senderName.substring(0, 1)}
                                     </div>
-                                    <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} gap-1 w-full max-w-[85%] md:max-w-md`}>
+                                    <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} gap-1 w-full max-w-[85%] md:max-w-lg`}>
                                         <div className={`flex ${isMe ? 'flex-row-reverse' : 'flex-row'} items-center gap-2 px-1`}>
-                                            <span
-                                                className={`text-xs font-bold ${isMe ? 'text-[#FF007F]' : 'text-[#00FFFF] hover:underline cursor-pointer'}`}
-                                                onDoubleClick={() => {
-                                                    if (!isMe) {
-                                                        const ou = onlineUsers.find(u => u.id === msg.senderId);
-                                                        if (ou) handleUserDoubleClick(ou);
-                                                    }
-                                                }}
-                                                title={!isMe ? "Çift tıklayarak özel sohbete geçin" : undefined}
-                                            >
-                                                {msg.senderName}
-                                            </span>
-                                            <span className="text-[9px] text-slate-500">{msg.timestamp}</span>
+                                            <span className="text-[11px] font-bold text-slate-400">{msg.senderName}</span>
+                                            <span className="text-[9px] text-slate-500 uppercase font-medium">{msg.timestamp}</span>
                                         </div>
-                                        <div className={`${isMe ? 'bg-[#FF007F] text-white rounded-tr-none shadow-[0_0_15px_rgba(255,0,127,0.2)]' : 'glass-panel-chat text-slate-100 rounded-tl-none shadow-md'} rounded-2xl px-4 py-2.5 text-xs leading-relaxed`}>
+                                        <div className={`${isMe ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-slate-800 text-slate-100 rounded-tl-none'} rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm border border-white/5`}>
                                             {msg.imageUrl ? (
                                                 <div className="flex flex-col items-center gap-2">
-                                                    <span className="text-[10px] text-white/70 italic opacity-80 border-b border-white/20 pb-1 w-full text-center">
-                                                        ⚠️ Sayfa yenilendiğinde silinir
+                                                    <span className="text-[10px] text-white/50 italic border-b border-white/10 pb-1 w-full text-center">
+                                                        Anlık Veri - Sayfa yenilendiğinde silinir
                                                     </span>
                                                     <img
                                                         src={msg.imageUrl}
-                                                        alt="Ephemeral Shared"
-                                                        className="w-48 h-auto rounded-lg mt-1 cursor-zoom-in hover:opacity-90 transition-opacity neon-border-cyan bg-black/40"
+                                                        alt="Shared"
+                                                        className="max-w-[300px] w-full h-auto rounded-lg mt-1 cursor-zoom-in hover:opacity-95 transition-opacity bg-black/20"
                                                         onClick={() => setLightboxImage(msg.imageUrl!)}
                                                     />
                                                 </div>
                                             ) : msg.audioUrl ? (
                                                 <div className="flex flex-col items-start gap-1">
-                                                    <span className="text-[10px] text-white/70 italic opacity-80">
-                                                        ⚠️ Sesli Mesaj (Anlık)
+                                                    <span className="text-[10px] text-white/50 italic">
+                                                        Sesli Mesaj (Anlık)
                                                     </span>
                                                     <audio
                                                         controls
                                                         src={msg.audioUrl}
-                                                        className="h-10 mt-1 neon-border-cyan rounded-full shadow-lg"
+                                                        className="h-10 mt-1 rounded-full shadow-lg"
                                                     />
                                                 </div>
                                             ) : (
@@ -662,15 +608,13 @@ const Muhabbet = () => {
                         })}
 
                         {isBotTyping && activeRoom.type === 'public' && (
-                            <div className="flex items-start gap-3 md:gap-4 animate-pulse">
-                                <div className="h-10 w-10 shrink-0 rounded-2xl bg-[#0a0b1e] border border-[#FF007F]/50 flex items-center justify-center text-[#FF007F] shadow-[0_0_15px_rgba(255,0,127,0.3)] text-xl">
-                                    🤖
-                                </div>
-                                <div className="flex items-center bg-[#1C2541]/70 px-4 py-3 rounded-2xl rounded-tl-none border border-white/5">
+                            <div className="flex items-start gap-4">
+                                <div className="h-10 w-10 shrink-0 rounded-xl bg-slate-800 flex items-center justify-center text-xl shadow-sm">🤖</div>
+                                <div className="flex items-center bg-slate-800 px-4 py-3 rounded-2xl rounded-tl-none border border-white/5">
                                     <span className="flex gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF007F] animate-bounce"></span>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF007F] animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF007F] animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                                        <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce"></div>
+                                        <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                        <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '300ms' }}></div>
                                     </span>
                                 </div>
                             </div>
@@ -679,68 +623,44 @@ const Muhabbet = () => {
                     </div>
 
                     {/* Chat Input Section */}
-                    <div className="p-4 md:p-6 bg-[#0B132B]/80 backdrop-blur-md">
-                        <form onSubmit={handleSendMessage} className="glass-panel-chat neon-border-pink relative flex items-center gap-2 rounded-2xl p-1.5 pr-1.5 focus-within:ring-1 focus-within:ring-[#FF007F]/50 transition-all bg-[#1C2541]">
-
+                    <div className="p-4 md:p-6 bg-[#0a0b1e] border-t border-white/5">
+                        <form onSubmit={handleSendMessage} className="bg-slate-900 border border-white/10 rounded-2xl p-1.5 flex items-center gap-2 max-w-5xl mx-auto focus-within:border-indigo-500/50 transition-colors">
                             {/* Hidden File Input */}
+                            <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageSelect} />
+
+                            {activeRoom.type === 'private' && (
+                                <div className="flex items-center">
+                                    {!isRecording && (
+                                        <button type="button" onClick={() => fileInputRef.current?.click()} className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-white transition-colors">
+                                            <ImageIcon size={20} />
+                                        </button>
+                                    )}
+                                    {isRecording ? (
+                                        <button type="button" onClick={stopRecording} className="flex h-10 px-3 items-center justify-center gap-2 rounded-xl bg-red-500/10 text-red-500 border border-red-500/20">
+                                            <Square size={14} className="fill-current animate-pulse" />
+                                            <span className="text-xs font-bold">{recordingTime}s</span>
+                                        </button>
+                                    ) : (
+                                        <button type="button" onClick={startRecording} className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-red-500 transition-colors">
+                                            <Mic size={20} />
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
                             <input
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                ref={fileInputRef}
-                                onChange={handleImageSelect}
+                                className="flex-1 bg-transparent py-2.5 px-3 text-[15px] text-white placeholder:text-slate-600 outline-none"
+                                placeholder={activeRoom.type === 'public' ? "Workigom AI'ı çağırmak için @workigom yazın..." : "Mesajınızı yazın..."}
+                                type="text"
+                                value={newMessage}
+                                onChange={(e) => setNewMessage(e.target.value)}
+                                disabled={isRecording}
                             />
-
-                            {/* Attachment Button */}
-                            {activeRoom.type === 'private' && (
-                                <button
-                                    type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${isRecording ? 'hidden' : 'text-slate-400 hover:text-[#39FF14]'}`}
-                                    title="Anlık Görsel Paylaş (DB'ye kaydedilmez)"
-                                >
-                                    <ImageIcon size={20} />
-                                </button>
-                            )}
-
-                            {/* Audio Recording Button */}
-                            {activeRoom.type === 'private' && (
-                                isRecording ? (
-                                    <button
-                                        type="button"
-                                        onClick={stopRecording}
-                                        className="flex h-10 px-3 items-center justify-center gap-2 rounded-xl bg-red-500/20 text-red-500 border border-red-500/50 hover:bg-red-500/40 transition-colors"
-                                        title="Kaydı Durdur ve Gönder"
-                                    >
-                                        <Square size={16} className="fill-current animate-pulse" />
-                                        <span className="text-xs font-bold w-12 text-center">{recordingTime}s / 15s</span>
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={startRecording}
-                                        className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:text-[#FF007F] transition-colors"
-                                        title="Anlık Ses Gönder (15s limit)"
-                                    >
-                                        <Mic size={20} />
-                                    </button>
-                                )
-                            )}
-
-                            {!isRecording && (
-                                <input
-                                    className="flex-1 border-none bg-transparent py-2.5 px-2 text-[14px] text-white placeholder:text-white/30 focus:ring-0 outline-none"
-                                    placeholder={activeRoom.type === 'public' ? "Workigom AI'ı çağırmak için @workigom yazın..." : "Gizli mesaj yazın..."}
-                                    type="text"
-                                    value={newMessage}
-                                    onChange={(e) => setNewMessage(e.target.value)}
-                                />
-                            )}
 
                             <button
                                 type="submit"
                                 disabled={(!newMessage.trim() && !isRecording) || isRecording}
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF007F] text-white shadow-[0_0_15px_rgba(255,0,127,0.4)] transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md active:scale-95 disabled:opacity-50 transition-all">
                                 <Send size={18} className="translate-x-0.5" />
                             </button>
                         </form>
@@ -749,74 +669,58 @@ const Muhabbet = () => {
 
                 {/* Mobile Overlay */}
                 {isSidebarOpen && (
-                    <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden animate-in fade-in" onClick={() => setIsSidebarOpen(false)}></div>
+                    <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden" onClick={() => setIsSidebarOpen(false)}></div>
                 )}
 
                 {/* Sidebar: User List */}
                 <aside
-                    className={`fixed inset-y-0 right-0 z-50 w-64 lg:w-72 flex flex-col border-l border-white/10 bg-[#1C2541] shadow-[-20px_0_50px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} md:relative md:translate-x-0 md:bg-[#1C2541]/30 md:shadow-none`}
+                    className={`fixed inset-y-0 right-0 z-50 w-72 flex flex-col border-l border-white/5 bg-[#111226] transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} md:relative md:translate-x-0 shadow-2xl`}
                 >
-                    <div className="flex h-14 items-center justify-between border-b border-white/10 px-6 shrink-0 bg-[#0B132B]/50">
-                        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14] animate-pulse"></span>
-                            Online — {onlineUsers.length}
-                        </h3>
-                        <button onClick={() => setIsSidebarOpen(false)} className="md:hidden text-slate-400 hover:text-white transition-colors">
-                            <X size={20} />
-                        </button>
+                    <div className="p-6 border-b border-white/5">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-sm font-bold text-white">Çevrimiçi</h3>
+                            <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-500 text-[10px] font-bold">{onlineUsers.length} Aktif</span>
+                        </div>
                     </div>
-                    <div className="chat-scrollbar flex-1 overflow-y-auto p-4 space-y-6">
 
-                        {/* Bot Group */}
+                    <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar">
                         <div>
-                            <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Droids</p>
-                            <div className="space-y-1">
-                                <div className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer"
-                                    onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
-                                    <div className="relative">
-                                        <div className="h-10 w-10 rounded-xl bg-[#0a0b1e] border border-[#FF007F]/30 flex items-center justify-center text-xl">
-                                            🤖
-                                        </div>
-                                        <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#1C2541] bg-[#39FF14]"></div>
-                                    </div>
-                                    <div className="flex flex-col">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="text-xs font-semibold text-[#FF007F]">Workigom AI</span>
-                                        </div>
-                                        <span className="text-[9px] text-slate-400">Global Kanal</span>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4 px-2">Botlar</p>
+                            <div className="bg-slate-900/50 rounded-2xl p-2">
+                                <div className="flex items-center gap-3 p-2 rounded-xl border border-transparent hover:bg-white/5 transition-colors cursor-pointer"
+                                     onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
+                                    <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl shadow-sm">🤖</div>
+                                    <div>
+                                        <p className="text-xs font-bold text-indigo-400">Workigom AI</p>
+                                        <p className="text-[10px] text-slate-500">Global Asistan</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Users Group */}
                         <div>
-                            <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Citizens (Özel Oda İçin Çift Tıkla)</p>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4 px-2">Kullanıcılar</p>
                             <div className="space-y-1">
                                 {onlineUsers.map(ou => (
                                     <div
                                         key={ou.id}
-                                        className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 cursor-pointer opacity-90 hover:opacity-100"
+                                        className="flex items-center gap-3 p-3 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer group"
                                         onDoubleClick={() => { handleUserDoubleClick(ou); setIsSidebarOpen(false); }}
-                                        title={ou.id !== user?.id ? "Çift tıklayarak özel sohbete geçin" : "Kendinize mesaj gönderemezsiniz"}
                                     >
-                                        <div className="relative">
-                                            <div
-                                                className="h-10 w-10 rounded-xl bg-cover bg-center border border-white/10 bg-[#1C2541] flex items-center justify-center font-bold text-slate-300 uppercase"
-                                                style={{ backgroundImage: ou.avatar ? `url(${ou.avatar})` : 'none' }}>
-                                                {!ou.avatar && ou.name.substring(0, 2)}
+                                        <div className="relative shrink-0">
+                                            <div className="w-10 h-10 rounded-full border border-white/10 overflow-hidden bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 shadow-sm">
+                                                {ou.avatar ? <img src={ou.avatar} className="w-full h-full object-cover" alt="" /> : ou.name.substring(0, 1)}
                                             </div>
-                                            <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#1C2541] bg-[#39FF14]"></div>
+                                            <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#111226] bg-green-500 shadow-sm"></div>
                                         </div>
-                                        <div className="flex flex-col">
-                                            <span className="text-xs font-semibold text-slate-200">{ou.id === user?.id ? (ou.name + ' (Siz)') : ou.name}</span>
-                                            <span className="text-[9px] text-slate-500">Online</span>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-xs font-bold text-white truncate">{ou.name}</p>
+                                            <p className="text-[10px] text-slate-500 font-medium">Kullanıcı</p>
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         </div>
-
                     </div>
                 </aside>
             </main>

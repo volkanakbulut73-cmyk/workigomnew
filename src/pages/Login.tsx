@@ -120,7 +120,7 @@ const Login = () => {
                             <button
                                 disabled={loading}
                                 type="submit"
-                                className="w-full bg-[#39ff14] hover:bg-[#39ff14]/90 text-[#0a0b1e] font-bold text-lg h-14 rounded-xl shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all active:scale-[0.98] mt-4 flex items-center justify-center gap-2 disabled:opacity-50"
+                                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg h-14 rounded-xl shadow-md transition-all active:scale-[0.98] mt-4 flex items-center justify-center gap-2 disabled:opacity-50"
                             >
                                 {loading ? (
                                     <span className="flex items-center gap-2">

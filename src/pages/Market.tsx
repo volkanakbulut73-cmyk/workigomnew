@@ -72,14 +72,14 @@ const Market = () => {
 
                 {/* Filtrele & Konum */}
                 <div className="flex gap-3">
-                    <button className="flex-1 py-3 px-4 rounded-xl border border-[#39ff14]/30 flex items-center justify-center gap-2 text-[#39ff14] font-bold text-sm bg-[#39ff14]/5 hover:bg-[#39ff14]/10 transition-colors">
+                    <button className="flex-1 py-3 px-4 rounded-xl border border-slate-700 flex items-center justify-center gap-2 text-slate-300 font-bold text-sm bg-slate-800/50 hover:bg-slate-700 transition-colors">
                         <SlidersHorizontal size={18} />
                         Filtrele
                     </button>
                     <button className="flex-1 py-3 px-4 rounded-xl border border-white/10 flex items-center justify-between text-white font-semibold text-sm bg-[#0a0b1e] hover:bg-white/5 transition-colors">
-                        <div className="flex items-center gap-2 text-cyan-400">
+                        <div className="flex items-center gap-2 text-indigo-400">
                             <MapPin size={18} />
-                            <span className="text-white">Konum</span>
+                            <span className="text-white text-xs">Konum</span>
                         </div>
                         <span className="text-slate-500 text-xs text-right">⌄</span>
                     </button>
@@ -93,8 +93,8 @@ const Market = () => {
                         key={filter}
                         onClick={() => setActiveFilter(filter)}
                         className={`shrink-0 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeFilter === filter
-                            ? 'bg-cyan-400 text-[#0a0b1e]'
-                            : 'border border-cyan-400/30 text-cyan-400 hover:bg-cyan-400/10'
+                            ? 'bg-slate-100 text-[#0a0b1e]'
+                            : 'bg-[#16172d] border border-white/10 text-slate-400 hover:text-white hover:border-white/20'
                             }`}
                     >
                         {filter}
@@ -112,56 +112,40 @@ const Market = () => {
                     const mainPhoto = item.photo_url ? item.photo_url.split(',')[0] : null;
 
                     return (
-                        <Link key={item.id} to={`/app/market/${item.id}`} className="bg-[#16172d] border border-white/5 rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg group hover:border-[#39ff14]/30 transition-colors flex flex-col relative">
-                            {/* Image Section */}
-                            <div className={`relative h-32 sm:h-48 w-full flex flex-col justify-end overflow-hidden ${mainPhoto ? 'bg-transparent' : 'bg-blue-900 p-2 sm:p-4'}`}>
+                        <Link key={item.id} to={`/app/market/${item.id}`} className="bg-[#111226] border border-white/10 rounded-2xl overflow-hidden shadow-sm group hover:border-slate-600 transition-all flex flex-col">
+                            {/* Image Section - Standard Square */}
+                            <div className={`relative aspect-square w-full flex flex-col justify-end overflow-hidden ${mainPhoto ? 'bg-transparent' : 'bg-slate-800'}`}>
                                 {mainPhoto ? (
-                                    <img src={mainPhoto} alt={item.title} className="absolute inset-0 w-full h-full object-cover" />
+                                    <img src={mainPhoto} alt={item.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                                 ) : (
-                                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-[#16172d] via-transparent to-transparent z-0 opacity-80"></div>
-                                )}
-                                {mainPhoto && (
-                                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-[#16172d] via-transparent to-transparent z-0 opacity-80"></div>
-                                )}
-
-                                {!mainPhoto && (
-                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2/3 h-2/3 bg-black/20 rounded-xl backdrop-blur-sm border border-white/10 flex items-center justify-center shadow-2xl">
-                                        <span className="font-black text-white/20 text-2xl sm:text-4xl">{item.title[0]}</span>
+                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10 flex items-center justify-center">
+                                        <span className="font-bold text-white/40 text-2xl">{item.title[0]}</span>
                                     </div>
                                 )}
-
-                                {/* Rating */}
-                                <div className="absolute top-2 right-2 sm:top-4 sm:right-4 bg-black/40 backdrop-blur-md px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg border border-white/10 flex items-center gap-1 z-10">
-                                    <Star size={10} className="text-yellow-400 fill-yellow-400 sm:w-3 sm:h-3" />
-                                    <span className="text-white font-bold text-[10px] sm:text-xs">{item.profiles?.rating || '5.0'}</span>
-                                </div>
-
-                                <span className="font-extrabold text-cyan-400 text-[10px] sm:text-sm tracking-wider uppercase z-10 absolute bottom-2 left-2 sm:bottom-4 sm:left-4 bg-black/50 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded backdrop-blur-sm">İLAN</span>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             </div>
 
                             {/* Content Section */}
-                            <div className="p-3 sm:p-5 flex-1 flex flex-col">
-                                <h3 className="text-white font-bold text-sm sm:text-lg mb-1 leading-tight">{item.title}</h3>
-                                <p className="text-slate-400 text-[10px] sm:text-xs mb-3 sm:mb-4 line-clamp-2">{item.description || 'Açıklama bulunmuyor'}</p>
+                            <div className="p-4 flex-1 flex flex-col gap-2">
+                                <div className="flex items-start justify-between gap-2">
+                                    <h3 className="text-white font-bold text-sm leading-tight flex-1 line-clamp-1">{item.title}</h3>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                        <Star size={12} className="text-yellow-400 fill-yellow-400" />
+                                        <span className="text-slate-400 font-bold text-xs">{item.profiles?.rating || '5.0'}</span>
+                                    </div>
+                                </div>
 
-                                <div className="mt-auto flex items-center justify-between">
-                                    <div className="flex items-center gap-1.5 sm:gap-2">
-                                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full border border-white/10 overflow-hidden shrink-0">
-                                            {item.profiles?.avatar_url ? (
-                                                <img src={item.profiles.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-                                            ) : (
-                                                <img src={`https://ui-avatars.com/api/?name=${(item.profiles?.full_name || 'X').replace(' ', '+')}&background=random&color=fff`} alt={item.profiles?.full_name || 'S'} className="w-full h-full object-cover" />
-                                            )}
-                                        </div>
-                                        <div className="hidden sm:block">
-                                            <p className="text-[9px] text-slate-500 uppercase tracking-widest font-semibold mb-0.5">Satıcı</p>
-                                            <p className="text-white text-xs font-bold max-w-[80px] truncate">{item.profiles?.full_name || 'Anonim'}</p>
-                                        </div>
+                                <p className="text-white font-extrabold text-lg tracking-tight">₺{Number(item.required_balance).toLocaleString('tr-TR')}</p>
+
+                                <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
+                                    <div className="w-6 h-6 rounded-full border border-white/10 overflow-hidden shrink-0">
+                                        {item.profiles?.avatar_url ? (
+                                            <img src={item.profiles.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                                        ) : (
+                                            <img src={`https://ui-avatars.com/api/?name=${(item.profiles?.full_name || 'X').replace(' ', '+')}&background=random&color=fff`} alt={item.profiles?.full_name || 'S'} className="w-full h-full object-cover" />
+                                        )}
                                     </div>
-                                    <div className="text-right">
-                                        <p className="text-[8px] sm:text-[9px] text-slate-500 uppercase tracking-widest font-semibold sm:mb-0.5">Fiyat</p>
-                                        <p className="text-cyan-400 font-extrabold text-sm sm:text-lg">₺{Number(item.required_balance).toLocaleString('tr-TR')}</p>
-                                    </div>
+                                    <p className="text-slate-400 text-[11px] font-medium truncate">{item.profiles?.full_name || 'Anonim'}</p>
                                 </div>
                             </div>
                         </Link>

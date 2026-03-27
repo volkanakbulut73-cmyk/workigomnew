@@ -128,7 +128,7 @@ const TaleplerCreate = () => {
 
                                 {/* Dynamic Discount Alert Box */}
                                 {Number(amount) > 0 && (
-                                    <div className="mt-4 bg-[#39ff14]/5 border border-[#39ff14]/20 rounded-2xl p-5 animate-in fade-in slide-in-from-top-2 duration-300 shadow-[0_0_20px_rgba(57,255,20,0.03)]">
+                                    <div className="mt-4 bg-[#111226]/50 border border-indigo-500/20 rounded-2xl p-5 animate-in fade-in slide-in-from-top-2 duration-300 shadow-sm">
                                         <p className="text-slate-300 font-bold text-sm mb-1">
                                             Sizin ödeyeceğiniz tutar <span className="text-[#39ff14] font-black">{Math.round(Number(amount) * 0.90)} TL</span>'dir.
                                         </p>
@@ -179,7 +179,7 @@ const TaleplerCreate = () => {
                     <div className="lg:col-span-5 flex flex-col gap-6">
                         {/* Featured Info Card */}
                         <div className="bg-[#1C2541]/40 rounded-[32px] p-8 md:p-10 border border-white/5 flex flex-col items-center text-center group hover:border-[#39ff14]/20 transition-all duration-500 min-h-[300px] justify-center">
-                            <div className="w-20 h-20 rounded-full bg-[#1c2541] border border-[#39ff14]/20 flex items-center justify-center text-[#39ff14] mb-8 shadow-[0_0_30px_rgba(57,255,20,0.1)] group-hover:scale-110 transition-transform">
+                            <div className="w-20 h-20 rounded-full bg-[#1c2541] border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-8 shadow-md group-hover:scale-110 transition-transform">
                                 <Heart size={40} className="fill-current" />
                             </div>
                             <h4 className="text-white font-black text-2xl mb-4 tracking-tight">Birlikten Kuvvet Doğar</h4>

@@ -132,7 +132,7 @@ const NotificationsPage = () => {
                                         )}
                                     </div>
                                     {!notif.read && (
-                                        <div className="w-2.5 h-2.5 rounded-full bg-[#39ff14] shrink-0 mt-2 shadow-[0_0_8px_#39ff14]"></div>
+                                        <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0 mt-2 shadow-sm border border-indigo-400/30"></div>
                                     )}
                                 </div>
                             </div>

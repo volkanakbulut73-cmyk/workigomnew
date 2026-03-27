@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { MessageService } from '../lib/services';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { MessageSquare, ArrowLeft, Send, ShoppingCart, Briefcase, Lock, ChevronRight } from 'lucide-react';
+import { MessageSquare, ArrowLeft, Send, ChevronRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Message, MessageThread } from '../types';
 
@@ -124,14 +124,6 @@ const MessagesPage = () => {
         return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     };
 
-    const getThreadIcon = (type: string) => {
-        switch (type) {
-            case 'market': return <ShoppingCart size={14} className="text-cyan-400" />;
-            case 'task': return <Briefcase size={14} className="text-pink-400" />;
-            case 'private': return <Lock size={14} className="text-[#39ff14]" />;
-            default: return <MessageSquare size={14} />;
-        }
-    };
 
     const isMobileView = window.innerWidth < 1024;
     const showList = !isMobileView || !thread_id;
@@ -144,7 +136,7 @@ const MessagesPage = () => {
                 <div className="w-full lg:w-[350px] xl:w-[400px] flex flex-col bg-[#16172d] border border-white/5 rounded-3xl overflow-hidden shadow-xl shrink-0">
                     <div className="p-5 border-b border-white/5 flex flex-col gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-[#0a0b1e] border border-white/10 rounded-xl flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.2)]">
+                            <div className="w-10 h-10 bg-slate-800 border border-white/10 rounded-xl flex items-center justify-center text-indigo-400 shadow-sm">
                                 <MessageSquare size={20} />
                             </div>
                             <div>
@@ -187,8 +179,7 @@ const MessagesPage = () => {
                                                 <span className="text-[10px] text-slate-500">{formatTime(thread.updated_at)}</span>
                                             </div>
                                             <p className="text-xs text-slate-400 truncate pr-4 flex items-center gap-1.5">
-                                                <span className="shrink-0">{getThreadIcon(thread.type)}</span>
-                                                <span className="truncate">{thread.last_message || 'İlan sorusu...'}</span>
+                                                <span className="truncate text-slate-500 font-medium">{thread.last_message || 'İlan sorusu...'}</span>
                                             </p>
                                         </div>
                                     </Link>
@@ -261,9 +252,9 @@ const MessagesPage = () => {
                                         return (
                                             <div key={msg.id || idx} className={`flex w-full gap-2 ${isMe ? 'justify-end' : 'justify-start'}`}>
                                                 <div className="flex flex-col max-w-[80%] lg:max-w-[70%]">
-                                                    <div className={`px-4 py-2.5 text-[14px] leading-relaxed shadow-lg relative group ${isMe
-                                                        ? 'bg-[#005c4b] text-[#e9edef] rounded-2xl rounded-tr-sm' // WhatsApp Dark Mode Sender
-                                                        : 'bg-[#202c33] border border-white/5 text-[#e9edef] rounded-2xl rounded-tl-sm' // WhatsApp Dark Mode Receiver
+                                                    <div className={`px-4 py-2.5 text-[14px] leading-relaxed shadow-sm relative group ${isMe
+                                                        ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm' 
+                                                        : 'bg-slate-800 border border-white/5 text-slate-100 rounded-2xl rounded-tl-sm' 
                                                         }`}>
                                                         <span>{msg.content}</span>
                                                         <div className={`text-[10px] mt-1 text-right flex items-center justify-end gap-1 ${isMe ? 'text-white/60' : 'text-slate-400'}`}>
