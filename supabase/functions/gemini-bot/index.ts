@@ -74,7 +74,7 @@ Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 
         error: `Gemini API error: ${geminiResponse.status}`,
         detail: responseBody 
       }), {
-        status: 200, 
+        status: geminiResponse.status, 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
