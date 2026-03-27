@@ -22,24 +22,25 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const rawBody = await req.text()
     let body;
+
     try {
-      body = JSON.parse(rawBody)
-    } catch (e) {
-      return new Response(JSON.stringify({ error: "Invalid JSON" }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+      body = await req.json();
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Invalid JSON body" }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    const { message, user_name } = body
+    const message = body?.message;
+    const user_name = body?.user_name;
 
     if (!message) {
-      return new Response(JSON.stringify({ error: "No message provided" }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+      return new Response(
+        JSON.stringify({ error: "Message is required" }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Get API key from environment
