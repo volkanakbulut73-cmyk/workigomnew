@@ -108,6 +108,7 @@ import { createClient } from '@supabase/supabase-js';
  * alter table public.notifications enable row level security;
  * create policy "Bildirimleri Goruntuleme" on public.notifications for select using (auth.uid() = user_id);
  * create policy "Bildirim Guncelleme" on public.notifications for update using (auth.uid() = user_id);
+ * create policy "Bildirim Olusturma" on public.notifications for insert with check (true);
  * 
  * -- 6. Depolama (Storage) Ayarı
  * -- Supabase Dashboard -> Storage üzerinden 'images' ve 'qr-codes' bucketlarını public olarak oluşturmalısınız.

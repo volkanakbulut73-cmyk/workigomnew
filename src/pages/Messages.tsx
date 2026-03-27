@@ -175,6 +175,11 @@ const MessagesPage = () => {
                                     >
                                         <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/10 relative">
                                             <img src={avatar} className="w-full h-full object-cover" alt="" />
+                                            {thread.listing?.photo_url && (
+                                                <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg border border-[#0a0b1e] overflow-hidden shadow-lg">
+                                                    <img src={thread.listing.photo_url.split(',')[0]} className="w-full h-full object-cover" alt="" />
+                                                </div>
+                                            )}
                                         </div>
                                         <div className="flex-1 min-w-0 flex flex-col justify-center h-12">
                                             <div className="flex justify-between items-center mb-0.5">

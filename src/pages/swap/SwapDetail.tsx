@@ -67,7 +67,7 @@ const SwapDetail = () => {
                     thread.id, 
                     user.id, 
                     listing.owner_id, 
-                    "Merhaba, ilanınız hala satılık mı detayları öğrenebilir miyim?"
+                    `[İlan: ${listing.title}]\nMerhaba, bu ilanınızla ilgileniyorum, hala satılık mı?`
                 );
             }
 
