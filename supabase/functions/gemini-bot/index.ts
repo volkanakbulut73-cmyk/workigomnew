@@ -35,6 +35,7 @@ Deno.serve(async (req: Request) => {
 
     const message = body?.message;
     const user_name = body?.user_name;
+    const previous_interaction_id = body?.previous_interaction_id;
 
     if (!message) {
       return new Response(
@@ -53,17 +54,16 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    console.log("API Key found, length:", apiKey.length)
-
     const prompt = `Sen "Workigom AI" adında bir yapay zeka asistanısın. Cyberpunk/neon tarzında 'Muhabbet' adlı bir grup sohbetindesin.
 Kullanıcı '${user_name || 'Bir kullanıcı'}' sana şu mesajı gönderdi:
 "${message}"
 
 Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 cümle olsun. Gereksiz nezaket ifadelerinden kaçın, doğrudan konuya gir.`
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+    // Interactions API endpoint
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/interactions?key=${apiKey}`;
     
-    console.log("Calling Gemini API...")
+    console.log("Calling Gemini Interactions API...")
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
@@ -73,7 +73,10 @@ Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
+          model: "models/gemini-1.5-flash",
+          input: prompt,
+          previous_interaction_id: previous_interaction_id || undefined,
+          store: true
         }),
         signal: controller.signal
       })
@@ -81,8 +84,7 @@ Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 
 
     const responseBody = await geminiResponse.text()
     console.log("Gemini API status:", geminiResponse.status)
-    console.log("Gemini API response:", responseBody.substring(0, 500))
-
+    
     if (!geminiResponse.ok) {
       console.error("Gemini API error:", geminiResponse.status, responseBody)
       return new Response(JSON.stringify({ 
@@ -95,9 +97,19 @@ Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 
     }
 
     const data = JSON.parse(responseBody)
-    const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sanırım sistemlerimde bir arıza var..."
+    
+    // Interactions API returns candidates or interaction response
+    // Based on the spec: data.interactionId and the response content
+    const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 
+                         data?.response?.candidates?.[0]?.content?.parts?.[0]?.text ||
+                         "Sanırım sistemlerimde bir arıza var..."
+    
+    const interactionId = data?.interactionId || data?.name;
 
-    return new Response(JSON.stringify({ response: responseText }), {
+    return new Response(JSON.stringify({ 
+      response: responseText,
+      interaction_id: interactionId 
+    }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })

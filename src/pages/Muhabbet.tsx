@@ -46,6 +46,7 @@ const Muhabbet = () => {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
+    const [previousInteractionId, setPreviousInteractionId] = useState<string | null>(null);
 
     // Lightbox State
     const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -372,12 +373,17 @@ const Muhabbet = () => {
                         },
                         body: JSON.stringify({ 
                             message: msgText, 
-                            user_name: profile.full_name 
+                            user_name: profile.full_name,
+                            previous_interaction_id: previousInteractionId 
                         }),
                     });
 
                     const data = await response.json();
-                    const botReply = data?.response || data?.reply || "Sanırım sistemlerimde bir arıza var...";
+                    const botReply = data?.response || "Sanırım sistemlerimde bir arıza var...";
+
+                    if (data?.interaction_id) {
+                        setPreviousInteractionId(data.interaction_id);
+                    }
 
                     if (!response.ok || data?.error) {
                         console.error("Edge Function error:", data?.error || response.statusText);
