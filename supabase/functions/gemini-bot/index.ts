@@ -73,7 +73,7 @@ Türkçe olarak EKSTREM KISA, NET ve öz bir yanıt yaz. Yanıtın en fazla 1-2 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: "models/gemini-1.5-flash",
+          model: "models/gemini-2.5-flash",
           input: prompt,
           previous_interaction_id: previous_interaction_id || undefined,
           store: true
