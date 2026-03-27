@@ -364,14 +364,23 @@ const Muhabbet = () => {
             if (isBotTriggered) {
                 setIsBotTyping(true);
                 try {
-                    const { data, error } = await supabase.functions.invoke('gemini-bot', {
-                        body: { message: msgText, user_name: profile.full_name }
+                    // Manual fetch as requested to test verify_jwt = false
+                    const response = await fetch('https://toqroogfufzgxsxemfeh.supabase.co/functions/v1/gemini-bot', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ 
+                            message: msgText, 
+                            user_name: profile.full_name 
+                        }),
                     });
 
+                    const data = await response.json();
                     const botReply = data?.response || data?.reply || "Sanırım sistemlerimde bir arıza var...";
 
-                    if (error || data?.error) {
-                        console.error("Edge Function error:", error || data?.error);
+                    if (!response.ok || data?.error) {
+                        console.error("Edge Function error:", data?.error || response.statusText);
                     }
 
 
