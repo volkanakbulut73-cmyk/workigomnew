@@ -19,13 +19,20 @@ export const DBService = {
 
         try {
             // 1. Check if profile already exists
-            const { data: existing } = await supabase
+            const { data: existing, error: fetchError } = await supabase
                 .from('profiles')
                 .select('*')
                 .eq('id', userId)
                 .single();
 
             if (existing) return existing as Profile;
+
+            // If it's a "No rows" error, we proceed to insert. 
+            // If it's another error (like timeout), we log and re-throw to trigger retry.
+            if (fetchError && fetchError.code !== 'PGRST116') {
+                console.error('Error fetching existing profile:', fetchError);
+                throw fetchError;
+            }
 
             // 2. Create profile if not found
             const newProfile = {
@@ -39,30 +46,26 @@ export const DBService = {
                 total_earnings: 0
             };
 
-            const { data, error } = await supabase
+            const { data, error: insertError } = await supabase
                 .from('profiles')
                 .insert(newProfile)
                 .select()
                 .single();
 
-            if (error) {
-                // Race condition: another insert happened first, try re-fetching
-                if (error.code === '23505') {
-                    const { data: retryData } = await supabase.from('profiles').select('*').eq('id', userId).single();
+            if (insertError) {
+                // Race condition: another insert happened first, try re-fetching one last time
+                if (insertError.code === '23505') {
+                    const { data: retryData, error: retryError } = await supabase.from('profiles').select('*').eq('id', userId).single();
                     if (retryData) return retryData as Profile;
+                    if (retryError) throw retryError;
                 }
-                console.error('CRITICAL: Final Profile insert error:', {
-                    code: error.code,
-                    message: error.message,
-                    details: error.details,
-                    hint: error.hint
-                });
-                throw error;
+                console.error('CRITICAL: Profile insert error:', insertError);
+                throw insertError;
             }
             return data as Profile;
         } catch (e) {
             console.error('Profile ensure exception:', e);
-            return null;
+            throw e; // Throw so the caller (AuthContext) can handle/retry
         }
     },
 
