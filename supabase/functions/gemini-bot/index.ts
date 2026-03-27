@@ -12,6 +12,9 @@ const corsHeaders = {
 
 console.log("Gemini Bot edge function is running!")
 
+// Note: JWT verification is disabled in config.toml for development.
+// Ensure production usage re-enables it and uses proper auth headers.
+
 Deno.serve(async (req: Request) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -19,7 +22,18 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const { message, user_name } = await req.json()
+    const rawBody = await req.text()
+    let body;
+    try {
+      body = JSON.parse(rawBody)
+    } catch (e) {
+      return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
+    const { message, user_name } = body
 
     if (!message) {
       return new Response(JSON.stringify({ error: "No message provided" }), {
