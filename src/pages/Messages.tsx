@@ -67,8 +67,12 @@ const MessagesPage = () => {
         const subscription = supabase
             .channel(`messages-${thread_id}`)
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `thread_id=eq.${thread_id}` }, async (payload) => {
-                setMessages((prev) => [...prev, payload.new as Message]);
-                if (user && thread_id) {
+                const newMessage = payload.new as Message;
+                
+                // Only add if not from current user (to avoid duplicates with optimistic UI)
+                if (newMessage.sender_id !== user.id) {
+                    setMessages((prev) => [...prev, newMessage]);
+                    // Mark as read immediately if we are viewing this thread
                     await MessageService.markThreadMessagesAsRead(thread_id, user.id);
                 }
             })

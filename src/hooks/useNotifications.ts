@@ -12,8 +12,19 @@ export function useNotifications() {
     const pathRef = useRef(location.pathname);
 
     useEffect(() => {
-        pathRef.current = location.pathname;
-    }, [location.pathname]);
+        // Only count unreadCount for tab title because unreadCount already includes unreadMessageCount
+        const totalUnread = unreadCount;
+        const originalTitle = 'Workigom';
+        if (totalUnread > 0) {
+            document.title = `(${totalUnread}) ${originalTitle}`;
+        } else {
+            document.title = originalTitle;
+        }
+        
+        return () => {
+            document.title = originalTitle;
+        };
+    }, [unreadCount, unreadMessageCount]);
 
     useEffect(() => {
         if (!user) {
@@ -36,18 +47,15 @@ export function useNotifications() {
 
         fetchCount();
 
-        // Listen for new notifications
+        // Listen for all notification changes for this user
         const channel = supabase
-            .channel(`public:notifications:user_id=eq.${user.id}`)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` }, (payload) => {
-                // If it's a new message notification and user is on that specific chat, skip the bell increase
-                if (payload.eventType === 'INSERT' && payload.new.type === 'new_message') {
-                    const link = payload.new.link || '';
-                    const idMatch = link.split('/').pop();
-                    if (idMatch && pathRef.current.includes(idMatch)) {
-                        return; // User is actively viewing this, skip fetching the higher count
-                    }
-                }
+            .channel(`user-notifications-${user.id}`)
+            .on('postgres_changes', { 
+                event: '*', 
+                schema: 'public', 
+                table: 'notifications', 
+                filter: `user_id=eq.${user.id}` 
+            }, (payload) => {
                 fetchCount();
             })
             .subscribe();
