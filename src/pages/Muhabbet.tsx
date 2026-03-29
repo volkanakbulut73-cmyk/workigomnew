@@ -66,7 +66,7 @@ const Muhabbet = () => {
     const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     // Filter messages for active room - Memoized to prevent redundant renders and effect triggers
-    const activeMessages = useMemo(() => 
+    const activeMessages = useMemo(() =>
         messages.filter(m => m.roomId === activeRoom.id),
         [messages, activeRoom.id]
     );
@@ -371,10 +371,10 @@ const Muhabbet = () => {
                         headers: {
                             'Content-Type': 'application/json',
                         },
-                        body: JSON.stringify({ 
-                            message: msgText, 
+                        body: JSON.stringify({
+                            message: msgText,
                             user_name: profile.full_name,
-                            previous_interaction_id: previousInteractionId 
+                            previous_interaction_id: previousInteractionId
                         }),
                     });
 
@@ -688,7 +688,7 @@ const Muhabbet = () => {
                             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4 px-2">Botlar</p>
                             <div className="bg-slate-900/50 rounded-2xl p-2">
                                 <div className="flex items-center gap-3 p-2 rounded-xl border border-transparent hover:bg-white/5 transition-colors cursor-pointer"
-                                     onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
+                                    onClick={() => { setActiveRoom(GLOBAL_ROOM); setIsSidebarOpen(false); }}>
                                     <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl shadow-sm">🤖</div>
                                     <div>
                                         <p className="text-xs font-bold text-indigo-400">Workigom AI</p>
