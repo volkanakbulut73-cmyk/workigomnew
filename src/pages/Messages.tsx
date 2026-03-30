@@ -98,10 +98,11 @@ const MessagesPage = () => {
         const content = newMessage.trim();
         setNewMessage('');
         const receiverId = activeThread.buyer_id === user.id ? activeThread.seller_id : activeThread.buyer_id;
+        const tempId = Date.now().toString();
 
         try {
             const tempMessage = {
-                id: Date.now().toString(),
+                id: tempId,
                 thread_id: thread_id,
                 sender_id: user.id,
                 receiver_id: receiverId,
@@ -115,9 +116,16 @@ const MessagesPage = () => {
             };
             setMessages(prev => [...prev, tempMessage as Message]);
 
-            await MessageService.sendMessage(thread_id, user.id, receiverId, content);
+            const realMessage = await MessageService.sendMessage(thread_id, user.id, receiverId, content);
+            
+            // Replace temporary message with the real one to fix deletion ID issues
+            if (realMessage) {
+                setMessages(prev => prev.map(m => m.id === tempId ? { ...realMessage, sender: tempMessage.sender } as Message : m));
+            }
         } catch (err) {
             console.error('Error sending message:', err);
+            // Optionally remove temp message on error
+            setMessages(prev => prev.filter(m => m.id !== tempId));
         }
     };
 
