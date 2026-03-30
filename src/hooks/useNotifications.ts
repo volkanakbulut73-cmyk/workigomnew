@@ -44,8 +44,8 @@ export function useNotifications() {
 
         fetchCount();
 
-        // Listen for all notification changes for this user
-        const channel = supabase
+        // Listen for notification changes for this user
+        const notifChannel = supabase
             .channel(`user-notifications-${user.id}`)
             .on('postgres_changes', { 
                 event: '*', 
@@ -57,8 +57,22 @@ export function useNotifications() {
             })
             .subscribe();
 
+        // Listen for message changes (new messages, read status updates, deletions)
+        const msgChannel = supabase
+            .channel(`user-messages-web-${user.id}`)
+            .on('postgres_changes', { 
+                event: '*', 
+                schema: 'public', 
+                table: 'messages', 
+                filter: `receiver_id=eq.${user.id}` 
+            }, () => {
+                fetchCount();
+            })
+            .subscribe();
+
         return () => {
-            supabase.removeChannel(channel);
+            supabase.removeChannel(notifChannel);
+            supabase.removeChannel(msgChannel);
         };
     }, [user]);
 
