@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { MessageService } from '../lib/services';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { MessageSquare, ArrowLeft, Send, ChevronRight } from 'lucide-react';
+import { MessageSquare, ArrowLeft, Send, ChevronRight, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Message, MessageThread } from '../types';
 
@@ -76,6 +76,10 @@ const MessagesPage = () => {
                     await MessageService.markThreadMessagesAsRead(thread_id, user.id);
                 }
             })
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages', filter: `thread_id=eq.${thread_id}` }, (payload) => {
+                const oldMessage = payload.old;
+                setMessages((prev) => prev.filter(m => m.id !== oldMessage.id));
+            })
             .subscribe();
 
         return () => {
@@ -114,6 +118,22 @@ const MessagesPage = () => {
             await MessageService.sendMessage(thread_id, user.id, receiverId, content);
         } catch (err) {
             console.error('Error sending message:', err);
+        }
+    };
+
+    const handleDeleteMessage = async (msgId: string) => {
+        if (!user) return;
+        if (!window.confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
+        
+        try {
+            // Optimistic delete
+            setMessages(prev => prev.filter(m => m.id !== msgId));
+            await MessageService.deleteMessage(msgId, user.id);
+        } catch (err) {
+            console.error('Error deleting message:', err);
+            // Re-fetch on error to sync state
+            const data = await MessageService.getThreadMessages(thread_id!);
+            setMessages(data as Message[]);
         }
     };
 
@@ -265,6 +285,15 @@ const MessagesPage = () => {
                                                             <span>{formatTime(msg.created_at)}</span>
                                                             {isMe && <span className="text-[#53bdeb] text-[8px]">✓✓</span>}
                                                         </div>
+                                                        {isMe && (
+                                                            <button 
+                                                                onClick={() => handleDeleteMessage(msg.id)}
+                                                                className="absolute -left-10 top-1/2 -translate-y-1/2 p-2 bg-red-500/10 text-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/20"
+                                                                title="Sil"
+                                                            >
+                                                                <Trash2 size={14} />
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>

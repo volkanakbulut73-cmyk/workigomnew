@@ -365,15 +365,8 @@ export const MessageService = {
             .update({ last_message: content, updated_at: new Date().toISOString() })
             .eq('id', threadId);
 
-        // Also create a notification for the receiver
-        await NotificationService.createNotification(
-            receiverId,
-            'new_message',
-            'Yeni Mesaj',
-            `Yeni bir mesajınız var.`,
-            `/app/messages/${threadId}`
-        );
-
+        // Removed redundant new_message notification so it doesn't clutter the bell icon.
+        
         return data;
     },
 
@@ -389,6 +382,15 @@ export const MessageService = {
 
         // Also clear notifications related to these messages
         await NotificationService.markMessageNotificationsAsRead(threadId, viewerId);
+    },
+
+    async deleteMessage(messageId: string, senderId: string) {
+        const { error } = await supabase
+            .from('messages')
+            .delete()
+            .match({ id: messageId, sender_id: senderId });
+
+        if (error) throw error;
     }
 };
 
@@ -417,10 +419,9 @@ export const NotificationService = {
 
     async getUnreadMessageCount(userId: string) {
         const { count, error } = await supabase
-            .from('notifications')
+            .from('messages')
             .select('*', { count: 'exact', head: true })
-            .eq('user_id', userId)
-            .eq('type', 'new_message')
+            .eq('receiver_id', userId)
             .eq('read', false);
 
         if (error) throw error;
