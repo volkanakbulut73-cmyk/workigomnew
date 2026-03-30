@@ -1,15 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { NotificationService } from '../lib/services';
 import { supabase } from '../lib/supabase';
-import { useLocation } from 'react-router-dom';
 
 export function useNotifications() {
     const { user } = useAuth();
     const [unreadCount, setUnreadCount] = useState(0);
     const [unreadMessageCount, setUnreadMessageCount] = useState(0);
-    const location = useLocation();
-    const pathRef = useRef(location.pathname);
 
     useEffect(() => {
         // Only count unreadCount for tab title because unreadCount already includes unreadMessageCount
@@ -55,7 +52,7 @@ export function useNotifications() {
                 schema: 'public', 
                 table: 'notifications', 
                 filter: `user_id=eq.${user.id}` 
-            }, (payload) => {
+            }, () => {
                 fetchCount();
             })
             .subscribe();
