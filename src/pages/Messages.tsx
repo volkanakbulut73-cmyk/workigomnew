@@ -128,12 +128,27 @@ const MessagesPage = () => {
         try {
             // Optimistic delete
             setMessages(prev => prev.filter(m => m.id !== msgId));
-            await MessageService.deleteMessage(msgId, user.id);
+            await MessageService.deleteMessage(msgId, user.id, thread_id!);
         } catch (err) {
             console.error('Error deleting message:', err);
             // Re-fetch on error to sync state
             const data = await MessageService.getThreadMessages(thread_id!);
             setMessages(data as Message[]);
+        }
+    };
+
+    const handleDeleteThread = async (tId: string) => {
+        if (!window.confirm("Bu sohbeti silmek istediğinize emin misiniz? (Geçmiş tamamen silinecek)")) return;
+        try {
+            setThreads(prev => prev.filter(t => t.id !== tId));
+            if (tId === thread_id) navigate('/app/messages');
+            await MessageService.deleteThread(tId);
+        } catch (err) {
+            console.error('Error deleting thread:', err);
+            if (user) {
+                const data = await MessageService.getUserThreads(user.id);
+                setThreads(data as MessageThread[]);
+            }
         }
     };
 
@@ -184,29 +199,37 @@ const MessagesPage = () => {
                                 const avatar = other?.avatar_url || `https://ui-avatars.com/api/?name=${other?.full_name?.replace(' ', '+') || 'A'}&background=random`;
 
                                 return (
-                                    <Link
-                                        key={thread.id}
-                                        to={`/app/messages/${thread.id}`}
-                                        className={`flex items-start gap-3 p-3 rounded-2xl transition-all mb-1 ${isActive ? 'bg-[#0a0b1e] border border-[#39ff14]/20 shadow-[0_0_15px_rgba(57,255,20,0.05)]' : 'hover:bg-white/5 border border-transparent'}`}
-                                    >
-                                        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/10 relative">
-                                            <img src={avatar} className="w-full h-full object-cover" alt="" />
-                                            {thread.listing?.photo_url && (
-                                                <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg border border-[#0a0b1e] overflow-hidden shadow-lg">
-                                                    <img src={thread.listing.photo_url.split(',')[0]} className="w-full h-full object-cover" alt="" />
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="flex-1 min-w-0 flex flex-col justify-center h-12">
-                                            <div className="flex justify-between items-center mb-0.5">
-                                                <h3 className="text-white font-bold text-sm truncate">{other?.full_name || 'Kullanıcı'}</h3>
-                                                <span className="text-[10px] text-slate-500">{formatTime(thread.updated_at)}</span>
+                                    <div key={thread.id} className="relative group mb-1">
+                                        <Link
+                                            to={`/app/messages/${thread.id}`}
+                                            className={`flex items-start gap-3 p-3 rounded-2xl transition-all ${isActive ? 'bg-[#0a0b1e] border border-[#39ff14]/20 shadow-[0_0_15px_rgba(57,255,20,0.05)]' : 'hover:bg-white/5 border border-transparent'}`}
+                                        >
+                                            <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/10 relative">
+                                                <img src={avatar} className="w-full h-full object-cover" alt="" />
+                                                {thread.listing?.photo_url && (
+                                                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg border border-[#0a0b1e] overflow-hidden shadow-lg">
+                                                        <img src={thread.listing.photo_url.split(',')[0]} className="w-full h-full object-cover" alt="" />
+                                                    </div>
+                                                )}
                                             </div>
-                                            <p className="text-xs text-slate-400 truncate pr-4 flex items-center gap-1.5">
-                                                <span className="truncate text-slate-500 font-medium">{thread.last_message || 'İlan sorusu...'}</span>
-                                            </p>
-                                        </div>
-                                    </Link>
+                                            <div className="flex-1 min-w-0 flex flex-col justify-center h-12 pr-6">
+                                                <div className="flex justify-between items-center mb-0.5">
+                                                    <h3 className="text-white font-bold text-sm truncate">{other?.full_name || 'Kullanıcı'}</h3>
+                                                    <span className="text-[10px] text-slate-500">{formatTime(thread.updated_at)}</span>
+                                                </div>
+                                                <p className="text-xs text-slate-400 truncate flex items-center gap-1.5">
+                                                    <span className="truncate text-slate-500 font-medium">{thread.last_message || 'İlan sorusu...'}</span>
+                                                </p>
+                                            </div>
+                                        </Link>
+                                        <button
+                                            onClick={(e) => { e.preventDefault(); handleDeleteThread(thread.id); }}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-red-500/10 text-red-500 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-red-500/20 transition-all z-10"
+                                            title="Sohbeti Sil"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </div>
                                 );
                             })
                         )}
