@@ -467,25 +467,6 @@ const Muhabbet = () => {
         setIsSidebarOpen(false);
     };
 
-    const handleLeaveChat = () => {
-        // Filter out the selected room's messages
-        setMessages(prev => prev.filter(m => m.roomId !== activeRoom.id));
-
-        if (activeRoom.id === GLOBAL_ROOM.id) {
-            // Can't "leave" Global Room, just clear its history
-            return;
-        }
-
-        // Leave private room
-        setJoinedRooms(prev => prev.filter(r => r.id !== activeRoom.id));
-        setActiveRoom(GLOBAL_ROOM);
-
-        if (channelsRef.current[activeRoom.id]) {
-            supabase.removeChannel(channelsRef.current[activeRoom.id]);
-            delete channelsRef.current[activeRoom.id];
-        }
-    };
-
     return (
         <div className="flex-1 flex w-full flex-col bg-[#0a0b1e] overflow-hidden border-none animate-in fade-in duration-500">
             {/* Lightbox */}
@@ -520,33 +501,24 @@ const Muhabbet = () => {
                         <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">Global Sohbet</h1>
                     </div>
 
-                    <div className="relative ml-2 group flex items-center gap-2">
-                        <div className="relative">
-                            <select
-                                value={activeRoom.id}
-                                onChange={(e) => {
-                                    const room = joinedRooms.find(r => r.id === e.target.value);
-                                    if (room) setActiveRoom(room);
-                                }}
-                                className="bg-slate-900/50 text-white text-sm font-semibold rounded-lg border border-white/10 px-3 py-1.5 outline-none focus:border-indigo-500 appearance-none pr-8 cursor-pointer"
-                            >
-                                {joinedRooms.map(room => (
-                                    <option key={room.id} value={room.id} className="bg-[#111226]">
-                                        {room.name === 'Global Chat' ? 'Genel Sohbet' : room.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none text-slate-500">
-                                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd"></path></svg>
-                            </div>
-                        </div>
-                        <button 
-                            onClick={handleLeaveChat}
-                            className="flex items-center justify-center p-1.5 bg-red-500/10 text-red-400 hover:text-red-300 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition-colors"
-                            title={activeRoom.id === GLOBAL_ROOM.id ? "Sohbet Geçmişini Temizle" : "Sohbetten Çık"}
+                    <div className="relative ml-2 group">
+                        <select
+                            value={activeRoom.id}
+                            onChange={(e) => {
+                                const room = joinedRooms.find(r => r.id === e.target.value);
+                                if (room) setActiveRoom(room);
+                            }}
+                            className="bg-slate-900/50 text-white text-sm font-semibold rounded-lg border border-white/10 px-3 py-1.5 outline-none focus:border-indigo-500 appearance-none pr-8 cursor-pointer"
                         >
-                            <X size={16} />
-                        </button>
+                            {joinedRooms.map(room => (
+                                <option key={room.id} value={room.id} className="bg-[#111226]">
+                                    {room.name === 'Global Chat' ? 'Genel Sohbet' : room.name}
+                                </option>
+                            ))}
+                        </select>
+                        <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none text-slate-500">
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd"></path></svg>
+                        </div>
                     </div>
                 </div>
 

@@ -348,7 +348,7 @@ const Tracker = () => {
     const stepsToRender = isSeeker ? seekerSteps : supporterSteps;
 
     return (
-        <div className="bg-[#f6f8f5] dark:bg-[#050A19] font-['Space_Grotesk',_sans-serif] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col relative overflow-hidden bg-sci-fi-grid">
+        <div className="bg-[#050A19] font-['Space_Grotesk',_sans-serif] text-slate-100 min-h-screen flex flex-col relative overflow-hidden bg-sci-fi-grid">
             <style>{`
                 .glass-panel {
                     background: rgba(10, 21, 41, 0.6);
