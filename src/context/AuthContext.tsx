@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../types';
@@ -23,7 +23,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [isLoading, setIsLoading] = useState(true);
     const [authError, setAuthError] = useState<string | null>(null);
 
-    const syncProfile = async (user: User, retries = 3): Promise<void> => {
+    const syncProfile = useCallback(async (user: User, retries = 3): Promise<void> => {
         console.log(`Syncing profile for user: ${user.id} (Attempt: ${4 - retries})`);
         try {
             const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Yeni Kullanıcı';
@@ -43,7 +43,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             setAuthError('Profil bilgileriniz yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.');
         }
-    };
+    }, []);
 
     useEffect(() => {
         // Handle initial session
@@ -74,7 +74,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
         return () => subscription.unsubscribe();
-    }, []);
+    }, [syncProfile]);
 
     useEffect(() => {
         // We only trigger setIsLoading if both user and profile are loaded or if user is definitely null in the other effect
