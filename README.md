@@ -187,7 +187,8 @@ Bu sayfalara erişmek için kullanıcının sisteme giriş yapmış olması gere
 *   **Bildirimler (`/app/notifications`)**: Yeni mesajlar, talep güncellemeleri veya sistem duyuruları için bildirim merkezi ekranı.
 *   **Muhabbet (`/app/muhabbet`)**: Eğlenceli ve güvenli bir gerçek zamanlı sohbet mekanıdır.
     *   **Çift Odalı Sistem**: Gelişmiş "Global Kanal" ve kullanıcı isimlerine çift tıklayarak açılan "Özel Sohbet" (Private Room) desteği. Üst bar üzerinden odalar arası hızlı geçiş yapılabilir.
-    *   **Anlık (Ephemeral) Medya**: Tıpkı Snapchat gibi, sayfa yenilendiğinde tamamen kaybolan medya paylaşımı.
+    *   **Sohbet Geçmişi ve Oturum Koruması**: Uygulama içi sekme ve sayfa geçişlerinde sohbet geçmişi, aktif odalar ve özel oda bağlantıları `sessionStorage` mekanizması ile güvende tutulur. Uygulama içinde sayfa değiştirseniz dahi sohbetiniz silinmez. Kullanıcı isteğe bağlı olarak üst bardaki "Sohbetten Çık/Temizle" butonunu kullanarak ilgili odanın geçmişini veya özel oda bağlantısını tamamen silebilir.
+    *   **Anlık (Ephemeral) Medya**: Tıpkı Snapchat gibi, sekme tamamen yenilendiğinde veya sohbetten kasıtlı olarak çıkıldığında kaybolan medya paylaşımı.
         *   **Görseller**: Canvas API ile istemci tarafında sıkıştırılmış maks. 400px genişliğinde görüntüler anlık yayınlanır (Lightbox destekli Neon tasarım).
         *   **Sesli Mesaj**: MediaRecorder entegrasyonu ile mikrofon üzerinden 15 saniyelik kaydedilen ses paketleri doğrudan yayınlanır. Veritabanına (Storage veya Tablolara) hiçbir medya verisi kaydedilmez.
     *   **Yapay Zeka Asistanı**: Global kanalda `@workigom` veya `/workigom` yazarak anında Gemini tabanlı sohbet robotunu çağırabilirsiniz.
