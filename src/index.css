@@ -90,6 +90,28 @@
       transform: rotateY(360deg);
     }
   }
+
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-marquee-slow: marquee 45s linear infinite;
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  --animate-shimmer: shimmer 3s linear infinite;
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
 }
 
 /* Custom UI Utilities for Landing */
@@ -252,5 +274,16 @@ body {
 
   100% {
     transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 2s !important;
+    transition-duration: 0.5s !important;
+  }
+  
+  .animate-marquee, .animate-marquee-slow, .animate-blob, .bg-liquid {
+    animation-duration: 60s !important;
   }
 }

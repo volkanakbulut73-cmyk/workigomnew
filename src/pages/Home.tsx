@@ -1,295 +1,307 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronRight, Zap, QrCode } from 'lucide-react';
 
-const slides = [
-    {
-        image: '/slider1.png',
-        title: 'Birlikte Paylaş, \nDaha Fazla Kazan!',
-        description: 'Yemek kartı bakiyeni paylaş sosyal ağını güçlendir.',
-        buttonText: 'Hemen Başla'
-    },
-    {
-        image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=2070&auto=format&fit=crop',
-        title: 'Hızlı ve Güvenli \nQR Takas',
-        description: 'Saniyeler içinde eşleş, QR ile hesabını öde ve anında kazan.',
-        buttonText: 'İşlemleri Gör'
-    }
+// Counter component for animated stats
+const AnimatedCounter = ({ value, prefix = "", suffix = "" }: { value: number, prefix?: string, suffix?: string }) => {
+    const [count, setCount] = useState(0);
+
+    useEffect(() => {
+        let start = 0;
+        const end = value;
+        const duration = 2000;
+        const increment = end / (duration / 16);
+
+        const timer = setInterval(() => {
+            start += increment;
+            if (start > end) {
+                setCount(end);
+                clearInterval(timer);
+            } else {
+                setCount(start);
+            }
+        }, 16);
+
+        return () => clearInterval(timer);
+    }, [value]);
+
+    return <span>{prefix}{count.toLocaleString('tr-TR', { maximumFractionDigits: 0 })}{suffix}</span>;
+};
+
+const mockLiveTransactions = [
+    { id: 1, type: "market", title: "Market Alışverişi", amount: "₺450.00", status: "TAMAMLANDI", icon: CreditCard, color: "orange" },
+    { id: 2, type: "group", title: "Restoran Ödemesi", amount: "₺120.00", status: "BEKLEMEDE", icon: Gift, color: "pink" },
+    { id: 3, type: "transfer", title: "Nakit Çekim", amount: "₺1,200.00", status: "TAMAMLANDI", icon: Send, color: "blue" },
+    { id: 4, type: "qr", title: "QR Kasa İşlemi", amount: "₺85.50", status: "TAMAMLANDI", icon: QrCode, color: "cyan" }
 ];
 
 const Home = () => {
-    const [currentSlide, setCurrentSlide] = useState(0);
-
+    // Simulate live feed by popping top item out and pushing a new one every few seconds
+    const [transactions, setTransactions] = useState(mockLiveTransactions);
+    
     useEffect(() => {
-        const timer = setInterval(() => {
-            setCurrentSlide((prev) => (prev + 1) % slides.length);
+        const interval = setInterval(() => {
+            setTransactions(prev => {
+                const newTx = { ...mockLiveTransactions[Math.floor(Math.random() * mockLiveTransactions.length)], id: Date.now() };
+                return [newTx, ...prev.slice(0, 3)];
+            });
         }, 8000);
-        return () => clearInterval(timer);
+        return () => clearInterval(interval);
     }, []);
 
-    const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
-    const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-
     return (
-        <div className="w-full flex flex-col gap-6 md:gap-8 animate-in fade-in duration-500">
-            {/* Banner Section - Slider */}
-            <section className="relative w-full rounded-[24px] md:rounded-[32px] overflow-hidden shadow-xl flex flex-col justify-center min-h-[260px] md:min-h-[300px] group border border-white/5">
-                {/* Slides */}
-                <div
-                    className="flex h-full w-full transition-transform duration-700 ease-in-out absolute inset-0"
-                    style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-                >
-                    {slides.map((slide, index) => (
-                        <div key={index} className="min-w-full h-full relative flex-shrink-0">
-                            {/* Background Image */}
-                            <div className="absolute inset-0 w-full h-full bg-slate-900 border border-slate-800/50 rounded-[24px] md:rounded-[32px] overflow-hidden">
-                                <img src={slide.image} alt={slide.title} className="w-full h-full object-cover md:object-contain md:object-right" />
-                                <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-transparent pointer-events-none"></div>
-                            </div>
+        <div className="w-full flex flex-col gap-6 md:gap-8 animate-in fade-in duration-700 min-h-screen relative">
+            
+            {/* Animated Background Layers */}
+            <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden">
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#39ff14]/10 rounded-full blur-[120px] motion-safe:animate-blob"></div>
+                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-600/10 rounded-full blur-[120px] motion-safe:animate-blob motion-safe:animation-delay-2000"></div>
+                <div className="absolute top-[40%] left-[60%] w-[30%] h-[30%] bg-cyan-500/10 rounded-full blur-[120px] motion-safe:animate-blob motion-safe:animation-delay-4000"></div>
+            </div>
 
-                            {/* Content */}
-                            <div className="relative z-10 w-full max-w-xl h-full flex flex-col justify-center p-6 md:p-10">
-                                {index === 0 && (
-                                    <div className="inline-block self-start bg-[#39ff14]/20 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-[#39ff14] uppercase tracking-widest mb-4 border border-[#39ff14]/20 shadow-sm">
-                                        Yeni Referans Sistemi
-                                    </div>
-                                )}
-                                <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-3 md:mb-4 tracking-tight leading-tight whitespace-pre-line drop-shadow-lg">
-                                    {slide.title}
-                                </h2>
-                                <p className="text-slate-200 text-sm md:text-base mb-6 md:mb-8 max-w-sm md:max-w-md font-medium drop-shadow-md">
-                                    {slide.description}
-                                </p>
-                                <button className="self-start bg-[#39ff14] text-[#0a0b1e] hover:bg-[#39ff14]/90 px-6 py-3 rounded-2xl text-sm font-bold flex items-center gap-3 transition-all active:scale-95 shadow-md">
-                                    {slide.buttonText}
-                                    <ArrowRight size={18} />
-                                </button>
+            {/* CYBERPUNK HERO SECTION */}
+            <section className="relative w-full rounded-[24px] md:rounded-[32px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[220px] md:min-h-[280px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
+                
+                {/* Simulated CSS Lottie & Liquid Bg */}
+                <div className="absolute inset-0 w-full h-full overlay-gradient z-0 overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e] via-[#0a0b1e]/80 to-transparent z-10"></div>
+                    {/* Simulated scanning laser / moving boxes */}
+                    <div className="absolute right-0 top-0 w-[50%] h-full hidden md:flex items-center justify-center perspective-1000">
+                        <div className="relative w-48 h-48 motion-safe:animate-float">
+                            <div className="absolute inset-0 border-2 border-[#39ff14]/30 rounded-2xl animate-spin-slow"></div>
+                            <div className="absolute inset-4 border border-cyan-400/40 rounded-xl transform rotate-45 animate-spin-slow animation-delay-2000"></div>
+                            <div className="absolute inset-2 bg-[#39ff14]/5 rounded-xl backdrop-blur-sm shadow-[0_0_30px_rgba(57,255,20,0.2)] flex items-center justify-center">
+                                <QrCode size={64} className="text-[#39ff14] motion-reduce:animate-none opacity-80" />
+                            </div>
+                            {/* Scanning line */}
+                            <div className="absolute top-0 left-0 w-full h-[2px] bg-[#39ff14] shadow-[0_0_10px_#39ff14] motion-safe:animate-pulse z-20" style={{ animation: 'scan 2s linear infinite' }}>
+                                <style>
+                                    {`
+                                    @keyframes scan {
+                                        0% { top: 0%; opacity: 0; }
+                                        10% { opacity: 1; }
+                                        90% { opacity: 1; }
+                                        100% { top: 100%; opacity: 0; }
+                                    }
+                                    `}
+                                </style>
                             </div>
                         </div>
-                    ))}
+                    </div>
                 </div>
 
-                {/* Navigation Arrows */}
-                <button
-                    onClick={prevSlide}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/50 z-20"
-                >
-                    <ChevronLeft size={24} />
-                </button>
-                <button
-                    onClick={nextSlide}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/50 z-20"
-                >
-                    <ChevronRight size={24} />
-                </button>
-
-                {/* Indicators */}
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-                    {slides.map((_, index) => (
-                        <button
-                            key={index}
-                            onClick={() => setCurrentSlide(index)}
-                            className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === index ? 'w-6 bg-[#39ff14]' : 'w-2 bg-white/40 hover:bg-white/60'}`}
-                        />
-                    ))}
+                {/* Hero Content */}
+                <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-6 md:p-10 lg:p-12">
+                    <div className="inline-flex items-center gap-2 self-start bg-[#39ff14]/10 backdrop-blur-xl px-4 py-1.5 rounded-full text-[10px] md:text-xs font-bold text-[#39ff14] uppercase tracking-widest mb-6 border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)]">
+                        <Zap size={14} className="motion-safe:animate-pulse" />
+                        Canlı İşlem Ağı
+                    </div>
+                    <h2 className="text-3xl md:text-5xl lg:text-6xl font-black text-white mb-4 tracking-tighter leading-[1.1] drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
+                        Hızlı ve Güvenli <br/> 
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39ff14] to-cyan-400 drop-shadow-[0_0_20px_rgba(57,255,20,0.4)]">
+                            QR Takas
+                        </span>
+                    </h2>
+                    <p className="text-slate-300 text-sm md:text-base mb-8 max-w-sm md:max-w-md font-medium tracking-wide">
+                        Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.
+                    </p>
+                    <button className="self-start relative group/btn overflow-hidden rounded-xl">
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#39ff14] to-cyan-400 group-hover/btn:scale-105 transition-transform duration-300"></div>
+                        <div className="relative bg-transparent hover:bg-[#0a0b1e]/10 text-[#0a0b1e] hover:text-white px-8 py-3.5 flex items-center gap-2 font-black transition-all shadow-[0_0_20px_rgba(57,255,20,0.5)]">
+                            Tüm İşlemleri Keşfet
+                            <ArrowRight size={18} className="group-hover/btn:translate-x-1 group-hover/btn:scale-110 transition-transform" />
+                        </div>
+                    </button>
+                    {/* Glowing Particles inside hero */}
+                    <div className="absolute bottom-5 left-5 w-2 h-2 bg-[#39ff14] rounded-full motion-safe:animate-ping opacity-50"></div>
+                    <div className="absolute top-10 left-[40%] w-1.5 h-1.5 bg-cyan-400 rounded-full motion-safe:animate-ping opacity-60" style={{ animationDelay: '1s' }}></div>
                 </div>
             </section>
 
-            {/* Stats Grid */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+            {/* STATS GRID - NEON GAUGE */}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 z-10 relative">
                 {/* Card 1 */}
-                <div className="bg-[#111226] border border-white/10 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:border-[#39ff14]/20 transition-colors">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-[#39ff14]/2 rounded-full blur-2xl group-hover:bg-[#39ff14]/5 transition-colors"></div>
+                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-[#39ff14]/20 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(57,255,20,0.2)] hover:-translate-y-1 transition-all duration-300">
+                    <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-[#39ff14]/10 rounded-full blur-[40px] group-hover:bg-[#39ff14]/20 transition-colors"></div>
                     <div className="flex justify-between items-start mb-4 relative z-10">
-                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-[#39ff14]/20 flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
                             <Landmark className="text-[#39ff14]" size={24} />
                         </div>
-                        <span className="text-[#39ff14] text-xs font-bold">+12%</span>
+                        <div className="flex items-center gap-1.5 bg-[#39ff14]/10 px-2 py-1 rounded-lg border border-[#39ff14]/20">
+                            <div className="w-1.5 h-1.5 rounded-full bg-[#39ff14] motion-safe:animate-pulse"></div>
+                            <span className="text-[#39ff14] text-[10px] font-black uppercase tracking-wider">Canlı Data</span>
+                        </div>
                     </div>
                     <div className="relative z-10">
-                        <p className="text-slate-500 text-xs font-semibold mb-1">Toplam Tasarruf</p>
-                        <p className="text-3xl font-extrabold text-white tracking-tight">₺1,450.00</p>
+                        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Toplam Tasarruf</p>
+                        <div className="flex items-baseline gap-1">
+                            <span className="text-3xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
+                                <AnimatedCounter value={1450} prefix="₺" />
+                            </span>
+                        </div>
                     </div>
                 </div>
 
                 {/* Card 2 */}
-                <div className="bg-[#111226] border border-white/10 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:border-indigo-500/20 transition-colors">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/2 rounded-full blur-2xl group-hover:bg-indigo-500/5 transition-colors"></div>
+                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-indigo-500/20 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(99,102,241,0.2)] hover:-translate-y-1 transition-all duration-300">
+                    <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-indigo-500/10 rounded-full blur-[40px] group-hover:bg-indigo-500/20 transition-colors"></div>
                     <div className="flex justify-between items-start mb-4 relative z-10">
-                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-indigo-500/20 flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
                             <ArrowRightLeft className="text-indigo-400" size={24} />
                         </div>
-                        <span className="text-indigo-400 text-xs font-bold">24 Adet</span>
+                        <div className="flex items-center gap-1.5 bg-indigo-500/10 px-2 py-1 rounded-lg border border-indigo-500/20">
+                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 motion-safe:animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+                            <span className="text-indigo-400 text-[10px] font-black uppercase tracking-wider">Senkronize</span>
+                        </div>
                     </div>
                     <div className="relative z-10">
-                        <p className="text-slate-500 text-xs font-semibold mb-1">Toplam İşlem</p>
-                        <p className="text-3xl font-extrabold text-white tracking-tight">42 İşlem</p>
+                        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Toplam İşlem</p>
+                        <div className="flex items-baseline gap-1">
+                            <span className="text-3xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
+                                <AnimatedCounter value={42} /> 
+                            </span>
+                            <span className="text-sm font-bold text-slate-500">Adet</span>
+                        </div>
                     </div>
                 </div>
 
                 {/* Card 3 */}
-                <div className="bg-[#111226] border border-white/10 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:border-blue-500/20 transition-colors">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/2 rounded-full blur-2xl group-hover:bg-blue-500/5 transition-colors"></div>
+                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-cyan-400/20 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(34,211,238,0.2)] hover:-translate-y-1 transition-all duration-300">
+                    <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-cyan-400/10 rounded-full blur-[40px] group-hover:bg-cyan-400/20 transition-colors"></div>
                     <div className="flex justify-between items-start mb-4 relative z-10">
-                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-blue-500/20 flex items-center justify-center">
-                            <Activity className="text-blue-400" size={24} />
+                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-cyan-400/30 shadow-[0_0_15px_rgba(34,211,238,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <Activity className="text-cyan-400" size={24} />
                         </div>
-                        <span className="text-blue-400 text-xs font-bold">Aktif</span>
+                        <div className="flex items-center gap-1.5 bg-cyan-400/10 px-2 py-1 rounded-lg border border-cyan-400/20">
+                            <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 motion-safe:animate-pulse" style={{ animationDelay: '1s' }}></div>
+                            <span className="text-cyan-400 text-[10px] font-black uppercase tracking-wider">Aktif Mod</span>
+                        </div>
                     </div>
                     <div className="relative z-10">
-                        <p className="text-slate-500 text-xs font-semibold mb-1">Katkı Payı</p>
-                        <p className="text-3xl font-extrabold text-white tracking-tight">₺340.50</p>
+                        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Katkı Payı</p>
+                        <div className="flex items-baseline gap-1">
+                            <span className="text-3xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
+                                <AnimatedCounter value={340} prefix="₺" />
+                            </span>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            {/* Bottom Section: Transactions & Leaderboard */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 mt-4">
-
-                {/* Son Islemler */}
-                <section className="lg:col-span-2 space-y-4">
-                    <div className="flex items-center justify-between px-1">
-                        <h3 className="font-bold text-lg md:text-xl text-white">Son İşlemler</h3>
-                        <Link to="/app/market" className="text-sm font-bold text-[#39ff14] hover:underline">Tümünü Gör</Link>
+            {/* LIVE FEED & LEADERBOARD GRID */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6 mt-2 relative z-10">
+                {/* Canlı Akış (Live Feed) */}
+                <section className="lg:col-span-2 flex flex-col gap-4">
+                    <div className="flex items-center justify-between px-2">
+                        <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-red-500 motion-safe:animate-pulse shadow-[0_0_8px_red]"></div>
+                            <h3 className="font-black text-lg md:text-xl text-white tracking-tight">Canlı Akış</h3>
+                        </div>
+                        <Link to="/app/market" className="text-xs font-black text-[#39ff14] hover:text-white uppercase tracking-widest transition-colors flex items-center gap-1">
+                            Tümünü Gör <ChevronRight size={14} />
+                        </Link>
                     </div>
 
-                    <div className="bg-[#111226] border border-white/10 rounded-[24px] overflow-hidden shadow-sm">
-                        <div className="hidden md:grid grid-cols-4 gap-4 p-5 border-b border-white/5 text-xs font-bold text-slate-500 uppercase tracking-widest">
-                            <div className="col-span-1">İşlem</div>
-                            <div className="col-span-1">Tarih</div>
+                    <div className="bg-[#16172d]/60 backdrop-blur-md border border-[#39ff14]/10 rounded-[24px] overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.2)]">
+                        <div className="hidden md:grid grid-cols-4 gap-4 p-5 py-4 border-b border-[#39ff14]/10 text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                            <div className="col-span-1">İşlem Başlığı</div>
+                            <div className="col-span-1">Ağ Zamanı</div>
                             <div className="col-span-1 text-right">Miktar</div>
                             <div className="col-span-1 text-right">Durum</div>
                         </div>
 
-                        <div className="divide-y divide-white/5 flex flex-col">
-                            {/* Tx 1 */}
-                            <div className="p-5 flex items-center justify-between md:grid md:grid-cols-4 md:gap-4 md:items-center hover:bg-white/5 transition-colors">
-                                <div className="flex items-center gap-4 col-span-1">
-                                    <div className="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center shrink-0">
-                                        <CreditCard className="text-orange-500" size={24} />
+                        <div className="flex flex-col relative overflow-hidden min-h-[280px]">
+                            {transactions.map((tx, idx) => (
+                                <div 
+                                    key={tx.id} 
+                                    className="p-5 flex flex-col md:grid md:grid-cols-4 md:gap-4 md:items-center hover:bg-[#39ff14]/5 transition-all duration-500 border-b border-white/5 animate-in slide-in-from-top-4 fade-in hover:translate-x-1"
+                                    style={{ animationFillMode: 'both' }}
+                                >
+                                    <div className="flex items-center gap-3 col-span-1 mb-2 md:mb-0">
+                                        <div className={`w-10 h-10 rounded-xl bg-${tx.color}-500/10 border border-${tx.color}-500/30 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(var(--color-${tx.color}-500),0.2)]`}>
+                                            <tx.icon className={`text-${tx.color}-400`} size={18} />
+                                        </div>
+                                        <div>
+                                            <p className="font-bold text-sm text-white tracking-tight">{tx.title}</p>
+                                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Ağ Onayı</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="font-bold text-sm text-white">Market Alışverişi</p>
-                                        <p className="text-[11px] text-slate-500">Market Alımı</p>
+                                    <div className="hidden md:flex items-center text-slate-400 text-xs font-bold col-span-1">
+                                        {idx === 0 ? "Şimdi" : `${idx * 8} sn. önce`}
                                     </div>
-                                </div>
-                                <div className="hidden md:block text-slate-400 text-sm font-medium col-span-1">
-                                    Bugün, 14:30
-                                </div>
-                                <div className="hidden md:block col-span-1 text-right">
-                                    <span className="font-bold text-white text-base">₺450.00</span>
-                                </div>
-                                <div className="text-right md:flex justify-end items-center col-span-1">
-                                    <span className="md:hidden font-bold text-white block mb-1">₺450.00</span>
-                                    <span className="inline-block bg-[#39ff14]/10 text-[#39ff14] text-[10px] font-bold px-3 py-1.5 rounded-full border border-[#39ff14]/20">TAMAMLANDI</span>
-                                </div>
-                            </div>
-
-                            {/* Tx 2 */}
-                            <div className="p-5 flex items-center justify-between md:grid md:grid-cols-4 md:gap-4 md:items-center hover:bg-white/5 transition-colors">
-                                <div className="flex items-center gap-4 col-span-1">
-                                    <div className="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center shrink-0">
-                                        <Gift className="text-pink-500" size={24} />
+                                    <div className="hidden md:block col-span-1 text-right">
+                                        <span className="font-black text-white text-base font-display tracking-tight drop-shadow-md">{tx.amount}</span>
                                     </div>
-                                    <div>
-                                        <p className="font-bold text-sm text-white">Restoran Ödemesi</p>
-                                        <p className="text-[11px] text-slate-500">Grup Talebi</p>
+                                    <div className="text-right flex justify-between md:justify-end items-center col-span-1 mt-2 md:mt-0">
+                                        <span className="md:hidden font-black text-white font-display">{tx.amount}</span>
+                                        <span className={`inline-flex items-center gap-1.5 bg-${tx.status === 'TAMAMLANDI' ? '[#39ff14]' : 'yellow-500'}/10 text-${tx.status === 'TAMAMLANDI' ? '[#39ff14]' : 'yellow-500'} text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border border-${tx.status === 'TAMAMLANDI' ? '[#39ff14]' : 'yellow-500'}/30 shadow-[0_0_10px_rgba(${tx.status === 'TAMAMLANDI' ? '57,255,20' : '234,179,8'},0.2)]`}>
+                                            <div className={`w-1.5 h-1.5 rounded-full bg-current ${tx.status === 'BEKLEMEDE' ? 'motion-safe:animate-pulse' : ''}`}></div>
+                                            {tx.status}
+                                        </span>
                                     </div>
                                 </div>
-                                <div className="hidden md:block text-slate-400 text-sm font-medium col-span-1">
-                                    Dün, 09:12
-                                </div>
-                                <div className="hidden md:block col-span-1 text-right">
-                                    <span className="font-bold text-white text-base">₺120.00</span>
-                                </div>
-                                <div className="text-right md:flex justify-end items-center col-span-1">
-                                    <span className="md:hidden font-bold text-white block mb-1">₺120.00</span>
-                                    <span className="inline-block bg-yellow-500/10 text-yellow-500 text-[10px] font-bold px-3 py-1.5 rounded-full border border-yellow-500/20">BEKLEMEDE</span>
-                                </div>
-                            </div>
-
-                            {/* Tx 3 */}
-                            <div className="p-5 flex items-center justify-between md:grid md:grid-cols-4 md:gap-4 md:items-center hover:bg-white/5 transition-colors">
-                                <div className="flex items-center gap-4 col-span-1">
-                                    <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                                        <Send className="text-blue-500" size={24} />
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-sm text-white">Nakit Çekim</p>
-                                        <p className="text-[11px] text-slate-500">Banka Transferi</p>
-                                    </div>
-                                </div>
-                                <div className="hidden md:block text-slate-400 text-sm font-medium col-span-1">
-                                    02.03.2024
-                                </div>
-                                <div className="hidden md:block col-span-1 text-right">
-                                    <span className="font-bold text-white text-base">₺1,200.00</span>
-                                </div>
-                                <div className="text-right md:flex justify-end items-center col-span-1">
-                                    <span className="md:hidden font-bold text-white block mb-1">₺1,200.00</span>
-                                    <span className="inline-block bg-[#39ff14]/10 text-[#39ff14] text-[10px] font-bold px-3 py-1.5 rounded-full border border-[#39ff14]/20">TAMAMLANDI</span>
-                                </div>
-                            </div>
+                            ))}
                         </div>
                     </div>
                 </section>
 
-                {/* Leaderboard */}
-                <section className="lg:col-span-1 space-y-4">
-                    <div className="flex items-center justify-between px-1">
-                        <h3 className="font-bold text-lg md:text-xl text-white">Liderlik Tablosu</h3>
-                        <div className="w-5 h-5 rounded-full bg-slate-500/20 flex items-center justify-center text-slate-400 cursor-pointer hover:text-white transition-colors">
+                {/* Liderlik Tablosu (Leaderboard) */}
+                <section className="lg:col-span-1 flex flex-col gap-4">
+                    <div className="flex items-center justify-between px-2">
+                        <h3 className="font-black text-lg md:text-xl text-white tracking-tight">Sıralama</h3>
+                        <div className="w-6 h-6 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-[#39ff14] hover:border-[#39ff14]/30 cursor-pointer transition-colors shadow-sm">
                             <span className="text-[10px] font-black">i</span>
                         </div>
                     </div>
 
-                    <div className="bg-[#111226] border border-white/10 rounded-[24px] p-6 shadow-sm flex flex-col gap-6">
-
-                        {/* User 1 */}
-                        <div className="flex items-center gap-4 relative">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-yellow-300 to-yellow-600 p-0.5 shadow-md">
-                                <img alt="User" src="https://ui-avatars.com/api/?name=Ahmet+Yilmaz&background=fff&color=ea580c" className="w-full h-full rounded-[14px] object-cover" />
+                    <div className="bg-[#16172d]/60 backdrop-blur-md border border-white/10 rounded-[24px] p-5 shadow-[0_4px_24px_rgba(0,0,0,0.2)] flex flex-col gap-5 h-[340px]">
+                        
+                        {/* Rank 1 - Golden Glow Bounce */}
+                        <div className="flex items-center gap-3 relative p-3 rounded-2xl bg-gradient-to-r from-yellow-500/10 to-transparent border border-yellow-500/30 shadow-[0_0_20px_rgba(234,179,8,0.15)] group motion-safe:hover:-translate-y-1 transition-transform">
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-300 to-yellow-600 p-[2px] shadow-[0_0_15px_rgba(234,179,8,0.5)] motion-safe:animate-bounce" style={{ animationDuration: '3s' }}>
+                                <img alt="Ahmet Yilmaz" src="https://ui-avatars.com/api/?name=Ahmet+Yilmaz&background=0a0b1e&color=eab308" className="w-full h-full rounded-[10px] object-cover" />
                             </div>
-                            <div className="absolute -top-2 -left-2 w-6 h-6 bg-yellow-400 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#16172d] flex items-center justify-center">1</div>
-                            <div className="flex-1">
-                                <p className="font-bold text-sm text-white leading-tight mb-0.5">Ahmet Yılmaz</p>
-                                <p className="text-[10px] text-slate-500 font-medium">12.4k Puan</p>
+                            <div className="absolute -top-2 -left-2 w-6 h-6 bg-yellow-400 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#0a0b1e] flex items-center justify-center shadow-[0_0_10px_rgba(234,179,8,1)] z-10">1</div>
+                            <div className="flex-1 min-w-0">
+                                <p className="font-black text-sm text-white leading-tight mb-1 truncate">Ahmet Yılmaz</p>
+                                <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden">
+                                    <div className="w-[90%] h-full bg-yellow-400 rounded-full shadow-[0_0_5px_rgba(234,179,8,0.8)] border-r border-white/50"></div>
+                                </div>
+                                <p className="text-[10px] text-yellow-400 font-bold mt-1 tracking-wider uppercase">12.4k Puan</p>
                             </div>
-                            <Trophy size={18} className="text-yellow-400 fill-yellow-400" />
+                            <Trophy size={20} className="text-yellow-400 fill-yellow-400 drop-shadow-[0_0_8px_rgba(234,179,8,0.8)]" />
                         </div>
 
-                        {/* User 2 */}
-                        <div className="flex items-center gap-4 relative">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-300 to-slate-500 p-0.5 shadow-md">
-                                <img alt="User" src="https://ui-avatars.com/api/?name=Selin+Demir&background=1e293b&color=fff" className="w-full h-full rounded-[14px] object-cover" />
+                        {/* Rank 2 */}
+                        <div className="flex items-center gap-3 relative px-2 group hover:bg-white/5 rounded-xl transition-colors py-1">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-300 to-slate-500 p-[1px] shadow-sm">
+                                <img alt="Selin Demir" src="https://ui-avatars.com/api/?name=Selin+Demir&background=1e293b&color=fff" className="w-full h-full rounded-[11px] object-cover" />
                             </div>
-                            <div className="absolute -top-2 -left-2 w-6 h-6 bg-slate-300 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#16172d] flex items-center justify-center">2</div>
+                            <div className="absolute -top-1 -left-1 w-5 h-5 bg-slate-300 text-[#0a0b1e] font-black text-xs rounded-full border border-[#0a0b1e] flex items-center justify-center">2</div>
                             <div className="flex-1">
                                 <p className="font-bold text-sm text-white leading-tight mb-0.5">Selin Demir</p>
-                                <p className="text-[10px] text-slate-500 font-medium">10.1k Puan</p>
+                                <p className="text-[10px] text-slate-400 font-bold tracking-wider uppercase">10.1k Puan</p>
                             </div>
-                            <Trophy size={18} className="text-slate-400 fill-slate-400" />
                         </div>
 
-                        {/* User 3 */}
-                        <div className="flex items-center gap-4 relative">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-700 p-0.5 shadow-md">
-                                <img alt="User" src="https://ui-avatars.com/api/?name=Caner+Sahin&background=ea580c&color=fff" className="w-full h-full rounded-[14px] object-cover" />
+                        {/* Rank 3 */}
+                        <div className="flex items-center gap-3 relative px-2 group hover:bg-white/5 rounded-xl transition-colors py-1">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-orange-700 p-[1px] shadow-sm">
+                                <img alt="Caner Sahin" src="https://ui-avatars.com/api/?name=Caner+Sahin&background=431407&color=fdba74" className="w-full h-full rounded-[11px] object-cover" />
                             </div>
-                            <div className="absolute -top-2 -left-2 w-6 h-6 bg-orange-500 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#16172d] flex items-center justify-center">3</div>
+                            <div className="absolute -top-1 -left-1 w-5 h-5 bg-orange-500 text-[#0a0b1e] font-black text-xs rounded-full border border-[#0a0b1e] flex items-center justify-center">3</div>
                             <div className="flex-1">
                                 <p className="font-bold text-sm text-white leading-tight mb-0.5">Caner Şahin</p>
-                                <p className="text-[10px] text-slate-500 font-medium">8.9k Puan</p>
+                                <p className="text-[10px] text-slate-400 font-bold tracking-wider uppercase">8.9k Puan</p>
                             </div>
-                            <Trophy size={18} className="text-orange-600 fill-orange-600" />
                         </div>
 
-                        <button className="w-full mt-2 bg-transparent border border-white/5 hover:border-white/10 hover:bg-white/5 py-3 rounded-2xl text-[11px] font-bold text-slate-300 transition-colors uppercase tracking-wider">
-                            Tüm Sıralama
+                        <button className="w-full mt-auto bg-transparent border border-[#39ff14]/20 hover:border-[#39ff14]/60 hover:bg-[#39ff14]/5 py-3.5 rounded-2xl text-[10px] md:text-xs font-black text-[#39ff14] transition-all uppercase tracking-[0.2em] relative overflow-hidden group/btn shadow-[inset_0_0_20px_rgba(57,255,20,0.05)]">
+                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#39ff14]/10 to-transparent -translate-x-[100%] group-hover/btn:animate-shimmer"></div>
+                            Tüm Liderlik Tablosu
                         </button>
                     </div>
                 </section>
-
             </div>
         </div>
     );
