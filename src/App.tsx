@@ -21,6 +21,15 @@ import MessagesPage from './pages/Messages';
 import NotificationsPage from './pages/Notifications';
 import Muhabbet from './pages/Muhabbet';
 
+import AdminLayout from './layouts/AdminLayout';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminUsers from './pages/admin/AdminUsers';
+import AdminRequests from './pages/admin/AdminRequests';
+import AdminMarket from './pages/admin/AdminMarket';
+import AdminFinance from './pages/admin/AdminFinance';
+import AdminMessages from './pages/admin/AdminMessages';
+import AdminLogout from './pages/admin/AdminLogout';
+
 function App() {
   return (
     <Router>
@@ -53,6 +62,17 @@ function App() {
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="muhabbet" element={<Muhabbet />} />
             </Route>
+
+            {/* Admin Panel */}
+            <Route path="admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="requests" element={<AdminRequests />} />
+              <Route path="market" element={<AdminMarket />} />
+              <Route path="finance" element={<AdminFinance />} />
+              <Route path="messages" element={<AdminMessages />} />
+            </Route>
+            <Route path="admin/logout" element={<AdminLogout />} />
 
             {/* Fullscreen pages outside layout */}
             <Route path="tracker/:id" element={<Tracker />} />

@@ -193,6 +193,106 @@ Bu sayfalara erişmek için kullanıcının sisteme giriş yapmış olması gere
         *   **Sesli Mesaj**: MediaRecorder entegrasyonu ile mikrofon üzerinden 15 saniyelik kaydedilen ses paketleri doğrudan yayınlanır. Veritabanına (Storage veya Tablolara) hiçbir medya verisi kaydedilmez.
     *   **Yapay Zeka Asistanı**: Global kanalda `@workigom` veya `/workigom` yazarak anında Gemini tabanlı sohbet robotunu çağırabilirsiniz.
 
+### 🛡️ Admin Paneli — SENTINEL (Siber Operasyon Merkezi)
+
+Admin paneli, `/app/admin` rotası altında tamamen bağımsız bir layout ve tasarım sistemiyle çalışır. Tasarım, **Google Stitch** üzerinden oluşturulmuş ve React bileşenlerine dönüştürülmüştür.
+
+**Stitch Proje Kaynağı:** `https://stitch.withgoogle.com/projects/10856937584370274159`
+
+#### 🎨 Tasarım Sistemi (SENTINEL Design Tokens)
+
+| Token | Değer | Kullanım |
+|-------|-------|----------|
+| **Background** | `#111417` | Ana arka plan |
+| **On-Surface** | `#e1e2e7` | Birincil metin rengi |
+| **Primary Container (Neon Green)** | `#39ff14` | Vurgular, aktif elemanlar, glow efektleri |
+| **Surface Container** | `#1d2023` | Kart/panel arka planı |
+| **Outline Variant** | `#3c4b35` | Kenarlıklar, ayırıcılar |
+| **On-Surface Variant** | `#baccb0` | İkincil metin, label'lar |
+| **Secondary** | `#c3c6cf` | Tablo hücreleri, pasif metin |
+| **Error / Tertiary Container** | `#c50015` / `#93000a` | Yasaklama, tehlike, çıkış aksiyonları |
+| **Font Headline** | `Space Grotesk` | Başlıklar, navigasyon, etiketler |
+| **Font Body** | `Inter` | Gövde metni |
+| **Border Radius** | `0.125rem` (default), `0.75rem` (full) | Minimum yuvarlaklık, militaristik keskinlik |
+
+#### 🧩 Bileşen Mimarisi
+
+```
+src/
+├── layouts/
+│   └── AdminLayout.tsx          # Sidebar + TopAppBar + Outlet wrapper
+│
+└── pages/admin/
+    ├── AdminDashboard.tsx        # 01 DASHBOARD — Ana gösterge paneli
+    ├── AdminUsers.tsx            # 02 USER OPS — Kullanıcı yönetimi
+    ├── AdminRequests.tsx         # 03 REQUESTS — Talep onaylama
+    ├── AdminMarket.tsx           # 04 MARKET — Pazar onaylama
+    ├── AdminFinance.tsx          # 05 FINANCE — Finansal işlemler
+    ├── AdminMessages.tsx         # 06 MESSAGING — Mesaj merkezi
+    └── AdminLogout.tsx           # 07 LOGOUT — Güvenli oturum kapatma
+```
+
+#### 🗺️ Rota Haritası
+
+| Rota | Bileşen | Açıklama |
+|------|---------|----------|
+| `/app/admin` | `AdminDashboard` | Canlı telemetri, büyüme analitikleri, canlı log akışı |
+| `/app/admin/users` | `AdminUsers` | Kullanıcı listeleme, filtreleme (şehir/yaş/cinsiyet), engelleme/çözme |
+| `/app/admin/requests` | `AdminRequests` | Bekleyen taleplerin onay/red yönetimi |
+| `/app/admin/market` | `AdminMarket` | Pazar ilanlarının moderasyonu |
+| `/app/admin/finance` | `AdminFinance` | Cüzdan bakiyeleri, günlük hacim, finansal operasyonlar |
+| `/app/admin/messages` | `AdminMessages` | Destek talepleri ve sistem mesajları |
+| `/app/admin/logout` | `AdminLogout` | Siber temalı güvenli çıkış ekranı (tam ekran, Layout dışı) |
+
+#### 📐 AdminLayout.tsx Yapısı
+
+`AdminLayout`, tüm admin sayfalarını saran ana iskelet bileşendir ve şunları içerir:
+
+*   **Sidebar (Sol Menü — `<aside>`)**: Ekranın sol %25'ini kaplayan, sabitlenmiş (`fixed`), yarı saydam (`backdrop-blur-xl`) navigasyon çekmecesi. Her menü öğesi `NavLink` ile aktif durumunu otomatik belirler ve yeşil neon (`#39ff14`) border + gradient ile vurgular.
+*   **TopAppBar (Üst Bar — `<header>`)**: Yapışkan (`sticky`), bulanıklaştırılmış üst bilgi çubuğu. Admin token bilgisi ve avatar gösterir.
+*   **ASCII Pattern Background**: Radial gradient ile oluşturulan ince noktasal arka plan deseni.
+*   **FAB (Floating Action Button)**: Sağ alt köşede sabit, neon yeşil parıldayan operasyon butonu.
+*   **Status Scanner**: Sidebar'ın altında `animate-pulse` ile sürekli titreşen yeşil bir sistem sağlık göstergesi.
+
+#### 📊 AdminDashboard.tsx İçeriği
+
+Dashboard sayfası şu bölümlerden oluşur:
+
+1.  **Bento Grid Sayaçları** (3 sütun):
+    *   **Active Users (Live)**: Canlı kullanıcı sayısı + yüzdelik değişim bar'ı.
+    *   **Pending Tasks**: Bekleyen görev sayısı, "Action Required" badge'i ile.
+    *   **Daily Volume**: Günlük işlem hacmi (₺), trend ikonu ile.
+
+2.  **Asimetrik Grid** (7 sütun):
+    *   **Growth Analytics** (4 sütun): CSS ile oluşturulmuş interaktif bar chart. Hover'da yükselen barlar ve tooltip.
+    *   **LIVE_LOG** (3 sütun): Gerçek zamanlı olay akışı. `hud-border` (sol yeşil şerit) ile vurgulanan log satırları.
+
+3.  **Operational Blueprint**: "Connect Node" placeholder kartı ve ağ topolojisi görsel banner'ı.
+
+#### 👥 AdminUsers.tsx İçeriği
+
+*   **İstatistik Kartları**: Toplam kullanıcı sayısı + haftalık yeni üye.
+*   **Filtre Çubuğu**: Şehir, yaş aralığı ve cinsiyet filtreleri (`<select>`). "Reset Matrix" butonu.
+*   **Kullanıcı Tablosu**: 12 sütunluk grid. Her satırda avatar, ad, şehir, yaş, cinsiyet ve aksiyon butonları.
+    *   Aktif kullanıcılar: "Block User" butonu (kırmızı neon glow).
+    *   Yasaklı kullanıcılar: Üzeri çizili isim, "BANNED" etiketi, "Unblock" butonu, `opacity-60`.
+*   **Sayfalama**: İleri/geri navigasyon butonları, toplam kayıt bilgisi.
+
+#### 🚪 AdminLogout.tsx İçeriği
+
+Tam ekran, layout-dışı çıkış sayfası:
+*   Kırmızı neon halka içinde `power_settings_new` ikonu.
+*   "TERMINATE ACTIVE SESSION?" başlığı.
+*   Oturum meta verileri: Uptime, IP adresi, şifreleme türü.
+*   İki aksiyon butonu: `ABORT_ACTION` (gri) ve `CONFIRM_LOGOUT` (kırmızı gradient, glow efekti).
+*   Terminal footer: Protokol versiyonu, güvenlik ID'si, node bilgisi.
+
+#### 🔧 Veri Stratejisi
+
+Şu aşamada tüm admin sayfaları **Stitch'ten gelen placeholder (sahte) verilerle** çalışmaktadır. Tasarım tamamen oturduğunda, tek bir hamleyle Supabase gerçek verilerine (`wallet_balance`, `pending_requests`, `profiles`, `transactions` vb.) bağlanılacaktır.
+
+---
+
 ## 🛠️ Kurulum ve Çalıştırma
 
 Projeyi yerel bilgisayarınızda (local) çalıştırmak için aşağıdaki adımları izleyebilirsiniz.
