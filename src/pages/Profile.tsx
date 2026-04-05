@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ChevronLeft, Settings, CircleDollarSign, Utensils, Banknote, Edit2, Shield, Bell, LogOut, ChevronRight, Camera, Trash2, Save, X } from 'lucide-react';
+import { ChevronLeft, Settings, CircleDollarSign, Utensils, Banknote, Edit2, Shield, Bell, LogOut, ChevronRight, Camera, Trash2, Save, X, MapPin } from 'lucide-react';
 import { DBService, SwapService } from '../lib/services';
 import { formatProfileName } from '../utils/format';
+import { getCities } from '../data/locations';
 
 const Profile = () => {
     const { profile, user, signOut, refreshProfile } = useAuth();
@@ -20,7 +21,8 @@ const Profile = () => {
     // Initialize local state when profile/user loads
     useEffect(() => {
         if (profile?.full_name) setFullName(profile.full_name);
-        if (profile?.location) setCity(profile.location);
+        if (profile?.city) setCity(profile.city);
+        else if (profile?.location) setCity(profile.location);
         if (user?.phone) setPhone(user.phone);
         if (user?.email) setEmail(user.email);
     }, [profile, user]);
@@ -29,7 +31,7 @@ const Profile = () => {
         if (!user) return;
         try {
             console.log("Saving profile for user:", user.id);
-            const updates: any = { location: city.toUpperCase() };
+            const updates: any = { location: city.toUpperCase(), city: city };
             if (fullName.trim()) updates.full_name = fullName.trim();
             
             console.log("Sending updates to Supabase:", updates);
@@ -208,14 +210,19 @@ const Profile = () => {
                                 />
                             </div>
                             <div>
-                                <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block">İl (Şehir)</label>
-                                <input
-                                    type="text"
+                                <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block flex items-center gap-1.5">
+                                    <MapPin size={10} /> İl (Şehir)
+                                </label>
+                                <select
                                     value={city}
                                     onChange={(e) => setCity(e.target.value)}
-                                    className="w-full bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 text-sm font-mono text-slate-300 focus:border-[#3ff91a]/50 focus:outline-none transition-colors"
-                                    placeholder="İSTANBUL"
-                                />
+                                    className="w-full bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 text-sm font-mono text-slate-300 focus:border-[#3ff91a]/50 focus:outline-none transition-colors appearance-none cursor-pointer"
+                                >
+                                    <option value="">İl Seçin</option>
+                                    {getCities().map(c => (
+                                        <option key={c} value={c}>{c}</option>
+                                    ))}
+                                </select>
                             </div>
                             <div>
                                 <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block">Telefon Numarası</label>

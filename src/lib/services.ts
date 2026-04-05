@@ -92,7 +92,7 @@ export const DBService = {
         return data as Profile;
     },
 
-    async createTransactionRequest(amount: number, listingTitle: string) {
+    async createTransactionRequest(amount: number, listingTitle: string, city?: string, district?: string) {
         // Get the authenticated user directly for RLS compliance
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error('Oturum açmanız gerekiyor.');
@@ -114,6 +114,8 @@ export const DBService = {
                     listing_title: listingTitle,
                     status: 'waiting-supporter',
                     support_percentage: 12,
+                    city: city || null,
+                    district: district || null,
                 })
                 .select()
                 .single(),

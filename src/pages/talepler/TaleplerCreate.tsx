@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ChevronLeft, FileText, Wallet, Heart, Zap, Shield, Rocket, Users } from 'lucide-react';
+import { ChevronLeft, FileText, Wallet, Heart, Zap, Shield, Rocket, Users, MapPin } from 'lucide-react';
 import { DBService } from '../../lib/services';
+import { getCities, getDistricts } from '../../data/locations';
 
 const TaleplerCreate = () => {
     const navigate = useNavigate();
     const { user: _user } = useAuth();
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
+    const [city, setCity] = useState('');
+    const [district, setDistrict] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -20,13 +23,20 @@ const TaleplerCreate = () => {
             return;
         }
 
+        if (!city || !district) {
+            setError('Lütfen il ve ilçe seçin');
+            return;
+        }
+
         try {
             setLoading(true);
             setError('');
 
             const newTx = await DBService.createTransactionRequest(
                 Number(amount),
-                description || 'Paylaşım Talebi'
+                description || 'Paylaşım Talebi',
+                city,
+                district
             );
 
             navigate(`/app/tracker/${newTx.id}`);
@@ -151,6 +161,49 @@ const TaleplerCreate = () => {
                                     rows={4}
                                     className="w-full custom-input-bg border border-white/5 rounded-2xl py-5 px-6 text-sm font-medium text-slate-200 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all resize-none"
                                 ></textarea>
+                            </div>
+
+                            {/* Location Selectors */}
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block ml-1 flex items-center gap-1.5">
+                                    <MapPin size={12} className="text-[#39ff14]" />
+                                    KONUM (İL / İLÇE)
+                                </label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="relative group">
+                                        <select
+                                            value={city}
+                                            onChange={(e) => { setCity(e.target.value); setDistrict(''); }}
+                                            className="w-full custom-input-bg border border-white/5 rounded-2xl py-4 px-5 text-sm font-bold text-white appearance-none focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all cursor-pointer"
+                                        >
+                                            <option value="" className="bg-[#0a0b1e]">İl Seçin</option>
+                                            {getCities().map(c => (
+                                                <option key={c} value={c} className="bg-[#0a0b1e]">{c}</option>
+                                            ))}
+                                        </select>
+                                        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[#39ff14]/50 pointer-events-none">▾</div>
+                                    </div>
+                                    <div className="relative group">
+                                        <select
+                                            value={district}
+                                            onChange={(e) => setDistrict(e.target.value)}
+                                            disabled={!city}
+                                            className="w-full custom-input-bg border border-white/5 rounded-2xl py-4 px-5 text-sm font-bold text-white appearance-none focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                        >
+                                            <option value="" className="bg-[#0a0b1e]">İlçe Seçin</option>
+                                            {city && getDistricts(city).map(d => (
+                                                <option key={d} value={d} className="bg-[#0a0b1e]">{d}</option>
+                                            ))}
+                                        </select>
+                                        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[#39ff14]/50 pointer-events-none">▾</div>
+                                    </div>
+                                </div>
+                                {city && district && (
+                                    <div className="flex items-center gap-2 px-4 py-2 bg-[#39ff14]/5 border border-[#39ff14]/20 rounded-xl animate-in fade-in duration-300">
+                                        <MapPin size={14} className="text-[#39ff14]" />
+                                        <span className="text-[#39ff14] text-xs font-bold">{city} / {district}</span>
+                                    </div>
+                                )}
                             </div>
 
                             {error && (
