@@ -50,7 +50,7 @@ const Home = () => {
     }, []);
 
     return (
-        <div className="w-full flex flex-col gap-6 md:gap-8 animate-in fade-in duration-700 min-h-screen relative">
+        <div className="w-full flex flex-col gap-4 md:gap-5 animate-in fade-in duration-700 min-h-screen relative">
             
             {/* Animated Background Layers */}
             <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden">
@@ -60,18 +60,18 @@ const Home = () => {
             </div>
 
             {/* CYBERPUNK HERO SECTION */}
-            <section className="relative w-full rounded-[24px] md:rounded-[32px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[220px] md:min-h-[280px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
+            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[160px] md:min-h-[190px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
                 
                 {/* Simulated CSS Lottie & Liquid Bg */}
                 <div className="absolute inset-0 w-full h-full overlay-gradient z-0 overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e] via-[#0a0b1e]/80 to-transparent z-10"></div>
                     {/* Simulated scanning laser / moving boxes */}
                     <div className="absolute right-0 top-0 w-[50%] h-full hidden md:flex items-center justify-center perspective-1000">
-                        <div className="relative w-48 h-48 motion-safe:animate-float">
+                        <div className="relative w-32 h-32 motion-safe:animate-float">
                             <div className="absolute inset-0 border-2 border-[#39ff14]/30 rounded-2xl animate-spin-slow"></div>
                             <div className="absolute inset-4 border border-cyan-400/40 rounded-xl transform rotate-45 animate-spin-slow animation-delay-2000"></div>
                             <div className="absolute inset-2 bg-[#39ff14]/5 rounded-xl backdrop-blur-sm shadow-[0_0_30px_rgba(57,255,20,0.2)] flex items-center justify-center">
-                                <QrCode size={64} className="text-[#39ff14] motion-reduce:animate-none opacity-80" />
+                                <QrCode size={44} className="text-[#39ff14] motion-reduce:animate-none opacity-80" />
                             </div>
                             {/* Scanning line */}
                             <div className="absolute top-0 left-0 w-full h-[2px] bg-[#39ff14] shadow-[0_0_10px_#39ff14] motion-safe:animate-pulse z-20" style={{ animation: 'scan 2s linear infinite' }}>
@@ -91,25 +91,25 @@ const Home = () => {
                 </div>
 
                 {/* Hero Content */}
-                <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-6 md:p-10 lg:p-12">
-                    <div className="inline-flex items-center gap-2 self-start bg-[#39ff14]/10 backdrop-blur-xl px-4 py-1.5 rounded-full text-[10px] md:text-xs font-bold text-[#39ff14] uppercase tracking-widest mb-6 border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)]">
-                        <Zap size={14} className="motion-safe:animate-pulse" />
+                <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-5 md:p-7 lg:p-8">
+                    <div className="inline-flex items-center gap-1.5 self-start bg-[#39ff14]/10 backdrop-blur-xl px-3 py-1 rounded-full text-[9px] md:text-[10px] font-bold text-[#39ff14] uppercase tracking-widest mb-3 border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)]">
+                        <Zap size={12} className="motion-safe:animate-pulse" />
                         Canlı İşlem Ağı
                     </div>
-                    <h2 className="text-3xl md:text-5xl lg:text-6xl font-black text-white mb-4 tracking-tighter leading-[1.1] drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
-                        Hızlı ve Güvenli <br/> 
+                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2 tracking-tighter leading-[1.1] drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
+                        Hızlı ve Güvenli{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39ff14] to-cyan-400 drop-shadow-[0_0_20px_rgba(57,255,20,0.4)]">
                             QR Takas
                         </span>
                     </h2>
-                    <p className="text-slate-300 text-sm md:text-base mb-8 max-w-sm md:max-w-md font-medium tracking-wide">
+                    <p className="text-slate-300 text-xs md:text-sm mb-4 max-w-sm md:max-w-md font-medium tracking-wide">
                         Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.
                     </p>
-                    <button className="self-start relative group/btn overflow-hidden rounded-xl">
+                    <button className="self-start relative group/btn overflow-hidden rounded-lg">
                         <div className="absolute inset-0 bg-gradient-to-r from-[#39ff14] to-cyan-400 group-hover/btn:scale-105 transition-transform duration-300"></div>
-                        <div className="relative bg-transparent hover:bg-[#0a0b1e]/10 text-[#0a0b1e] hover:text-white px-8 py-3.5 flex items-center gap-2 font-black transition-all shadow-[0_0_20px_rgba(57,255,20,0.5)]">
+                        <div className="relative bg-transparent hover:bg-[#0a0b1e]/10 text-[#0a0b1e] hover:text-white px-6 py-2.5 flex items-center gap-2 font-black text-sm transition-all shadow-[0_0_20px_rgba(57,255,20,0.5)]">
                             Tüm İşlemleri Keşfet
-                            <ArrowRight size={18} className="group-hover/btn:translate-x-1 group-hover/btn:scale-110 transition-transform" />
+                            <ArrowRight size={16} className="group-hover/btn:translate-x-1 group-hover/btn:scale-110 transition-transform" />
                         </div>
                     </button>
                     {/* Glowing Particles inside hero */}
@@ -119,23 +119,23 @@ const Home = () => {
             </section>
 
             {/* STATS GRID - NEON GAUGE */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 z-10 relative">
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 z-10 relative">
                 {/* Card 1 */}
-                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-[#39ff14]/20 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(57,255,20,0.2)] hover:-translate-y-1 transition-all duration-300">
-                    <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-[#39ff14]/10 rounded-full blur-[40px] group-hover:bg-[#39ff14]/20 transition-colors"></div>
-                    <div className="flex justify-between items-start mb-4 relative z-10">
-                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <Landmark className="text-[#39ff14]" size={24} />
+                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-[#39ff14]/20 p-4 rounded-[18px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(57,255,20,0.2)] hover:-translate-y-1 transition-all duration-300 max-h-[130px]">
+                    <div className="absolute top-[-50%] right-[-10%] w-32 h-32 bg-[#39ff14]/10 rounded-full blur-[40px] group-hover:bg-[#39ff14]/20 transition-colors"></div>
+                    <div className="flex justify-between items-start mb-2 relative z-10">
+                        <div className="w-9 h-9 rounded-xl bg-[#0a0b1e] border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <Landmark className="text-[#39ff14]" size={18} />
                         </div>
-                        <div className="flex items-center gap-1.5 bg-[#39ff14]/10 px-2 py-1 rounded-lg border border-[#39ff14]/20">
-                            <div className="w-1.5 h-1.5 rounded-full bg-[#39ff14] motion-safe:animate-pulse"></div>
-                            <span className="text-[#39ff14] text-[10px] font-black uppercase tracking-wider">Canlı Data</span>
+                        <div className="flex items-center gap-1 bg-[#39ff14]/10 px-1.5 py-0.5 rounded-md border border-[#39ff14]/20">
+                            <div className="w-1 h-1 rounded-full bg-[#39ff14] motion-safe:animate-pulse"></div>
+                            <span className="text-[#39ff14] text-[8px] font-black uppercase tracking-wider">Canlı Data</span>
                         </div>
                     </div>
                     <div className="relative z-10">
-                        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Toplam Tasarruf</p>
+                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">Toplam Tasarruf</p>
                         <div className="flex items-baseline gap-1">
-                            <span className="text-3xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
+                            <span className="text-xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
                                 <AnimatedCounter value={1450} prefix="₺" />
                             </span>
                         </div>
@@ -143,44 +143,44 @@ const Home = () => {
                 </div>
 
                 {/* Card 2 */}
-                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-indigo-500/20 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(99,102,241,0.2)] hover:-translate-y-1 transition-all duration-300">
-                    <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-indigo-500/10 rounded-full blur-[40px] group-hover:bg-indigo-500/20 transition-colors"></div>
-                    <div className="flex justify-between items-start mb-4 relative z-10">
-                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <ArrowRightLeft className="text-indigo-400" size={24} />
+                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-indigo-500/20 p-4 rounded-[18px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(99,102,241,0.2)] hover:-translate-y-1 transition-all duration-300 max-h-[130px]">
+                    <div className="absolute top-[-50%] right-[-10%] w-32 h-32 bg-indigo-500/10 rounded-full blur-[40px] group-hover:bg-indigo-500/20 transition-colors"></div>
+                    <div className="flex justify-between items-start mb-2 relative z-10">
+                        <div className="w-9 h-9 rounded-xl bg-[#0a0b1e] border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <ArrowRightLeft className="text-indigo-400" size={18} />
                         </div>
-                        <div className="flex items-center gap-1.5 bg-indigo-500/10 px-2 py-1 rounded-lg border border-indigo-500/20">
-                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 motion-safe:animate-pulse" style={{ animationDelay: '0.5s' }}></div>
-                            <span className="text-indigo-400 text-[10px] font-black uppercase tracking-wider">Senkronize</span>
+                        <div className="flex items-center gap-1 bg-indigo-500/10 px-1.5 py-0.5 rounded-md border border-indigo-500/20">
+                            <div className="w-1 h-1 rounded-full bg-indigo-400 motion-safe:animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+                            <span className="text-indigo-400 text-[8px] font-black uppercase tracking-wider">Senkronize</span>
                         </div>
                     </div>
                     <div className="relative z-10">
-                        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Toplam İşlem</p>
+                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">Toplam İşlem</p>
                         <div className="flex items-baseline gap-1">
-                            <span className="text-3xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
+                            <span className="text-xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
                                 <AnimatedCounter value={42} /> 
                             </span>
-                            <span className="text-sm font-bold text-slate-500">Adet</span>
+                            <span className="text-xs font-bold text-slate-500">Adet</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Card 3 */}
-                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-cyan-400/20 p-6 rounded-[24px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(34,211,238,0.2)] hover:-translate-y-1 transition-all duration-300">
-                    <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-cyan-400/10 rounded-full blur-[40px] group-hover:bg-cyan-400/20 transition-colors"></div>
-                    <div className="flex justify-between items-start mb-4 relative z-10">
-                        <div className="w-12 h-12 rounded-2xl bg-[#0a0b1e] border border-cyan-400/30 shadow-[0_0_15px_rgba(34,211,238,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <Activity className="text-cyan-400" size={24} />
+                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-cyan-400/20 p-4 rounded-[18px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(34,211,238,0.2)] hover:-translate-y-1 transition-all duration-300 max-h-[130px]">
+                    <div className="absolute top-[-50%] right-[-10%] w-32 h-32 bg-cyan-400/10 rounded-full blur-[40px] group-hover:bg-cyan-400/20 transition-colors"></div>
+                    <div className="flex justify-between items-start mb-2 relative z-10">
+                        <div className="w-9 h-9 rounded-xl bg-[#0a0b1e] border border-cyan-400/30 shadow-[0_0_15px_rgba(34,211,238,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <Activity className="text-cyan-400" size={18} />
                         </div>
-                        <div className="flex items-center gap-1.5 bg-cyan-400/10 px-2 py-1 rounded-lg border border-cyan-400/20">
-                            <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 motion-safe:animate-pulse" style={{ animationDelay: '1s' }}></div>
-                            <span className="text-cyan-400 text-[10px] font-black uppercase tracking-wider">Aktif Mod</span>
+                        <div className="flex items-center gap-1 bg-cyan-400/10 px-1.5 py-0.5 rounded-md border border-cyan-400/20">
+                            <div className="w-1 h-1 rounded-full bg-cyan-400 motion-safe:animate-pulse" style={{ animationDelay: '1s' }}></div>
+                            <span className="text-cyan-400 text-[8px] font-black uppercase tracking-wider">Aktif Mod</span>
                         </div>
                     </div>
                     <div className="relative z-10">
-                        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Katkı Payı</p>
+                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">Katkı Payı</p>
                         <div className="flex items-baseline gap-1">
-                            <span className="text-3xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
+                            <span className="text-xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
                                 <AnimatedCounter value={340} prefix="₺" />
                             </span>
                         </div>
@@ -189,7 +189,7 @@ const Home = () => {
             </section>
 
             {/* LIVE FEED & LEADERBOARD GRID */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6 mt-2 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4 mt-1 relative z-10">
                 {/* Canlı Akış (Live Feed) */}
                 <section className="lg:col-span-2 flex flex-col gap-4">
                     <div className="flex items-center justify-between px-2">
@@ -210,7 +210,7 @@ const Home = () => {
                             <div className="col-span-1 text-right">Durum</div>
                         </div>
 
-                        <div className="flex flex-col relative overflow-hidden min-h-[280px]">
+                        <div className="flex flex-col relative overflow-hidden min-h-[240px]">
                             {transactions.map((tx, idx) => (
                                 <div 
                                     key={tx.id} 
@@ -254,7 +254,7 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <div className="bg-[#16172d]/60 backdrop-blur-md border border-white/10 rounded-[24px] p-5 shadow-[0_4px_24px_rgba(0,0,0,0.2)] flex flex-col gap-5 h-[340px]">
+                    <div className="bg-[#16172d]/60 backdrop-blur-md border border-white/10 rounded-[20px] p-4 shadow-[0_4px_24px_rgba(0,0,0,0.2)] flex flex-col gap-3 h-[300px]">
                         
                         {/* Rank 1 - Golden Glow Bounce */}
                         <div className="flex items-center gap-3 relative p-3 rounded-2xl bg-gradient-to-r from-yellow-500/10 to-transparent border border-yellow-500/30 shadow-[0_0_20px_rgba(234,179,8,0.15)] group motion-safe:hover:-translate-y-1 transition-transform">
