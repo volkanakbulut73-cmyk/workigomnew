@@ -28,7 +28,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">dashboard</span>
-            <span>01 DASHBOARD</span>
+            <span>01 GÖSTERGE PANELİ</span>
           </NavLink>
           
           <NavLink 
@@ -36,7 +36,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">admin_panel_settings</span>
-            <span>02 USER OPS</span>
+            <span>02 KULLANICI YÖNETİMİ</span>
           </NavLink>
 
           <NavLink 
@@ -44,7 +44,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">pending_actions</span>
-            <span>03 REQUESTS</span>
+            <span>03 TALEPLER</span>
           </NavLink>
 
           <NavLink 
@@ -52,7 +52,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">storefront</span>
-            <span>04 MARKET</span>
+            <span>04 PAZAR</span>
           </NavLink>
 
           <NavLink 
@@ -60,7 +60,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">payments</span>
-            <span>05 FINANCE</span>
+            <span>05 FİNANS</span>
           </NavLink>
 
           <NavLink 
@@ -68,7 +68,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">chat</span>
-            <span>06 MESSAGING</span>
+            <span>06 MESAJLAR</span>
           </NavLink>
         </nav>
 
@@ -78,7 +78,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 hover:bg-[#c50015]/5 text-[#c3c6cf] opacity-70 hover:opacity-100 hover:text-[#ffdad6] ${isActive ? 'text-[#ffdad6] bg-[#c50015]/10' : ''}`}
           >
             <span className="material-symbols-outlined text-lg">logout</span>
-            <span>07 LOGOUT</span>
+            <span>07 ÇIKIŞ</span>
           </NavLink>
         </div>
 
@@ -94,12 +94,12 @@ const AdminLayout: React.FC = () => {
         <header className="w-full sticky top-0 z-40 bg-[#111417]/80 flex justify-between items-center px-10 py-6 transition-colors duration-300 backdrop-blur-md border-b border-[#3c4b35]/20">
           <div className="flex items-center gap-4">
             <span className="material-symbols-outlined text-[#39ff14]">terminal</span>
-            <span className="font-['Space_Grotesk'] font-black text-lg text-[#39ff14] tracking-wider uppercase">OPERATIONS_CENTER</span>
+            <span className="font-['Space_Grotesk'] font-black text-lg text-[#39ff14] tracking-wider uppercase">OPERASYON_MERKEZİ</span>
           </div>
 
           <div className="flex items-center gap-6">
             <div className="text-right hidden sm:block">
-              <div className="text-[10px] font-['Space_Grotesk'] text-[#baccb0] tracking-widest uppercase">Admin Token</div>
+              <div className="text-[10px] font-['Space_Grotesk'] text-[#baccb0] tracking-widest uppercase">Yönetici Jetonu</div>
               <div className="text-xs font-['Space_Grotesk'] font-bold text-[#39ff14]">ADMIN_S_01</div>
             </div>
             <div className="w-10 h-10 rounded-none border border-[#39ff14]/30 bg-[#282a2e] flex items-center justify-center overflow-hidden">

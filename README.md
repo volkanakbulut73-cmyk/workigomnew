@@ -223,13 +223,13 @@ src/
 │   └── AdminLayout.tsx          # Sidebar + TopAppBar + Outlet wrapper
 │
 └── pages/admin/
-    ├── AdminDashboard.tsx        # 01 DASHBOARD — Ana gösterge paneli
-    ├── AdminUsers.tsx            # 02 USER OPS — Kullanıcı yönetimi
-    ├── AdminRequests.tsx         # 03 REQUESTS — Talep onaylama
-    ├── AdminMarket.tsx           # 04 MARKET — Pazar onaylama
-    ├── AdminFinance.tsx          # 05 FINANCE — Finansal işlemler
-    ├── AdminMessages.tsx         # 06 MESSAGING — Mesaj merkezi
-    └── AdminLogout.tsx           # 07 LOGOUT — Güvenli oturum kapatma
+    ├── AdminDashboard.tsx        # 01 GÖSTERGE PANELİ — Ana gösterge paneli
+    ├── AdminUsers.tsx            # 02 KULLANICI YÖNETİMİ — Kullanıcı yönetimi
+    ├── AdminRequests.tsx         # 03 TALEPLER — Talep onaylama
+    ├── AdminMarket.tsx           # 04 PAZAR — Pazar onaylama
+    ├── AdminFinance.tsx          # 05 FİNANS — Finansal işlemler
+    ├── AdminMessages.tsx         # 06 MESAJLAR — Mesaj merkezi
+    └── AdminLogout.tsx           # 07 ÇIKIŞ — Güvenli oturum kapatma
 ```
 
 #### 🗺️ Rota Haritası
@@ -259,37 +259,39 @@ src/
 Dashboard sayfası şu bölümlerden oluşur:
 
 1.  **Bento Grid Sayaçları** (3 sütun):
-    *   **Active Users (Live)**: Canlı kullanıcı sayısı + yüzdelik değişim bar'ı.
-    *   **Pending Tasks**: Bekleyen görev sayısı, "Action Required" badge'i ile.
-    *   **Daily Volume**: Günlük işlem hacmi (₺), trend ikonu ile.
+    *   **Aktif Kullanıcılar (Canlı)**: Canlı kullanıcı sayısı + yüzdelik değişim bar'ı.
+    *   **Bekleyen Görevler**: Bekleyen görev sayısı, "İşlem Gerekli" badge'i ile.
+    *   **Günlük Hacim**: Günlük işlem hacmi (₺), trend ikonu ile.
 
 2.  **Asimetrik Grid** (7 sütun):
-    *   **Growth Analytics** (4 sütun): CSS ile oluşturulmuş interaktif bar chart. Hover'da yükselen barlar ve tooltip.
+    *   **Büyüme Analitikleri** (4 sütun): CSS ile oluşturulmuş interaktif bar chart. Hover'da yükselen barlar ve tooltip.
     *   **LIVE_LOG** (3 sütun): Gerçek zamanlı olay akışı. `hud-border` (sol yeşil şerit) ile vurgulanan log satırları.
 
-3.  **Operational Blueprint**: "Connect Node" placeholder kartı ve ağ topolojisi görsel banner'ı.
+3.  **Operasyonel Plan**: "Düğüm Bağla" placeholder kartı ve ağ topolojisi görsel banner'ı.
 
 #### 👥 AdminUsers.tsx İçeriği
 
 *   **İstatistik Kartları**: Toplam kullanıcı sayısı + haftalık yeni üye.
-*   **Filtre Çubuğu**: Şehir, yaş aralığı ve cinsiyet filtreleri (`<select>`). "Reset Matrix" butonu.
+*   **Filtre Çubuğu**: Şehir, yaş aralığı ve cinsiyet filtreleri (`<select>`). "Filtreleri Sıfırla" butonu.
 *   **Kullanıcı Tablosu**: 12 sütunluk grid. Her satırda avatar, ad, şehir, yaş, cinsiyet ve aksiyon butonları.
-    *   Aktif kullanıcılar: "Block User" butonu (kırmızı neon glow).
-    *   Yasaklı kullanıcılar: Üzeri çizili isim, "BANNED" etiketi, "Unblock" butonu, `opacity-60`.
+    *   Aktif kullanıcılar: "Engelle" butonu (kırmızı neon glow).
+    *   Yasaklı kullanıcılar: Üzeri çizili isim, "YASAKLI" etiketi, "Engeli Kaldır" butonu, `opacity-60`.
 *   **Sayfalama**: İleri/geri navigasyon butonları, toplam kayıt bilgisi.
 
 #### 🚪 AdminLogout.tsx İçeriği
 
 Tam ekran, layout-dışı çıkış sayfası:
 *   Kırmızı neon halka içinde `power_settings_new` ikonu.
-*   "TERMINATE ACTIVE SESSION?" başlığı.
-*   Oturum meta verileri: Uptime, IP adresi, şifreleme türü.
-*   İki aksiyon butonu: `ABORT_ACTION` (gri) ve `CONFIRM_LOGOUT` (kırmızı gradient, glow efekti).
-*   Terminal footer: Protokol versiyonu, güvenlik ID'si, node bilgisi.
+*   "AKTİF OTURUM SONLANDIRILSIN MI?" başlığı.
+*   Oturum meta verileri: Çalışma süresi, IP adresi, şifreleme türü.
+*   İki aksiyon butonu: `İPTAL_ET` (gri) ve `ÇIKIŞI_ONAYLA` (kırmızı gradient, glow efekti).
+*   Terminal footer: Protokol versiyonu, güvenlik kimliği, düğüm bilgisi.
 
 #### 🔧 Veri Stratejisi
 
 Şu aşamada tüm admin sayfaları **Stitch'ten gelen placeholder (sahte) verilerle** çalışmaktadır. Tasarım tamamen oturduğunda, tek bir hamleyle Supabase gerçek verilerine (`wallet_balance`, `pending_requests`, `profiles`, `transactions` vb.) bağlanılacaktır.
+
+> **📝 NOT:** Tüm admin paneli arayüz metinleri (menüler, etiketler, butonlar, log mesajları, filtreler, durum bilgileri) **tamamen Türkçeleştirilmiştir** (05 Nisan 2026). SENTINEL marka adı ve teknik kodlar (renk tokenları, CSS sınıfları vb.) korunmuştur.
 
 ---
 
