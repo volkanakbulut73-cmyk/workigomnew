@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronRight, QrCode } from 'lucide-react';
+import { ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronRight, QrCode } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Counter component for animated stats
