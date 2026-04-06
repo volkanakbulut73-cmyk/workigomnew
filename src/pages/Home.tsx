@@ -97,7 +97,7 @@ const Home = () => {
             </div>
 
             {/* CYBERPUNK HERO CAROUSEL */}
-            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[130px] md:min-h-[180px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
+            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[110px] md:min-h-[155px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
                 
                 <AnimatePresence mode="wait">
                     <motion.div
