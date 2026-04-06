@@ -97,7 +97,7 @@ const Home = () => {
             </div>
 
             {/* CYBERPUNK HERO CAROUSEL */}
-            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[160px] md:min-h-[220px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
+            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[130px] md:min-h-[180px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
                 
                 <AnimatePresence mode="wait">
                     <motion.div
@@ -121,14 +121,7 @@ const Home = () => {
 
                 {/* Hero Content Overlay (Slides with the image) */}
                 <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-5 md:p-7 lg:p-10">
-                    {/* Metin katmanları kaldırıldı, sadece buton ve göstergeler kaldı */}
-                    <button className="self-start relative group/btn overflow-hidden rounded-lg mt-8">
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#39ff14] to-cyan-400 group-hover/btn:scale-105 transition-transform duration-300"></div>
-                        <div className="relative bg-transparent hover:bg-[#0a0b1e]/10 text-[#0a0b1e] hover:text-white px-6 py-2.5 flex items-center gap-2 font-black text-sm transition-all shadow-[0_0_20px_rgba(57,255,20,0.5)]">
-                            Tüm İşlemleri Keşfet
-                            <ArrowRight size={16} className="group-hover/btn:translate-x-1 group-hover/btn:scale-110 transition-transform" />
-                        </div>
-                    </button>
+                    {/* Metin ve buton katmanları kaldırıldı, sadece göstergeler kaldı */}
                     
                     {/* Slide Indicators */}
                     <div className="absolute bottom-5 right-8 flex gap-2">
