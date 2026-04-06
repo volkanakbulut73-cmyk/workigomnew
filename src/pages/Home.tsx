@@ -97,7 +97,7 @@ const Home = () => {
             </div>
 
             {/* CYBERPUNK HERO CAROUSEL */}
-            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[110px] md:min-h-[155px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
+            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[160px] md:min-h-[220px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
                 
                 <AnimatePresence mode="wait">
                     <motion.div
@@ -110,7 +110,7 @@ const Home = () => {
                     >
                         {/* Background Image / Render with Overlay */}
                         <div 
-                            className="absolute inset-0 w-full h-full bg-cover bg-center transition-transform duration-700 scale-100"
+                            className="absolute inset-0 w-full h-full bg-contain bg-center bg-no-repeat transition-all duration-700 scale-[0.8]"
                             style={{ backgroundImage: `url(${banners[currentSlide].image})` }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e]/20 via-transparent to-transparent z-10 transition-opacity duration-300"></div>
