@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronRight, Zap, QrCode } from 'lucide-react';
+import { ArrowRight, ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronRight, QrCode } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Counter component for animated stats
@@ -110,10 +110,10 @@ const Home = () => {
                     >
                         {/* Background Image / Render with Overlay */}
                         <div 
-                            className="absolute inset-0 w-full h-full bg-cover bg-center transition-transform duration-7000 scale-105 group-hover:scale-100"
+                            className="absolute inset-0 w-full h-full bg-contain bg-center bg-no-repeat transition-transform duration-700 scale-100"
                             style={{ backgroundImage: `url(${banners[currentSlide].image})` }}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e] via-[#0a0b1e]/70 to-transparent z-10 transition-opacity duration-500"></div>
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e]/40 via-transparent to-transparent z-10"></div>
                         
                         {/* Scanning beam for first slide or all? We can keep it fixed outside of carousel too */}
                     </motion.div>
@@ -121,32 +121,8 @@ const Home = () => {
 
                 {/* Hero Content Overlay (Slides with the image) */}
                 <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-5 md:p-7 lg:p-10">
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={`content-${currentSlide}`}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.5, delay: 0.2 }}
-                        >
-                            <div className="inline-flex items-center gap-1.5 self-start bg-[#39ff14]/10 backdrop-blur-xl px-3 py-1 rounded-full text-[9px] md:text-[10px] font-bold text-[#39ff14] uppercase tracking-widest mb-3 border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)]">
-                                <Zap size={12} className="motion-safe:animate-pulse" />
-                                {banners[currentSlide].badge}
-                            </div>
-                            <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2 tracking-tighter leading-[1.1] drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
-                                {banners[currentSlide].title.split(banners[currentSlide].highlight)[0]}
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39ff14] to-cyan-400 drop-shadow-[0_0_20px_rgba(57,255,20,0.4)]">
-                                    {banners[currentSlide].highlight}
-                                </span>
-                                {banners[currentSlide].title.split(banners[currentSlide].highlight)[1]}
-                            </h2>
-                            <p className="text-slate-200 text-xs md:text-sm mb-4 max-w-sm md:max-w-md font-medium tracking-wide opacity-90">
-                                {banners[currentSlide].desc}
-                            </p>
-                        </motion.div>
-                    </AnimatePresence>
-
-                    <button className="self-start relative group/btn overflow-hidden rounded-lg">
+                    {/* Metin katmanları kaldırıldı, sadece buton ve göstergeler kaldı */}
+                    <button className="self-start relative group/btn overflow-hidden rounded-lg mt-8">
                         <div className="absolute inset-0 bg-gradient-to-r from-[#39ff14] to-cyan-400 group-hover/btn:scale-105 transition-transform duration-300"></div>
                         <div className="relative bg-transparent hover:bg-[#0a0b1e]/10 text-[#0a0b1e] hover:text-white px-6 py-2.5 flex items-center gap-2 font-black text-sm transition-all shadow-[0_0_20px_rgba(57,255,20,0.5)]">
                             Tüm İşlemleri Keşfet
