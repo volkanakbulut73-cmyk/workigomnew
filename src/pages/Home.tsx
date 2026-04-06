@@ -110,10 +110,10 @@ const Home = () => {
                     >
                         {/* Background Image / Render with Overlay */}
                         <div 
-                            className="absolute inset-0 w-full h-full bg-contain bg-center bg-no-repeat transition-transform duration-700 scale-100"
+                            className="absolute inset-0 w-full h-full bg-cover bg-center transition-transform duration-700 scale-100"
                             style={{ backgroundImage: `url(${banners[currentSlide].image})` }}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e]/40 via-transparent to-transparent z-10"></div>
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e]/20 via-transparent to-transparent z-10 transition-opacity duration-300"></div>
                         
                         {/* Scanning beam for first slide or all? We can keep it fixed outside of carousel too */}
                     </motion.div>
