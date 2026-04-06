@@ -50,41 +50,49 @@ const Home = () => {
         return () => clearInterval(interval);
     }, []);
 
+    // Logic for responsive banners
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+    useEffect(() => {
+        const handleResize = () => {
+            const mobile = window.innerWidth < 768;
+            setIsMobile(mobile);
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     // Banner Carousel logic
     const [currentSlide, setCurrentSlide] = useState(0);
-    const banners = [
-        { 
-            id: 1, 
-            image: '/ban1.png', 
-            badge: 'Canlı İşlem Ağı', 
-            title: 'Hızlı ve Güvenli QR Takas', 
-            highlight: 'QR Takas',
-            desc: 'Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.' 
-        },
-        { 
-            id: 2, 
-            image: '/ban2.png', 
-            badge: 'Siber Güvenlik', 
-            title: 'Sıfır Hata ve Maksimum Güvenlik', 
-            highlight: 'Sıfır Hata',
-            desc: 'Tüm işlemleriniz blok zinciri düzeyinde güvenli ağlar ve anlık moderasyon ile korunmaktadır.' 
-        },
-        { 
-            id: 3, 
-            image: '/ban3.png', 
-            badge: 'Global P2P Paylaşım', 
-            title: 'Dünya Çapında Topluluk Gücü', 
-            highlight: 'Topluluk Gücü',
-            desc: 'Binlerce kullanıcı ile anında eşleşin, tasarruf edin ve topluluk ödüllerini toplayın.' 
-        }
+
+    const mobileBanners = [
+        { id: 1, image: '/ban1.png', badge: 'Canlı İşlem Ağı', title: 'Hızlı ve Güvenli QR Takas', highlight: 'QR Takas', desc: 'Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.' },
+        { id: 2, image: '/ban2.png', badge: 'Siber Güvenlik', title: 'Sıfır Hata ve Maksimum Güvenlik', highlight: 'Sıfır Hata', desc: 'Tüm işlemleriniz blok zinciri düzeyinde güvenli ağlar ve anlık moderasyon ile korunmaktadır.' },
+        { id: 3, image: '/ban3.png', badge: 'Global P2P Paylaşım', title: 'Dünya Çapında Topluluk Gücü', highlight: 'Topluluk Gücü', desc: 'Binlerce kullanıcı ile anında eşleşin, tasarruf edin ve topluluk ödüllerini toplayın.' }
     ];
+
+    const webBanners = [
+        { id: 1, image: '/banbuyuk1.png', badge: 'Canlı İşlem Ağı', title: 'Hızlı ve Güvenli QR Takas', highlight: 'QR Takas', desc: 'Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.' },
+        { id: 2, image: '/banbuyuk2.png', badge: 'Siber Güvenlik', title: 'Sıfır Hata ve Maksimum Güvenlik', highlight: 'Sıfır Hata', desc: 'Tüm işlemleriniz blok zinciri düzeyinde güvenli ağlar ve anlık moderasyon ile korunmaktadır.' },
+        { id: 3, image: '/banbuyuk3.png', badge: 'Global P2P Paylaşım', title: 'Dünya Çapında Topluluk Gücü', highlight: 'Topluluk Gücü', desc: 'Binlerce kullanıcı ile anında eşleşin, tasarruf edin ve topluluk ödüllerini toplayın.' },
+        { id: 4, image: '/banbuyuk4.png', badge: 'Özel Ödüller', title: 'Sadakat Programı ve Ödüller', highlight: 'Özel Ödüller', desc: 'Sistemdeki aktifliğinize göre özel ödüller kazanın ve topluluk avantajlarından yararlanın.' }
+    ];
+
+    const banners = isMobile ? mobileBanners : webBanners;
+
+    useEffect(() => {
+        // Reset slide if it goes out of bounds when switching view
+        if (currentSlide >= banners.length) {
+            setCurrentSlide(0);
+        }
+    }, [isMobile, banners.length, currentSlide]);
 
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentSlide((prev) => (prev + 1) % banners.length);
         }, 5000);
         return () => clearInterval(timer);
-    }, []);
+    }, [banners.length]);
 
     return (
         <div className="w-full flex flex-col gap-4 md:gap-5 animate-in fade-in duration-700 min-h-screen relative">
