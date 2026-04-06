@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronRight, Zap, QrCode } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // Counter component for animated stats
 const AnimatedCounter = ({ value, prefix = "", suffix = "" }: { value: number, prefix?: string, suffix?: string }) => {
@@ -49,6 +50,42 @@ const Home = () => {
         return () => clearInterval(interval);
     }, []);
 
+    // Banner Carousel logic
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const banners = [
+        { 
+            id: 1, 
+            image: '/ban1.png', 
+            badge: 'Canlı İşlem Ağı', 
+            title: 'Hızlı ve Güvenli QR Takas', 
+            highlight: 'QR Takas',
+            desc: 'Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.' 
+        },
+        { 
+            id: 2, 
+            image: '/ban2.png', 
+            badge: 'Siber Güvenlik', 
+            title: 'Sıfır Hata ve Maksimum Güvenlik', 
+            highlight: 'Sıfır Hata',
+            desc: 'Tüm işlemleriniz blok zinciri düzeyinde güvenli ağlar ve anlık moderasyon ile korunmaktadır.' 
+        },
+        { 
+            id: 3, 
+            image: '/ban3.png', 
+            badge: 'Global P2P Paylaşım', 
+            title: 'Dünya Çapında Topluluk Gücü', 
+            highlight: 'Topluluk Gücü',
+            desc: 'Binlerce kullanıcı ile anında eşleşin, tasarruf edin ve topluluk ödüllerini toplayın.' 
+        }
+    ];
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % banners.length);
+        }, 5000);
+        return () => clearInterval(timer);
+    }, []);
+
     return (
         <div className="w-full flex flex-col gap-4 md:gap-5 animate-in fade-in duration-700 min-h-screen relative">
             
@@ -59,52 +96,56 @@ const Home = () => {
                 <div className="absolute top-[40%] left-[60%] w-[30%] h-[30%] bg-cyan-500/10 rounded-full blur-[120px] motion-safe:animate-blob motion-safe:animation-delay-4000"></div>
             </div>
 
-            {/* CYBERPUNK HERO SECTION */}
-            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[160px] md:min-h-[190px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
+            {/* CYBERPUNK HERO CAROUSEL */}
+            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[160px] md:min-h-[220px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
                 
-                {/* Simulated CSS Lottie & Liquid Bg */}
-                <div className="absolute inset-0 w-full h-full overlay-gradient z-0 overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e] via-[#0a0b1e]/80 to-transparent z-10"></div>
-                    {/* Simulated scanning laser / moving boxes */}
-                    <div className="absolute right-0 top-0 w-[50%] h-full hidden md:flex items-center justify-center perspective-1000">
-                        <div className="relative w-32 h-32 motion-safe:animate-float">
-                            <div className="absolute inset-0 border-2 border-[#39ff14]/30 rounded-2xl animate-spin-slow"></div>
-                            <div className="absolute inset-4 border border-cyan-400/40 rounded-xl transform rotate-45 animate-spin-slow animation-delay-2000"></div>
-                            <div className="absolute inset-2 bg-[#39ff14]/5 rounded-xl backdrop-blur-sm shadow-[0_0_30px_rgba(57,255,20,0.2)] flex items-center justify-center">
-                                <QrCode size={44} className="text-[#39ff14] motion-reduce:animate-none opacity-80" />
-                            </div>
-                            {/* Scanning line */}
-                            <div className="absolute top-0 left-0 w-full h-[2px] bg-[#39ff14] shadow-[0_0_10px_#39ff14] motion-safe:animate-pulse z-20" style={{ animation: 'scan 2s linear infinite' }}>
-                                <style>
-                                    {`
-                                    @keyframes scan {
-                                        0% { top: 0%; opacity: 0; }
-                                        10% { opacity: 1; }
-                                        90% { opacity: 1; }
-                                        100% { top: 100%; opacity: 0; }
-                                    }
-                                    `}
-                                </style>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={currentSlide}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: 0.6, ease: "easeOut" }}
+                        className="absolute inset-0 w-full h-full"
+                    >
+                        {/* Background Image / Render with Overlay */}
+                        <div 
+                            className="absolute inset-0 w-full h-full bg-cover bg-center transition-transform duration-7000 scale-105 group-hover:scale-100"
+                            style={{ backgroundImage: `url(${banners[currentSlide].image})` }}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e] via-[#0a0b1e]/70 to-transparent z-10 transition-opacity duration-500"></div>
+                        
+                        {/* Scanning beam for first slide or all? We can keep it fixed outside of carousel too */}
+                    </motion.div>
+                </AnimatePresence>
 
-                {/* Hero Content */}
-                <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-5 md:p-7 lg:p-8">
-                    <div className="inline-flex items-center gap-1.5 self-start bg-[#39ff14]/10 backdrop-blur-xl px-3 py-1 rounded-full text-[9px] md:text-[10px] font-bold text-[#39ff14] uppercase tracking-widest mb-3 border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)]">
-                        <Zap size={12} className="motion-safe:animate-pulse" />
-                        Canlı İşlem Ağı
-                    </div>
-                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2 tracking-tighter leading-[1.1] drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
-                        Hızlı ve Güvenli{' '}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39ff14] to-cyan-400 drop-shadow-[0_0_20px_rgba(57,255,20,0.4)]">
-                            QR Takas
-                        </span>
-                    </h2>
-                    <p className="text-slate-300 text-xs md:text-sm mb-4 max-w-sm md:max-w-md font-medium tracking-wide">
-                        Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.
-                    </p>
+                {/* Hero Content Overlay (Slides with the image) */}
+                <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-5 md:p-7 lg:p-10">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={`content-${currentSlide}`}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                            transition={{ duration: 0.5, delay: 0.2 }}
+                        >
+                            <div className="inline-flex items-center gap-1.5 self-start bg-[#39ff14]/10 backdrop-blur-xl px-3 py-1 rounded-full text-[9px] md:text-[10px] font-bold text-[#39ff14] uppercase tracking-widest mb-3 border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)]">
+                                <Zap size={12} className="motion-safe:animate-pulse" />
+                                {banners[currentSlide].badge}
+                            </div>
+                            <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2 tracking-tighter leading-[1.1] drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
+                                {banners[currentSlide].title.split(banners[currentSlide].highlight)[0]}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39ff14] to-cyan-400 drop-shadow-[0_0_20px_rgba(57,255,20,0.4)]">
+                                    {banners[currentSlide].highlight}
+                                </span>
+                                {banners[currentSlide].title.split(banners[currentSlide].highlight)[1]}
+                            </h2>
+                            <p className="text-slate-200 text-xs md:text-sm mb-4 max-w-sm md:max-w-md font-medium tracking-wide opacity-90">
+                                {banners[currentSlide].desc}
+                            </p>
+                        </motion.div>
+                    </AnimatePresence>
+
                     <button className="self-start relative group/btn overflow-hidden rounded-lg">
                         <div className="absolute inset-0 bg-gradient-to-r from-[#39ff14] to-cyan-400 group-hover/btn:scale-105 transition-transform duration-300"></div>
                         <div className="relative bg-transparent hover:bg-[#0a0b1e]/10 text-[#0a0b1e] hover:text-white px-6 py-2.5 flex items-center gap-2 font-black text-sm transition-all shadow-[0_0_20px_rgba(57,255,20,0.5)]">
@@ -112,9 +153,23 @@ const Home = () => {
                             <ArrowRight size={16} className="group-hover/btn:translate-x-1 group-hover/btn:scale-110 transition-transform" />
                         </div>
                     </button>
-                    {/* Glowing Particles inside hero */}
-                    <div className="absolute bottom-5 left-5 w-2 h-2 bg-[#39ff14] rounded-full motion-safe:animate-ping opacity-50"></div>
-                    <div className="absolute top-10 left-[40%] w-1.5 h-1.5 bg-cyan-400 rounded-full motion-safe:animate-ping opacity-60" style={{ animationDelay: '1s' }}></div>
+                    
+                    {/* Slide Indicators */}
+                    <div className="absolute bottom-5 right-8 flex gap-2">
+                        {banners.map((_, i) => (
+                            <button 
+                                key={i}
+                                onClick={() => setCurrentSlide(i)}
+                                className={`h-1 rounded-full transition-all duration-500 ${currentSlide === i ? 'w-8 bg-[#39ff14]' : 'w-2 bg-white/20'}`}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Decorative Laser for that Cyber vibe */}
+                <div className="absolute right-0 top-0 w-[50%] h-full hidden md:flex items-center justify-center pointer-events-none opacity-40">
+                    <QrCode size={140} className="text-[#39ff14]/10 absolute rotate-12" />
+                    <div className="w-1 h-full bg-[#39ff14]/10 shadow-[0_0_50px_rgba(57,255,20,0.2)] animate-pulse" />
                 </div>
             </section>
 
