@@ -2,18 +2,7 @@ import React from 'react';
 
 const AdminDashboard: React.FC = () => {
   return (
-    <div className="px-10 py-4">
-      {/* Dashboard Title / Context */}
-      <div className="mb-10 relative">
-        <div className="absolute -left-10 top-0 h-full w-1 bg-[#39ff14]/20"></div>
-        <div className="text-[64px] font-black absolute -top-8 -left-4 opacity-5 pointer-events-none select-none font-['Space_Grotesk'] text-[#e1e2e7]">01</div>
-        <h2 className="text-4xl font-['Space_Grotesk'] font-bold tracking-tight text-[#e1e2e7]">GÖSTERGE PANELİ</h2>
-        <div className="flex items-center gap-2 mt-1">
-          <span className="w-2 h-2 rounded-full bg-[#39ff14] animate-pulse"></span>
-          <span className="text-[10px] font-['Space_Grotesk'] uppercase tracking-widest text-[#baccb0]">Canlı Sistem Telemetrisi Aktif</span>
-        </div>
-      </div>
-
+    <div className="px-10 pt-2 pb-10">
       {/* Bento Grid: Upper Counters (Expanded to 4 Columns) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         
