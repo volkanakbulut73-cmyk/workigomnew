@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { MapPin, Clock, Tag, User, CheckCircle, XCircle, Loader2, Package, Search, Archive, Radio, ShieldAlert, Calendar, UserCheck } from 'lucide-react';
+import { MapPin, User, CheckCircle, XCircle, Loader2, Package, Search, Archive, Radio, ShieldAlert, Calendar } from 'lucide-react';
 
 interface SwapItem {
   id: string;
@@ -262,7 +262,6 @@ const AdminMarket: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-[#3c4b35]/5 font-['Space_Grotesk']">
                   {filteredCompleted.map((item) => {
-                    const isExp = isExpired(item);
                     return (
                       <tr key={item.id} className="hover:bg-[#39ff14]/[0.02] transition-colors group">
                         <td className="p-4">

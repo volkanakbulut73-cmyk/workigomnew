@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Clock, User, CheckCircle, XCircle, Loader2, Search, Archive, Radio, ShieldAlert, Calendar, History } from 'lucide-react';
+import { User, CheckCircle, XCircle, Loader2, Search, Radio, ShieldAlert, Calendar, History } from 'lucide-react';
 
 interface TalepItem {
   id: string;
