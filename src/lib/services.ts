@@ -105,6 +105,9 @@ export const DBService = {
             throw new Error('Kullanıcı profili oluşturulamadı. Lütfen tekrar deneyin.');
         }
 
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 30);
+
         const { data, error } = await withTimeout(
             supabase
                 .from('transactions')
@@ -112,10 +115,11 @@ export const DBService = {
                     seeker_id: authenticatedUserId,
                     amount,
                     listing_title: listingTitle,
-                    status: 'waiting-supporter',
+                    status: 'pending',
                     support_percentage: 12,
                     city: city || null,
                     district: district || null,
+                    expiry_date: expiryDate.toISOString()
                 })
                 .select()
                 .single(),
@@ -130,6 +134,7 @@ export const DBService = {
     },
 
     async getPendingTransactions() {
+        if (!isSupabaseConfigured()) return [];
         try {
             const { data, error } = await withTimeout(
                 supabase
@@ -143,17 +148,26 @@ export const DBService = {
             if (error) throw error;
             return data || [];
         } catch (e) {
-            console.warn('Pending fetch (with join) failed, trying fallback:', e);
-            // Fallback without join
+            console.error('getPendingTransactions error:', e);
+            return [];
+        }
+    },
+
+    async getCompletedTransactions() {
+        if (!isSupabaseConfigured()) return [];
+        try {
             const { data } = await withTimeout(
                 supabase
                     .from('transactions')
-                    .select('*')
-                    .eq('status', 'waiting-supporter')
+                    .select(`*, profiles!seeker_id(full_name, rating, avatar_url)`)
+                    .in('status', ['completed', 'cancelled', 'dismissed'])
                     .order('created_at', { ascending: false }),
-                5000
+                10000
             ) as any;
             return data || [];
+        } catch (e) {
+            console.error('getCompletedTransactions error:', e);
+            return [];
         }
     },
 
@@ -194,6 +208,16 @@ export const DBService = {
         return data as Transaction;
     },
 
+    async renewTransaction(transactionId: string) {
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 30);
+        
+        return this.updateTransactionStatus(transactionId, 'waiting-supporter', {
+            created_at: new Date().toISOString(),
+            expiry_date: expiryDate.toISOString()
+        });
+    },
+
     async acceptTransaction(transactionId: string, supporterId: string, supportPercentage: number) {
         if (!isUUID(transactionId)) return null;
 
@@ -224,20 +248,85 @@ export const DBService = {
 };
 
 export const SwapService = {
-    async getListings() {
+    async getListings(statusFilter?: string) {
+        let query = supabase
+            .from('swap_listings')
+            .select(`*, profiles(full_name, rating, avatar_url)`)
+            .order('created_at', { ascending: false });
+
+        if (statusFilter) {
+            query = query.eq('status', statusFilter);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+        return data;
+    },
+
+    async getActiveListings() {
         const { data, error } = await supabase
             .from('swap_listings')
             .select(`*, profiles(full_name, rating, avatar_url)`)
+            .in('status', ['active', 'pending'])
             .order('created_at', { ascending: false });
 
         if (error) throw error;
         return data;
     },
 
-    async createListing(listingData: Omit<SwapListing, 'id' | 'created_at'>) {
+    async getCompletedListings() {
         const { data, error } = await supabase
             .from('swap_listings')
-            .insert(listingData)
+            .select(`*, profiles(full_name, rating, avatar_url)`)
+            .eq('status', 'completed')
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        return data;
+    },
+
+    async updateListingStatus(listingId: string, status: string) {
+        const { data, error } = await supabase
+            .from('swap_listings')
+            .update({ status })
+            .eq('id', listingId)
+            .select()
+            .single();
+
+        if (error) throw error;
+        return data;
+    },
+
+    async createListing(listingData: Omit<SwapListing, 'id' | 'created_at' | 'listing_id' | 'status' | 'expiry_date'>) {
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 30);
+
+        const { data, error } = await supabase
+            .from('swap_listings')
+            .insert([{ 
+                ...listingData, 
+                status: 'pending',
+                expiry_date: expiryDate.toISOString() 
+            }])
+            .select()
+            .single();
+
+        if (error) throw error;
+        return data as SwapListing;
+    },
+
+    async renewListing(listingId: string) {
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 30);
+
+        const { data, error } = await supabase
+            .from('swap_listings')
+            .update({ 
+                status: 'active',
+                created_at: new Date().toISOString(),
+                expiry_date: expiryDate.toISOString()
+            })
+            .eq('id', listingId)
             .select()
             .single();
 

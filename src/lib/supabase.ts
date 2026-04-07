@@ -32,6 +32,7 @@ import { createClient } from '@supabase/supabase-js';
  * -- 2. İlanlar Tablosu (swap_listings)
  * create table if not exists public.swap_listings (
  *   id uuid default gen_random_uuid() primary key,
+ *   listing_id text unique,
  *   owner_id uuid references public.profiles(id) not null,
  *   title text not null,
  *   description text,
@@ -39,13 +40,16 @@ import { createClient } from '@supabase/supabase-js';
  *   photo_url text,
  *   category text,
  *   condition text,
- *   status text default 'active',
+ *   status text default 'pending',
  *   created_at timestamptz default now()
  * );
+ * -- Otomatik listing_id (WRK-XXXX) oluşturmak için trigger gereklidir.
+ * -- Detaylar için implementation_plan.md dosyasına bakın.
  * alter table public.swap_listings enable row level security;
  * create policy "Ilanlari Goruntuleme" on public.swap_listings for select using (true);
  * create policy "Ilan Ekleme" on public.swap_listings for insert with check (auth.uid() = owner_id);
  * create policy "Ilan Silme" on public.swap_listings for delete using (auth.uid() = owner_id);
+ * create policy "Ilan Guncelleme" on public.swap_listings for update using (auth.uid() = owner_id);
  * 
  * -- 3. İŞLEMLER (TRANSACTIONS) TABLOSU
  * create table if not exists public.transactions (

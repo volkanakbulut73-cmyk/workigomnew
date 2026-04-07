@@ -60,7 +60,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">pending_actions</span>
-            <span>03 TALEPLER</span>
+            <span>03 TALEPLER YÖNETİMİ</span>
           </NavLink>
 
           <NavLink 
@@ -68,7 +68,7 @@ const AdminLayout: React.FC = () => {
             className={({isActive}) => `flex items-center gap-4 px-4 py-3 font-['Space_Grotesk'] tracking-wider uppercase text-xs transition-all duration-300 scale-98 active:scale-95 ${isActive ? 'text-[#39ff14] border-r-2 border-[#39ff14] bg-gradient-to-r from-[#39ff14]/10 to-transparent' : 'hover:bg-[#39ff14]/5 text-[#c3c6cf] opacity-70 hover:opacity-100'}`}
           >
             <span className="material-symbols-outlined text-lg">storefront</span>
-            <span>04 PAZAR</span>
+            <span>04 MARKET YÖNETİMİ</span>
           </NavLink>
 
           <NavLink 

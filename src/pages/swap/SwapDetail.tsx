@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ChevronLeft, Star, MapPin, MessageSquare, Trash2 } from 'lucide-react';
+import { ChevronLeft, Star, MapPin, MessageSquare, Trash2, CheckCircle } from 'lucide-react';
 import { SwapService, MessageService } from '../../lib/services';
 import { supabase } from '../../lib/supabase';
 import type { SwapListing } from '../../types';
@@ -138,12 +138,31 @@ const SwapDetail = () => {
                 <div className="p-6 lg:p-8 space-y-8">
                     <div>
                         <div className="flex justify-between items-start mb-2">
-                            <h1 className="text-2xl lg:text-4xl font-black text-white">{listing.title}</h1>
+                            <div className="flex items-center gap-3 flex-wrap">
+                                <h1 className="text-2xl lg:text-4xl font-black text-white">{listing.title}</h1>
+                                {listing.listing_id && (
+                                    <span className="inline-flex items-center px-2.5 py-1 bg-[#39ff14]/15 border border-[#39ff14]/30 text-[#39ff14] text-xs font-bold tracking-wider rounded shadow-[0_0_8px_rgba(57,255,20,0.2)]">
+                                        {listing.listing_id}
+                                    </span>
+                                )}
+                            </div>
                             <p className="text-[#39ff14] font-black text-2xl lg:text-4xl">₺{Number(listing.required_balance).toLocaleString('tr-TR')}</p>
                         </div>
-                        <div className="flex items-center gap-1 text-cyan-400 text-sm font-semibold">
-                            <MapPin size={16} />
-                            {listing.location || 'Konum belirtilmedi'}
+                        <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-1 text-cyan-400 text-sm font-semibold">
+                                <MapPin size={16} />
+                                {listing.location || listing.city || 'Konum belirtilmedi'}
+                            </div>
+                            {listing.status && (
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                    listing.status === 'active' ? 'text-[#39ff14] bg-[#39ff14]/10 border-[#39ff14]/30' :
+                                    listing.status === 'completed' ? 'text-blue-400 bg-blue-400/10 border-blue-400/30' :
+                                    listing.status === 'pending' ? 'text-yellow-400 bg-yellow-400/10 border-yellow-400/30' :
+                                    'text-slate-400 bg-slate-400/10 border-slate-400/30'
+                                }`}>
+                                    {listing.status === 'active' ? 'AKTİF' : listing.status === 'completed' ? 'TAMAMLANDI' : listing.status === 'pending' ? 'ONAY BEKLİYOR' : listing.status?.toUpperCase()}
+                                </span>
+                            )}
                         </div>
                     </div>
 
@@ -167,14 +186,34 @@ const SwapDetail = () => {
                             </div>
                         </div>
                         {isOwner ? (
-                            <button
-                                onClick={handleDelete}
-                                disabled={deleting}
-                                className="px-5 py-2.5 bg-red-500/10 text-red-500 border border-red-500/20 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-red-500/20 transition-colors"
-                            >
-                                <Trash2 size={18} />
-                                {deleting ? 'Siliniyor...' : 'İlanı Sil'}
-                            </button>
+                            <div className="flex items-center gap-2">
+                                {listing.status === 'active' && (
+                                    <button
+                                        onClick={async () => {
+                                            if (!window.confirm('Bu ilanı tamamlandı olarak işaretlemek istediğinize emin misiniz?')) return;
+                                            try {
+                                                await SwapService.updateListingStatus(listing.id, 'completed');
+                                                setListing({ ...listing, status: 'completed' });
+                                            } catch (err) {
+                                                console.error(err);
+                                                alert('İşlem güncellenirken hata oluştu.');
+                                            }
+                                        }}
+                                        className="px-5 py-2.5 bg-[#39ff14]/10 text-[#39ff14] border border-[#39ff14]/20 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#39ff14]/20 transition-colors"
+                                    >
+                                        <CheckCircle size={18} />
+                                        Tamamlandı
+                                    </button>
+                                )}
+                                <button
+                                    onClick={handleDelete}
+                                    disabled={deleting}
+                                    className="px-5 py-2.5 bg-red-500/10 text-red-500 border border-red-500/20 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-red-500/20 transition-colors"
+                                >
+                                    <Trash2 size={18} />
+                                    {deleting ? 'Siliniyor...' : 'İlanı Sil'}
+                                </button>
+                            </div>
                         ) : (
                             <button
                                 onClick={handleStartChat}

@@ -1,9 +1,17 @@
-import { Search, MapPin, SlidersHorizontal, Star, Plus } from 'lucide-react';
+import { Search, MapPin, SlidersHorizontal, Star, Plus, RefreshCw, AlertCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { SwapService } from '../lib/services';
 import { useAuth } from '../context/AuthContext';
 import type { SwapListing } from '../types';
+
+const ListingBadge = ({ listingId }: { listingId: string | null }) => (
+    listingId ? (
+        <span className="inline-flex items-center px-1.5 py-0.5 bg-[#39ff14]/15 border border-[#39ff14]/30 text-[#39ff14] text-[9px] font-bold tracking-wider rounded shadow-[0_0_6px_rgba(57,255,20,0.2)]">
+            {listingId}
+        </span>
+    ) : null
+);
 
 const Market = () => {
     const { user } = useAuth();
@@ -11,28 +19,63 @@ const Market = () => {
     const [activeFilter, setActiveFilter] = useState('Tüm İlanlar');
     const [listings, setListings] = useState<SwapListing[]>([]);
     const [loading, setLoading] = useState(true);
+    const [renewingId, setRenewingId] = useState<string | null>(null);
+
+    const fetchListings = async () => {
+        try {
+            setLoading(true);
+            // Fetch all for now and filter client side to handle 'İlanlarım' which might include expired
+            const { data, error } = await (SwapService as any).supabase
+                .from('swap_listings')
+                .select(`*, profiles(full_name, rating, avatar_url)`)
+                .order('created_at', { ascending: false });
+            
+            if (error) throw error;
+            setListings(data as SwapListing[]);
+        } catch (err) {
+            console.error("Error fetching listings", err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchListings = async () => {
-            try {
-                const data = await SwapService.getListings();
-                setListings(data as SwapListing[]);
-            } catch (err) {
-                console.error("Error fetching listings", err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchListings();
     }, []);
 
-    // Filter listings based on tab. 
-    // "Pazar" -> All listings
-    // "İlanlarım" -> Only current user's listings
-    const displayListings = activeTab === 'İlanlarım'
-        ? listings.filter(item => item.owner_id === user?.id)
-        : listings;
+    const isExpired = (item: SwapListing) => {
+        if (item.status === 'expired') return true;
+        if (!item.expiry_date) return false;
+        return new Date(item.expiry_date) < new Date();
+    };
+
+    const handleRenew = async (e: React.MouseEvent, id: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+            setRenewingId(id);
+            await SwapService.renewListing(id);
+            await fetchListings();
+        } catch (err) {
+            console.error("Renew error:", err);
+            alert("İlan yenilenirken bir hata oluştu.");
+        } finally {
+            setRenewingId(null);
+        }
+    };
+
+    // Tab based filtering
+    const displayListings = listings.filter(item => {
+        const itemIsExpired = isExpired(item);
+        
+        if (activeTab === 'İlanlarım') {
+            // Show only own listings. Include active, pending, and expired.
+            return item.owner_id === user?.id && item.status !== 'completed';
+        } else {
+            // Pazar tab: Only active and NOT expired
+            return item.status === 'active' && !itemIsExpired;
+        }
+    });
 
     return (
         <div className="w-full flex flex-col gap-6 animate-in fade-in duration-500 pb-10">
@@ -102,7 +145,7 @@ const Market = () => {
                 ))}
             </div>
 
-            {/* Grid Layout for Cards */}
+            {/* Grid Layout for Active Cards */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:gap-6 gap-3 sm:gap-4 mt-2">
                 {loading ? (
                     <div className="col-span-full py-20 text-center text-slate-500 font-bold">İlanlar yükleniyor...</div>
@@ -110,45 +153,83 @@ const Market = () => {
                     <div className="col-span-full py-20 text-center text-slate-500 font-bold">Burada henüz hiç ilan yok.</div>
                 ) : displayListings.map((item) => {
                     const mainPhoto = item.photo_url ? item.photo_url.split(',')[0] : null;
+                    const itemIsExpired = isExpired(item);
 
                     return (
-                        <Link key={item.id} to={`/app/market/${item.id}`} className="bg-[#111226] border border-white/10 rounded-2xl overflow-hidden shadow-sm group hover:border-slate-600 transition-all flex flex-col">
-                            {/* Image Section - Standard Square */}
-                            <div className={`relative aspect-square w-full flex flex-col justify-end overflow-hidden ${mainPhoto ? 'bg-transparent' : 'bg-slate-800'}`}>
-                                {mainPhoto ? (
-                                    <img src={mainPhoto} alt={item.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                                ) : (
-                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10 flex items-center justify-center">
-                                        <span className="font-bold text-white/40 text-2xl">{item.title[0]}</span>
-                                    </div>
-                                )}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            </div>
+                        <div key={item.id} className="bg-[#111226] border border-white/10 rounded-2xl overflow-hidden shadow-sm group hover:border-slate-600 transition-all flex flex-col relative">
+                            <Link to={`/app/market/${item.id}`} className="block flex-1 flex flex-col">
+                                {/* Image Section */}
+                                <div className={`relative aspect-square w-full flex flex-col justify-end overflow-hidden ${mainPhoto ? 'bg-transparent' : 'bg-slate-800'}`}>
+                                    {mainPhoto ? (
+                                        <img src={mainPhoto} alt={item.title} className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${itemIsExpired ? 'grayscale opacity-50' : ''}`} />
+                                    ) : (
+                                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10 flex items-center justify-center">
+                                            <span className={`font-bold text-white/40 text-2xl ${itemIsExpired ? 'text-white/20' : ''}`}>{item.title[0]}</span>
+                                        </div>
+                                    )}
+                                    
+                                    {/* Overlay for Expired */}
+                                    {itemIsExpired && (
+                                        <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center gap-2 z-10">
+                                            <AlertCircle className="text-red-500" size={24} />
+                                            <span className="text-[10px] font-black text-red-500 uppercase tracking-[0.2em] bg-black/60 px-3 py-1 rounded">Süresi Doldu</span>
+                                        </div>
+                                    )}
 
-                            {/* Content Section */}
-                            <div className="p-4 flex-1 flex flex-col gap-2">
-                                <div className="flex items-start justify-between gap-2">
-                                    <h3 className="text-white font-bold text-sm leading-tight flex-1 line-clamp-1">{item.title}</h3>
-                                    <div className="flex items-center gap-1 shrink-0">
-                                        <Star size={12} className="text-yellow-400 fill-yellow-400" />
-                                        <span className="text-slate-400 font-bold text-xs">{item.profiles?.rating || '5.0'}</span>
-                                    </div>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                    {/* Listing ID Badge */}
+                                    {item.listing_id && (
+                                        <div className="absolute top-2 left-2 z-20">
+                                            <ListingBadge listingId={item.listing_id} />
+                                        </div>
+                                    )}
                                 </div>
 
-                                <p className="text-white font-extrabold text-lg tracking-tight">₺{Number(item.required_balance).toLocaleString('tr-TR')}</p>
-
-                                <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
-                                    <div className="w-6 h-6 rounded-full border border-white/10 overflow-hidden shrink-0">
-                                        {item.profiles?.avatar_url ? (
-                                            <img src={item.profiles.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-                                        ) : (
-                                            <img src={`https://ui-avatars.com/api/?name=${(item.profiles?.full_name || 'X').replace(' ', '+')}&background=random&color=fff`} alt={item.profiles?.full_name || 'S'} className="w-full h-full object-cover" />
+                                {/* Content Section */}
+                                <div className="p-4 flex-1 flex flex-col gap-2">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <h3 className={`text-white font-bold text-sm leading-tight flex-1 line-clamp-1 ${itemIsExpired ? 'text-slate-500' : ''}`}>{item.title}</h3>
+                                        {!itemIsExpired && (
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                <Star size={12} className="text-yellow-400 fill-yellow-400" />
+                                                <span className="text-slate-400 font-bold text-xs">{item.profiles?.rating || '5.0'}</span>
+                                            </div>
                                         )}
                                     </div>
-                                    <p className="text-slate-400 text-[11px] font-medium truncate">{item.profiles?.full_name || 'Anonim'}</p>
+
+                                    <p className={`text-white font-extrabold text-lg tracking-tight ${itemIsExpired ? 'text-slate-500' : ''}`}>₺{Number(item.required_balance).toLocaleString('tr-TR')}</p>
+
+                                    <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
+                                        <div className="w-6 h-6 rounded-full border border-white/10 overflow-hidden shrink-0">
+                                            {item.profiles?.avatar_url ? (
+                                                <img src={item.profiles.avatar_url} alt="Avatar" className={`w-full h-full object-cover ${itemIsExpired ? 'grayscale' : ''}`} />
+                                            ) : (
+                                                <img src={`https://ui-avatars.com/api/?name=${(item.profiles?.full_name || 'X').replace(' ', '+')}&background=random&color=fff`} alt={item.profiles?.full_name || 'S'} className="w-full h-full object-cover" />
+                                            )}
+                                        </div>
+                                        <p className="text-slate-400 text-[11px] font-medium truncate">{item.profiles?.full_name || 'Anonim'}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        </Link>
+                            </Link>
+
+                            {/* Renew Button Overlay for Owers on Expired items */}
+                            {activeTab === 'İlanlarım' && itemIsExpired && (
+                                <button 
+                                    onClick={(e) => handleRenew(e, item.id)}
+                                    disabled={renewingId === item.id}
+                                    className="absolute bottom-4 left-4 right-4 bg-[#39ff14] text-[#0a0b1e] py-2.5 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:scale-105 active:scale-95 transition-all z-30"
+                                >
+                                    {renewingId === item.id ? (
+                                        <div className="w-4 h-4 border-2 border-[#0a0b1e]/20 border-t-[#0a0b1e] rounded-full animate-spin"></div>
+                                    ) : (
+                                        <>
+                                            <RefreshCw size={14} />
+                                            Yinele
+                                        </>
+                                    )}
+                                </button>
+                            )}
+                        </div>
                     )
                 })}
             </div>

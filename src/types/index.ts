@@ -14,6 +14,7 @@ export type Profile = {
 };
 
 export type TransactionStatus =
+    | 'pending'
     | 'waiting-supporter'
     | 'waiting-cash-payment'
     | 'cash-paid'
@@ -36,11 +37,15 @@ export type Transaction = {
     created_at: string;
     qr_uploaded_at: string | null;
     completed_at: string | null;
+    expiry_date: string | null;
     profiles?: Partial<Profile>;
 };
 
+export type SwapListingStatus = 'pending' | 'active' | 'completed' | 'rejected' | 'expired';
+
 export type SwapListing = {
     id: string;
+    listing_id: string | null;
     owner_id: string;
     title: string;
     description: string | null;
@@ -49,7 +54,9 @@ export type SwapListing = {
     location: string | null;
     city: string | null;
     district: string | null;
+    status: SwapListingStatus;
     created_at: string;
+    expiry_date: string | null;
     profiles?: Partial<Profile>;
 };
 
