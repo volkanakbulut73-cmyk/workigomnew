@@ -26,15 +26,17 @@ export const Footer = () => {
                         </a>
                     </div>
                 </div>
-                <div className="text-center relative">
-                    <p className="text-gray-400 font-display tracking-widest text-xs glow-text">© COPYRIGHT WORKIGOM CYBER SYSTEMS {new Date().getFullYear()}. ALL RIGHTS RESERVED.</p>
-                    <button 
-                        onClick={() => navigate('/app/admin')}
-                        className="opacity-0 hover:opacity-10 transition-opacity cursor-default absolute -bottom-4 right-0 text-[10px] p-2"
-                        aria-hidden="true"
-                    >
-                        .
-                    </button>
+                <div className="text-center group">
+                    <p className="text-gray-400 font-display tracking-widest text-xs glow-text relative inline-block">
+                        © COPYRIGHT WORKIGOM CYBER SYSTEMS {new Date().getFullYear()}. ALL RIGHTS RESERVED.
+                        <button 
+                            onClick={() => navigate('/app/admin')}
+                            className="opacity-0 group-hover:opacity-30 cursor-pointer ml-4 transition-all duration-300 select-none text-[10px] lowercase italic border border-white/10 px-2 py-0.5 rounded-full hover:bg-white/10"
+                            aria-hidden="true"
+                        >
+                            naw
+                        </button>
+                    </p>
                 </div>
             </div>
 
