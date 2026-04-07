@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { MapPin, Clock, Wallet, User, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { Navigate } from 'react-router-dom';
 
 interface PendingTransaction {
   id: string;
@@ -15,12 +17,15 @@ interface PendingTransaction {
 }
 
 const AdminRequests: React.FC = () => {
+  const { profile, isLoading: authLoading } = useAuth();
   const [requests, setRequests] = useState<PendingTransaction[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchRequests();
-  }, []);
+    if (!authLoading && profile?.role === 'admin') {
+      fetchRequests();
+    }
+  }, [authLoading, profile]);
 
   const fetchRequests = async () => {
     setLoading(true);
@@ -45,6 +50,19 @@ const AdminRequests: React.FC = () => {
       day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
   };
+
+  if (authLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-[#39ff14]/60 gap-4">
+        <div className="w-8 h-8 border-4 border-[#39ff14]/20 border-t-[#39ff14] rounded-full animate-spin"></div>
+        <span className="text-[10px] font-['Space_Grotesk'] font-bold tracking-[0.3em] uppercase">Yetki Kontrolü...</span>
+      </div>
+    );
+  }
+
+  if (profile?.role !== 'admin') {
+    return <Navigate to="/app" replace />;
+  }
 
   return (
     <div className="p-10 flex flex-col gap-8 text-[#e1e2e7]">

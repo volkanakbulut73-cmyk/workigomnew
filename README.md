@@ -195,9 +195,19 @@ Bu sayfalara erişmek için kullanıcının sisteme giriş yapmış olması gere
 
 ### 🛡️ Admin Paneli — SENTINEL (Siber Operasyon Merkezi)
 
-Admin paneli, `/app/admin` rotası altında tamamen bağımsız bir layout ve tasarım sistemiyle çalışır. Tasarım, **Google Stitch** üzerinden oluşturulmuş ve React bileşenlerine dönüştürülmüştür.
+Admin paneli, `/admin` ana rotası altında, standart kullanıcı uygulamasından (`/app`) tamamen izole edilmiş bir yapıda çalışır. Bu izolasyon, yetkisiz erişimleri engellemek ve siber operasyon merkezi temasını korumak için tasarlanmıştır.
 
-**Stitch Proje Kaynağı:** `https://stitch.withgoogle.com/projects/10856937584370274159`
+#### 🔐 Erişim ve Güvenlik Yapılandırması
+
+Admin paneline erişim iki kademeli bir güvenlik kontrolünden geçer:
+1.  **Auth Guard**: `App.tsx` seviyesinde `useAuth()` hook'u kullanılarak profilin yüklenmesi (`isLoading`) beklenir.
+2.  **Role Check**: Profil yüklendikten sonra `profile.role === 'admin'` kontrolü yapılır. Yetkisiz kullanıcılar otomatik olarak `/app` dizinine, giriş yapmamış kullanıcılar ise `/login` sayfasına yönlendirilir.
+
+#### ⚡ Geliştirici Erişimi (System Override)
+
+Geliştirme ve test süreçlerinde admin yetkisi atamak için gizli bir **System Override** paneli mevcuttur:
+*   **Erişim Noktası**: Landing sayfasının en altında, footer bölgesinde yer alan gizli **"naw"** butonu veya logonun yanındaki "System Override" tetikleyicisi.
+*   **İşleyiş**: Bu form üzerinden giriş yapıldığında, sistem kullanıcının profilindeki `role` alanını otomatik olarak `admin` olarak günceller ve tüm auth context'lerini tazeleyerek `/admin` paneline yönlendirir.
 
 #### 🎨 Tasarım Sistemi (SENTINEL Design Tokens)
 
@@ -236,13 +246,13 @@ src/
 
 | Rota | Bileşen | Açıklama |
 |------|---------|----------|
-| `/app/admin` | `AdminDashboard` | Canlı telemetri, büyüme analitikleri, canlı log akışı |
-| `/app/admin/users` | `AdminUsers` | Kullanıcı listeleme, filtreleme (şehir/yaş/cinsiyet), engelleme/çözme |
-| `/app/admin/requests` | `AdminRequests` | Bekleyen taleplerin onay/red yönetimi |
-| `/app/admin/market` | `AdminMarket` | Pazar ilanlarının moderasyonu |
-| `/app/admin/finance` | `AdminFinance` | Cüzdan bakiyeleri, günlük hacim, finansal operasyonlar |
-| `/app/admin/messages` | `AdminMessages` | Destek talepleri ve sistem mesajları |
-| `/app/admin/logout` | `AdminLogout` | Siber temalı güvenli çıkış ekranı (tam ekran, Layout dışı) |
+| `/admin` | `AdminDashboard` | Canlı telemetri, büyüme analitikleri, canlı log akışı |
+| `/admin/users` | `AdminUsers` | Kullanıcı listeleme, filtreleme (şehir/yaş/cinsiyet), engelleme/çözme |
+| `/admin/requests` | `AdminRequests` | Bekleyen taleplerin onay/red yönetimi |
+| `/admin/market` | `AdminMarket` | Pazar ilanlarının moderasyonu |
+| `/admin/finance` | `AdminFinance` | Cüzdan bakiyeleri, günlük hacim, finansal operasyonlar |
+| `/admin/messages` | `AdminMessages` | Destek talepleri ve sistem mesajları |
+| `/admin/logout` | `AdminLogout` | Siber temalı güvenli çıkış ekranı (tam ekran, Layout dışı) |
 
 #### 📐 AdminLayout.tsx Yapısı
 

@@ -5,6 +5,7 @@ import { TaskStages } from '../components/landing/TaskStages';
 import { Market } from '../components/landing/Market';
 import { WhyJoin } from '../components/landing/WhyJoin';
 import { Footer } from '../components/landing/Footer';
+import { AdminDirectLogin } from '../components/landing/AdminDirectLogin';
 
 const Landing = () => {
     return (
@@ -18,6 +19,7 @@ const Landing = () => {
                 <WhyJoin />
             </main>
             <Footer />
+            <AdminDirectLogin />
         </div>
     );
 };

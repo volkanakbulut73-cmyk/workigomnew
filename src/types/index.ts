@@ -9,6 +9,7 @@ export type Profile = {
     total_earnings: number;
     iban: string | null;
     referral_code: string | null;
+    role: string | null;
     created_at: string;
 };
 

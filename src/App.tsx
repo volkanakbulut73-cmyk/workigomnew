@@ -1,6 +1,5 @@
-
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 
 import Layout from './components/Layout';
 import PrivateRoute from './components/PrivateRoute';
@@ -30,56 +29,82 @@ import AdminFinance from './pages/admin/AdminFinance';
 import AdminMessages from './pages/admin/AdminMessages';
 import AdminLogout from './pages/admin/AdminLogout';
 
+const AppContent = () => {
+  const { user, profile, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0a0b1e] text-slate-500 gap-4">
+        <div className="w-10 h-10 border-4 border-[#39ff14]/20 border-t-[#39ff14] rounded-full animate-spin"></div>
+        <span className="text-xs uppercase font-bold tracking-widest text-[#39ff14]/80">Sistem Yükleniyor...</span>
+      </div>
+    );
+  }
+
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      {/* User App Routes */}
+      <Route path="/app" element={<PrivateRoute />}>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="talepler">
+            <Route index element={<Talepler />} />
+            <Route path="create" element={<TaleplerCreate />} />
+          </Route>
+          <Route path="profile" element={<Profile />} />
+
+          <Route path="market">
+            <Route index element={<Market />} />
+            <Route path="create" element={<SwapCreate />} />
+            <Route path=":id" element={<SwapDetail />} />
+          </Route>
+
+          <Route path="messages">
+            <Route index element={<MessagesPage />} />
+            <Route path=":thread_id" element={<MessagesPage />} />
+          </Route>
+
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="muhabbet" element={<Muhabbet />} />
+        </Route>
+
+        {/* Tracker can be used by logged in users */}
+        <Route path="tracker/:id" element={<Tracker />} />
+      </Route>
+
+      {/* Isolated Admin Routes */}
+      <Route 
+        path="/admin" 
+        element={
+          user && profile?.role === 'admin' 
+            ? <AdminLayout /> 
+            : <Navigate to={user ? "/app" : "/login"} replace />
+        }
+      >
+        <Route index element={<AdminDashboard />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="requests" element={<AdminRequests />} />
+        <Route path="market" element={<AdminMarket />} />
+        <Route path="finance" element={<AdminFinance />} />
+        <Route path="messages" element={<AdminMessages />} />
+      </Route>
+      <Route path="/admin/logout" element={<AdminLogout />} />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+};
+
 function App() {
   return (
     <Router>
       <AuthProvider>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-
-          <Route path="/app" element={<PrivateRoute />}>
-            <Route element={<Layout />}>
-              <Route index element={<Home />} />
-              <Route path="talepler">
-                <Route index element={<Talepler />} />
-                <Route path="create" element={<TaleplerCreate />} />
-              </Route>
-              <Route path="profile" element={<Profile />} />
-
-              <Route path="market">
-                <Route index element={<Market />} />
-                <Route path="create" element={<SwapCreate />} />
-                <Route path=":id" element={<SwapDetail />} />
-              </Route>
-
-              <Route path="messages">
-                <Route index element={<MessagesPage />} />
-                <Route path=":thread_id" element={<MessagesPage />} />
-              </Route>
-
-              <Route path="notifications" element={<NotificationsPage />} />
-              <Route path="muhabbet" element={<Muhabbet />} />
-            </Route>
-
-            {/* Admin Panel */}
-            <Route path="admin" element={<AdminLayout />}>
-              <Route index element={<AdminDashboard />} />
-              <Route path="users" element={<AdminUsers />} />
-              <Route path="requests" element={<AdminRequests />} />
-              <Route path="market" element={<AdminMarket />} />
-              <Route path="finance" element={<AdminFinance />} />
-              <Route path="messages" element={<AdminMessages />} />
-            </Route>
-            <Route path="admin/logout" element={<AdminLogout />} />
-
-            {/* Fullscreen pages outside layout */}
-            <Route path="tracker/:id" element={<Tracker />} />
-          </Route>
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AppContent />
       </AuthProvider>
     </Router>
   );
