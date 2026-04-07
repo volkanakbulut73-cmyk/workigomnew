@@ -91,7 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setProfile(null);
             localStorage.clear(); // Clear all auth and cached data
             sessionStorage.clear(); // Clear all session data, including chat history
-            window.location.href = '/login'; // Force full refresh to clear any in-memory state
+            window.location.href = '/'; // Landing sayfasına yönlendir (Landing page redirect)
         }
     };
 
