@@ -1,4 +1,8 @@
+import { useNavigate } from 'react-router-dom';
+
 export const Footer = () => {
+    const navigate = useNavigate();
+    
     return (
         <footer className="bg-[#0a0a12] pt-8 pb-6 border-t border-accent/20 relative overflow-hidden">
             <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-warning"></div>
@@ -22,8 +26,15 @@ export const Footer = () => {
                         </a>
                     </div>
                 </div>
-                <div className="text-center">
+                <div className="text-center relative">
                     <p className="text-gray-400 font-display tracking-widest text-xs glow-text">© COPYRIGHT WORKIGOM CYBER SYSTEMS {new Date().getFullYear()}. ALL RIGHTS RESERVED.</p>
+                    <button 
+                        onClick={() => navigate('/app/admin')}
+                        className="opacity-0 hover:opacity-10 transition-opacity cursor-default absolute -bottom-4 right-0 text-[10px] p-2"
+                        aria-hidden="true"
+                    >
+                        .
+                    </button>
                 </div>
             </div>
 
