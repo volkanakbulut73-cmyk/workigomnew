@@ -30,6 +30,7 @@ const AdminMarket: React.FC = () => {
   const [listings, setListings] = useState<SwapItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [archiveSearch, setArchiveSearch] = useState('');
+  const [activeSearch, setActiveSearch] = useState('');
 
   useEffect(() => {
     fetchListings();
@@ -86,6 +87,14 @@ const AdminMarket: React.FC = () => {
         (l.profiles as any)?.full_name?.toLowerCase().includes(archiveSearch.toLowerCase())
       )
     : completed;
+
+  const filteredActive = activeSearch.trim()
+    ? active.filter(l =>
+        l.title?.toLowerCase().includes(activeSearch.toLowerCase()) ||
+        l.listing_id?.toLowerCase().includes(activeSearch.toLowerCase()) ||
+        (l.profiles as any)?.full_name?.toLowerCase().includes(activeSearch.toLowerCase())
+      )
+    : active;
 
   if (loading) {
     return (
@@ -171,42 +180,74 @@ const AdminMarket: React.FC = () => {
         )}
       </section>
 
-      {/* ═══════ SECTION 2: AKTİF PAZAR ═══════ */}
+      {/* ═══════ SECTION 2: AKTİF PAZAR (Table View) ═══════ */}
       <section>
-        <div className="flex items-center gap-2 mb-6">
-          <Radio size={16} className="text-[#39ff14] animate-pulse" />
-          <h3 className="font-['Space_Grotesk'] font-bold text-sm text-[#e1e2e7] uppercase tracking-widest">Aktif İlanlar</h3>
-          <span className="text-[9px] font-['Space_Grotesk'] text-[#39ff14] border border-[#39ff14]/20 px-2 py-0.5 uppercase">{active.length} Yayında</span>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-2">
+            <Radio size={16} className="text-[#39ff14] animate-pulse" />
+            <h3 className="font-['Space_Grotesk'] font-bold text-sm text-[#e1e2e7] uppercase tracking-widest">Aktif İlanlar</h3>
+            <span className="text-[9px] font-['Space_Grotesk'] text-[#39ff14] border border-[#39ff14]/20 px-2 py-0.5 uppercase">{active.length} Yayında</span>
+          </div>
+
+          <div className="relative w-80">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#39ff14]/40" />
+            <input
+              type="text"
+              value={activeSearch}
+              onChange={(e) => setActiveSearch(e.target.value)}
+              placeholder="Aktif İlanlarda Ara..."
+              className="w-full bg-[#111417] border border-[#3c4b35]/30 pl-9 pr-4 py-2 text-xs text-[#e1e2e7] font-['Space_Grotesk'] placeholder:text-[#baccb0]/20 focus:outline-none focus:border-[#39ff14]/50 transition-all font-bold"
+            />
+          </div>
         </div>
 
-        {active.length === 0 ? (
+        {filteredActive.length === 0 ? (
           <div className="p-6 bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 border-dashed rounded-lg">
-            <p className="text-[#baccb0]/30 font-['Space_Grotesk'] text-sm uppercase text-center">Aktif ilan bulunmuyor</p>
+            <p className="text-[#baccb0]/30 font-['Space_Grotesk'] text-sm uppercase text-center">
+              {activeSearch ? 'Arama sonucu bulunamadı' : 'Aktif ilan bulunmuyor'}
+            </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {active.map((item) => (
-              <div key={item.id} className="group relative bg-[#1d2023]/40 border border-[#3c4b35]/20 hover:border-[#39ff14]/30 transition-all flex flex-col overflow-hidden">
-                {getFirstImage(item.photo_url) ? (
-                  <div className="aspect-square w-full relative">
-                    <img src={getFirstImage(item.photo_url)!} className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" alt="" />
-                    <div className="absolute top-2 left-2"><ListingBadge listingId={item.listing_id} /></div>
-                  </div>
-                ) : (
-                  <div className="aspect-square w-full bg-[#111417] flex items-center justify-center relative">
-                    <Package size={24} className="text-[#3c4b35]/30" />
-                    <div className="absolute top-2 left-2"><ListingBadge listingId={item.listing_id} /></div>
-                  </div>
-                )}
-                <div className="p-3 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#baccb0]/40 font-['Space_Grotesk'] text-[9px] font-bold uppercase truncate max-w-[100px]">{(item.profiles as any)?.full_name || 'Anonim'}</span>
-                    <span className="text-[#39ff14] font-bold text-xs">₺{item.required_balance}</span>
-                  </div>
-                  <h3 className="text-[#e1e2e7] font-bold text-[11px] uppercase font-['Space_Grotesk'] line-clamp-1">{item.title}</h3>
-                </div>
-              </div>
-            ))}
+          <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 shadow-2xl">
+            <div className="overflow-x-auto no-scrollbar">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-black/20 border-b border-[#3c4b35]/20">
+                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#baccb0]/50 uppercase tracking-widest">OPERATÖR</th>
+                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#baccb0]/50 uppercase tracking-widest">İLAN // TALEP</th>
+                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#baccb0]/50 uppercase tracking-widest">TUTAR</th>
+                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#baccb0]/50 uppercase tracking-widest">DURUM</th>
+                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#baccb0]/50 uppercase tracking-widest">LOG</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 font-['Space_Grotesk']">
+                  {filteredActive.map((item) => (
+                    <tr key={item.id} className="hover:bg-[#39ff14]/[0.02] transition-colors group">
+                      <td className="p-4 text-sm text-[#e1e2e7] font-medium font-['Space_Grotesk'] capitalize">
+                        {(item.profiles as any)?.full_name || 'Anonim'}
+                      </td>
+                      <td className="p-4">
+                        <div className="flex flex-col gap-1">
+                          <span className="text-sm text-[#baccb0] line-clamp-1">{item.title}</span>
+                          <div><ListingBadge listingId={item.listing_id} /></div>
+                        </div>
+                      </td>
+                      <td className="p-4 text-sm font-bold text-[#39ff14] font-['Space_Grotesk']">
+                        ₺{item.required_balance}
+                      </td>
+                      <td className="p-4">
+                        <span className="inline-flex px-2 py-0.5 text-[9px] font-black border border-[#39ff14]/20 text-[#39ff14] bg-[#39ff14]/5 tracking-widest uppercase">
+                          YAYINDA
+                        </span>
+                      </td>
+                      <td className="p-4 text-[10px] text-[#baccb0]/40 font-mono tracking-tighter">
+                        {formatDate(item.created_at)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>
