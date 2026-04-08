@@ -115,21 +115,15 @@ const SwapCreate = () => {
                 console.log('No images selected for upload.');
             }
 
-            const { error: insertError } = await supabase
-                .from('swap_listings')
-                .insert([
-                    {
-                        owner_id: user?.id,
-                        title: title,
-                        description: description,
-                        required_balance: Number(amount),
-                        photo_url: mainPhotoUrl,
-                        city: city || null,
-                        district: district || null,
-                    }
-                ]);
-
-            if (insertError) throw insertError;
+            await SwapService.createListing({
+                owner_id: user?.id!,
+                title: title,
+                description: description,
+                required_balance: Number(amount),
+                photo_url: mainPhotoUrl,
+                city: city || null,
+                district: district || null,
+            });
 
             navigate('/app/market');
         } catch (err) {

@@ -27,7 +27,8 @@ const ListingBadge = ({ listingId }: { listingId: string | null }) => (
 
 const StatusBadge = ({ status }: { status: string }) => {
   const config: Record<string, { bg: string; text: string; label: string }> = {
-    'waiting-supporter': { bg: 'bg-yellow-500/10 border-yellow-500/30', text: 'text-yellow-400', label: 'BEKLEMEDE' },
+    'pending': { bg: 'bg-orange-500/10 border-orange-500/30', text: 'text-orange-400', label: 'ONAY_BEKLİYOR' },
+    'waiting-supporter': { bg: 'bg-yellow-500/10 border-yellow-500/30', text: 'text-yellow-400', label: 'YAYINDA' },
     'waiting-cash-payment': { bg: 'bg-blue-500/10 border-blue-500/30', text: 'text-blue-400', label: 'ÖDEME_BEKLENİYOR' },
     'cash-paid': { bg: 'bg-cyan-500/10 border-cyan-500/30', text: 'text-cyan-400', label: 'NAKİT_ÖDEME' },
     'qr-uploaded': { bg: 'bg-purple-500/10 border-purple-500/30', text: 'text-purple-400', label: 'QR_YÜKLEME' },
@@ -70,7 +71,7 @@ const AdminRequests: React.FC = () => {
 
   const handleApprove = async (id: string) => {
     try {
-      await supabase.from('transactions').update({ status: 'waiting-cash-payment' }).eq('id', id);
+      await supabase.from('transactions').update({ status: 'waiting-supporter' }).eq('id', id);
       fetchAll();
     } catch (err) { console.error(err); }
   };
@@ -87,8 +88,8 @@ const AdminRequests: React.FC = () => {
     return new Date(t.expiry_date) < new Date() && t.status === 'waiting-supporter';
   };
 
-  const pending = transactions.filter(t => t.status === 'waiting-supporter' && !isExpired(t));
-  const active = transactions.filter(t => ['waiting-cash-payment', 'cash-paid', 'qr-uploaded'].includes(t.status));
+  const pending = transactions.filter(t => t.status === 'pending' && !isExpired(t));
+  const active = transactions.filter(t => ['waiting-supporter', 'waiting-cash-payment', 'cash-paid', 'qr-uploaded'].includes(t.status));
   const completed = transactions.filter(t => ['completed', 'cancelled', 'dismissed'].includes(t.status) || isExpired(t));
 
   const filteredCompleted = archiveSearch.trim()
@@ -143,8 +144,11 @@ const AdminRequests: React.FC = () => {
                       <User size={16} className="text-yellow-400" />
                     </div>
                     <div>
-                      <span className="text-[#e1e2e7] font-bold text-sm block">{(t.profiles as any)?.full_name || 'Anonim'}</span>
-                      <span className="text-[9px] text-[#baccb0]/40 font-mono tracking-tighter uppercase">{formatDate(t.created_at)}</span>
+                      <span className="text-[#e1e2e7] font-bold text-sm block">{(t.profiles as { full_name: string })?.full_name || 'Anonim'}</span>
+                      <div className="mt-0.5 flex items-center gap-2">
+                        <span className="text-[9px] text-[#baccb0]/40 font-mono tracking-tighter uppercase">{formatDate(t.created_at)}</span>
+                        <ListingBadge listingId={t.listing_id} />
+                      </div>
                     </div>
                   </div>
                   <div className="text-right">
@@ -194,7 +198,7 @@ const AdminRequests: React.FC = () => {
               <tbody className="divide-y divide-white/5">
                 {active.map((t) => (
                   <tr key={t.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="p-4 text-sm text-[#e1e2e7] font-medium font-['Space_Grotesk']">{(t.profiles as any)?.full_name || 'Anonim'}</td>
+                    <td className="p-4 text-sm text-[#e1e2e7] font-medium font-['Space_Grotesk']">{(t.profiles as { full_name: string })?.full_name || 'Anonim'}</td>
                     <td className="p-4">
                       <div className="flex flex-col">
                         <span className="text-sm text-[#baccb0] line-clamp-1">{t.listing_title}</span>
@@ -266,9 +270,9 @@ const AdminRequests: React.FC = () => {
                       <td className="p-4">
                         <div className="flex items-center gap-2">
                            <div className="w-5 h-5 rounded-full overflow-hidden border border-[#3c4b35]/30">
-                              <img src={(t.profiles as any)?.avatar_url || `https://ui-avatars.com/api/?name=${(t.profiles as any)?.full_name || 'X'}&background=random`} alt="" className="w-full h-full object-cover grayscale" />
+                              <img src={(t.profiles as { avatar_url?: string })?.avatar_url || `https://ui-avatars.com/api/?name=${(t.profiles as { full_name: string })?.full_name || 'X'}&background=random`} alt="" className="w-full h-full object-cover grayscale" />
                             </div>
-                          <span className="text-[11px] text-[#baccb0]/60">{(t.profiles as any)?.full_name || 'Anonim'}</span>
+                          <span className="text-[11px] text-[#baccb0]/60">{(t.profiles as { full_name: string })?.full_name || 'Anonim'}</span>
                         </div>
                       </td>
                       <td className="p-4">

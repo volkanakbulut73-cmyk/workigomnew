@@ -149,6 +149,7 @@ const AdminMarket: React.FC = () => {
                       <p className="text-[10px] text-[#baccb0]/50 uppercase flex items-center gap-1 font-['Space_Grotesk']">
                         <User size={10} /> {item.profiles?.full_name || 'Anonim'}
                       </p>
+                      <div className="mt-1"><ListingBadge listingId={item.listing_id} /></div>
                     </div>
                   </div>
                   <div className="text-right">
