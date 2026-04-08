@@ -38,6 +38,7 @@ export type Transaction = {
     qr_uploaded_at: string | null;
     completed_at: string | null;
     expiry_date: string | null;
+    listing_id: string | null;
     profiles?: Partial<Profile>;
 };
 
