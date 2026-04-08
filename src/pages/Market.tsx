@@ -25,12 +25,7 @@ const Market = () => {
         try {
             setLoading(true);
             // Fetch all for now and filter client side to handle 'İlanlarım' which might include expired
-            const { data, error } = await (SwapService as any).supabase
-                .from('swap_listings')
-                .select(`*, profiles(full_name, rating, avatar_url)`)
-                .order('created_at', { ascending: false });
-            
-            if (error) throw error;
+            const data = await SwapService.getListings();
             setListings(data as SwapListing[]);
         } catch (err) {
             console.error("Error fetching listings", err);
