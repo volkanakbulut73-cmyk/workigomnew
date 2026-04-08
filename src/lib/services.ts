@@ -13,6 +13,12 @@ const withTimeout = <T>(promise: PromiseLike<T>, ms: number = 10000): Promise<T>
     ]);
 };
 
+const generateListingId = (prefix: string) => {
+    const randomStr = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const timestamp = Date.now().toString().slice(-4);
+    return `${prefix}-${randomStr}${timestamp}`;
+};
+
 export const DBService = {
     async ensureUserProfile(userId: string, fullName: string, avatarUrl: string | null = null) {
         if (!isSupabaseConfigured()) return null;
@@ -119,7 +125,8 @@ export const DBService = {
                     support_percentage: 12,
                     city: city || null,
                     district: district || null,
-                    expiry_date: expiryDate.toISOString()
+                    expiry_date: expiryDate.toISOString(),
+                    listing_id: generateListingId('REQ')
                 })
                 .select()
                 .single(),
@@ -306,7 +313,8 @@ export const SwapService = {
             .insert([{ 
                 ...listingData, 
                 status: 'pending',
-                expiry_date: expiryDate.toISOString() 
+                expiry_date: expiryDate.toISOString(),
+                listing_id: generateListingId('WRK')
             }])
             .select()
             .single();

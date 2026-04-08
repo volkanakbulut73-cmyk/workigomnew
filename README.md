@@ -29,6 +29,8 @@ Workigom, kullanıcıların yemek kartı bakiyelerini paylaşmalarını veya yem
 *   **`created_at` (timestamptz):** Oluşturulma zamanı. Varsayılan `now()`.
 *   **`qr_uploaded_at` (timestamptz):** Eğer QR görseli yüklendiyse yükleme zamanı.
 *   **`completed_at` (timestamptz):** İşlemin tamamlandığı zaman. Sadece `status = 'completed'` olduğunda dolu olmalıdır.
+*   **`expiry_date` (timestamptz):** İlanın geçerlilik süresi (Default: +30 gün).
+*   **`listing_id` (text):** Otomatik üretilen benzersiz işlem numarası (REQ-XXXX).
 
 **Güvenlik / RLS Önerileri:**
 *   **SELECT:** Yalnızca `seeker_id` veya `supporter_id` giriş yapan kullanıcıya eşitse görebilsin.
@@ -132,8 +134,10 @@ Kullanıcıların takas veya değiş tokuş yapabileceği pazar yeri ilanların�
 *   **`owner_id` (uuid):** İlan sahibi (NOT NULL).
 *   **`title` (text), `description` (text)**
 *   **`price` (numeric) / `trade_for` (jsonb):** İstenen/teklif edilen bedel.
-*   **`status` (text):** `'active', 'closed', 'cancelled'`.
+*   **`status` (text):** `'active', 'pending', 'completed', 'rejected', 'expired'`.
 *   **`images` (jsonb):** Görsel URL'leri.
+*   **`expiry_date` (timestamptz):** İlanın geçerlilik süresi (Default: +30 gün).
+*   **`listing_id` (text):** Otomatik üretilen benzersiz ilan numarası (WRK-XXXX).
 
 ________________________________________
 
@@ -176,12 +180,12 @@ Uygulama, temel olarak herkese açık sayfalar ve sadece giriş yapmış kullan�
 Bu sayfalara erişmek için kullanıcının sisteme giriş yapmış olması gerekir. Sol menülü veya alt bar tasarımlı ortak bir Layout (`/app`) üzerinden sunulur.
 
 *   **Ana Sayfa (Dashboard - `/app`)**: Kullanıcının uygulamaya girdiğinde karşılaştığı özet ekran.
-*   **Talepler (`/app/talepler`)**: Kullanıcıların mevcut taleplerini listelediği ve yönettiği sayfa.
-    *   **Talep Oluştur (`/app/talepler/create`)**: Yeni bir talep göndermek için kullanılan gelişmiş form.
+*   **Talepler (`/app/talepler`)**: Kullanıcıların mevcut taleplerini listelediği ve yönettiği sayfa. Sadece "Aktif" talepler listelenir.
+    *   **Talep Oluştur (`/app/talepler/create`)**: Yeni bir talep göndermek için kullanılan gelişmiş form. Otomatik `REQ-ID` ataması yapılır.
     *   **Tracker (`/app/tracker/:id`)**: Taleplerin veya işlemlerin durumunu tam ekranda (Layout olmadan) canlı olarak takip etme ekranı.
 *   **Profil (`/app/profile`)**: Kullanıcının kendi bilgilerini, hesap ayarlarını ve istatistiklerini görüntüleyip güncellediği sayfa.
-*   **Pazar & Takas (Market - `/app/market`)**: Kullanıcıların ürün veya hizmetlerini takas (swap) için listelediği platform.
-    *   **Takas İlanı Oluştur (`/app/market/create`)**: Pazar yerine yeni bir takas ilanı eklemek için kullanılan form.
+*   **Pazar & Takas (Market - `/app/market`)**: Kullanıcıların ürün veya hizmetlerini takas (swap) için listelediği platform. "İlanlarım" sekmesinde süresi dolan ilanlar için **"Yinele" (Renew)** butunu ile +30 gün uzatma imkanı sunulur.
+    *   **Takas İlanı Oluştur (`/app/market/create`)**: Pazar yerine yeni bir takas ilanı eklemek için kullanılan form. Otomatik `WRK-ID` ataması yapılır.
     *   **Takas Detay (`/app/market/:id`)**: Seçili takas ilanının tüm detaylarını gösteren sayfa.
 *   **Mesajlar (`/app/messages` & `/app/messages/:thread_id`)**: Kullanıcıların kendi aralarında özel ve gerçek zamanlı mesajlaşmasını sağlayan iletişim modülü.
 *   **Bildirimler (`/app/notifications`)**: Yeni mesajlar, talep güncellemeleri veya sistem duyuruları için bildirim merkezi ekranı.
@@ -249,10 +253,22 @@ src/
 | `/admin` | `AdminDashboard` | Canlı telemetri, büyüme analitikleri, canlı log akışı |
 | `/admin/users` | `AdminUsers` | Kullanıcı listeleme, filtreleme (şehir/yaş/cinsiyet), engelleme/çözme |
 | `/admin/requests` | `AdminRequests` | Bekleyen taleplerin onay/red yönetimi |
-| `/admin/market` | `AdminMarket` | Pazar ilanlarının moderasyonu |
+| `/admin/market` | `AdminMarket` | Pazar ilanlarının moderasyonu ve Operasyon Geçmişi arşivi |
 | `/admin/finance` | `AdminFinance` | Cüzdan bakiyeleri, günlük hacim, finansal operasyonlar |
 | `/admin/messages` | `AdminMessages` | Destek talepleri ve sistem mesajları |
 | `/admin/logout` | `AdminLogout` | Siber temalı güvenli çıkış ekranı (tam ekran, Layout dışı) |
+
+#### 📁 SENTINEL Arşiv ve Takip Sistemi (Nisan 2026 Güncellemesi)
+
+Sistem mimarisi, operasyonel verimliliği artırmak amacıyla **Admin Odaklı Arşivleme** modeline geçirilmiştir:
+
+1.  **30 Günlük Yaşam Döngüsü**: Tüm ilanlar (Market) ve Talepler (P2P) oluşturulduğu andan itibaren 30 günlük bir son kullanma tarihine (`expiry_date`) sahip olur.
+2.  **Otomatik Numaralandırma (ID System)**:
+    *   Market ilanları: `WRK-XXXX` formatında benzersiz kimlik alır.
+    *   P2P Talepler: `REQ-XXXX` formatında benzersiz kimlik alır.
+3.  **Operasyon Geçmişi (Table View)**: Admin panelindeki Market ve Talepler sekmelerinde, geçmiş tüm işlemler yüksek yoğunluklu **Tablo Görünümü** ile listelenir.
+4.  **Siber Arama (Tracking)**: Admin panelinde ilan numarası (WRK-ID / REQ-ID) bazlı anlık süzme ve takip sistemi mevcuttur.
+5.  **Yinele (Renew) Mekanizması**: Kullanıcılar, süreleri dolan veya arşive düşmek üzere olan ilanlarını kendi panellerinden tek tuşla +30 gün uzatabilirler.
 
 #### 📐 AdminLayout.tsx Yapısı
 

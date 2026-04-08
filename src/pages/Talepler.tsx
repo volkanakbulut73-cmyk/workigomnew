@@ -6,6 +6,14 @@ import { useAuth } from '../context/AuthContext';
 import { getSupporterBadge, getMockTransactionCount } from '../utils/badges';
 import type { Transaction } from '../types';
 
+const ListingBadge = ({ listingId }: { listingId: string | null }) => (
+    listingId ? (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#39ff14]/10 border border-[#39ff14]/30 text-[#39ff14] text-[9px] font-bold uppercase tracking-wider shadow-[0_0_8px_rgba(57,255,20,0.15)]">
+            {listingId}
+        </span>
+    ) : null
+);
+
 const Talepler = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -143,6 +151,11 @@ const Talepler = () => {
                                                                     {getSupporterBadge(getMockTransactionCount(tx.profiles?.id)).label}
                                                                 </span>
                                                             </div>
+                                                            {tx.listing_id && (
+                                                                <div className="mt-1">
+                                                                    <ListingBadge listingId={tx.listing_id} />
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </div>
                                                     <div className="bg-[#1a471e] text-center px-4 py-2.5 rounded-2xl border border-green-800/50 shadow-inner">
@@ -212,6 +225,11 @@ const Talepler = () => {
                                                         </div>
                                                         <div className="opacity-70">
                                                             <h3 className="text-white font-bold text-base leading-tight">{fullName}</h3>
+                                                            {tx.listing_id && (
+                                                                <div className="mt-1">
+                                                                    <ListingBadge listingId={tx.listing_id} />
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>
