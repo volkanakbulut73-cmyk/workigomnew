@@ -151,9 +151,9 @@ const Talepler = () => {
                                                                     {getSupporterBadge(getMockTransactionCount(tx.profiles?.id)).label}
                                                                 </span>
                                                             </div>
-                                                            {tx.listing_id && (
+                                                            {(tx as Transaction).listing_id && (
                                                                 <div className="mt-1">
-                                                                    <ListingBadge listingId={tx.listing_id} />
+                                                                    <ListingBadge listingId={(tx as Transaction).listing_id} />
                                                                 </div>
                                                             )}
                                                         </div>
@@ -225,9 +225,9 @@ const Talepler = () => {
                                                         </div>
                                                         <div className="opacity-70">
                                                             <h3 className="text-white font-bold text-base leading-tight">{fullName}</h3>
-                                                            {tx.listing_id && (
+                                                            {(tx as Transaction).listing_id && (
                                                                 <div className="mt-1">
-                                                                    <ListingBadge listingId={tx.listing_id} />
+                                                                    <ListingBadge listingId={(tx as Transaction).listing_id} />
                                                                 </div>
                                                             )}
                                                         </div>
