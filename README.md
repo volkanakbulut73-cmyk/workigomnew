@@ -355,3 +355,17 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 *   **Responsive Tasarım**: Mobile-first yaklaşımı ile hem cep telefonlarında hem de masaüstü cihazlarda kusursuz görünüm.
 *   **Dinamik Etkileşimler**: Butonlara tıklandığında, sayfa geçişlerinde ve listelemelerde Framer Motion kullanılarak akıcı mikro-animasyonlar sağlanır.
 *   **Bildirim Entegrasyonu**: Kullanıcı okumadığı mesajlar veya uyarılar için Layout üzerinde canlı uyarı noktaları görür.
+
+---
+
+## 📋 Değişiklik Günlüğü (Changelog)
+
+### v3.1.0 — 09 Nisan 2026
+**🔧 Senkronizasyon ve Modernizasyon:**
+- **GitHub Sync**: Web repositoriesi GitHub'daki en güncel sürümle senkronize edildi.
+- **Admin Paneli & Kullanıcı Yönetimi**: Kullanıcı grid sistemi, istatistik kartları ve admin güvenliği için yeni arayüz geliştirmeleri eklendi.
+- **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
+
+---
+*Son Güncelleme: 09 Nisan 2026*
+
