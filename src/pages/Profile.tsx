@@ -31,7 +31,7 @@ const Profile = () => {
         if (!user) return;
         try {
             console.log("Saving profile for user:", user.id);
-            const updates: any = { location: city.toUpperCase(), city: city };
+            const updates: Record<string, string | null> = { location: city.toUpperCase(), city: city };
             if (fullName.trim()) updates.full_name = fullName.trim();
             
             console.log("Sending updates to Supabase:", updates);
@@ -42,9 +42,10 @@ const Profile = () => {
             
             alert("Profil başarıyla güncellendi! Yeni isim: " + (fullName || profile?.full_name));
             setIsEditing(false);
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Error saving profile:", error);
-            alert("Profil güncellenirken hata oluştu: " + (error.message || JSON.stringify(error)));
+            const errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
+            alert("Profil güncellenirken hata oluştu: " + errorMessage);
         }
     };
 

@@ -360,6 +360,27 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 
 ## 📋 Değişiklik Günlüğü (Changelog)
 
+### v3.2.0 — 09 Nisan 2026, 22:50 (UTC+3)
+**🛠️ ESLint & Kod Kalitesi Düzeltme Raporu:**
+
+Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. Düzeltme detayları:
+
+| # | Dosya | Sorun | Çözüm |
+|---|-------|-------|-------|
+| 1 | `src/pages/Home.tsx` | `setCurrentSlide` → `useEffect` içinde `setState` (cascading renders) | `rawCurrentSlide` + türetilmiş `currentSlide` değişkeni ile çözüldü |
+| 2 | `src/pages/Profile.tsx` | `updates: any` tip ataması | `Record<string, string \| null>` ile değiştirildi |
+| 3 | `src/pages/Profile.tsx` | `catch (error: any)` güvensiz hata yakalama | `error: unknown` + `instanceof Error` kontrolü |
+| 4 | `src/lib/services.ts` (×4) | `as any` / `as any[]` tip atamaları | `unknown` ve spesifik dönüş tipleriyle değiştirildi |
+| 5 | `src/lib/supabase.ts` (×2) | `@ts-ignore` kullanımı | `@ts-expect-error` ile güncellendi |
+| 6 | `src/components/landing/AdminDirectLogin.tsx` | `catch (err: any)` güvensiz hata yakalama | `err: unknown` + `instanceof Error` kontrolü |
+| 7 | `src/pages/admin/AdminMarket.tsx` (×7) | `(l.profiles as any)?.full_name` tip atamaları | Doğrudan `l.profiles?.full_name` (interface zaten tanımlı) |
+| 8 | `src/pages/admin/AdminRequests.tsx` | `(t.profiles as any)?.full_name` tip ataması | Doğrudan `t.profiles?.full_name` |
+| 9 | `src/pages/swap/SwapCreate.tsx` | `user?.id!` (non-null-asserted-optional-chain) | `user!.id` olarak düzeltildi |
+| 10 | `src/pages/talepler/TaleplerCreate.tsx` | `_user` kullanılmayan değişken | `useAuth()` çağrısı olarak sadeleştirildi |
+| 11 | `src/pages/talepler/Tracker.tsx` | `setHasFiredConfetti` → `useEffect` içinde `setState` | `useState` → `useRef` ile değiştirildi |
+
+**Sonuç:** ESLint ✅ 0 hata · TypeScript (tsc --noEmit) ✅ 0 hata
+
 ### v3.1.0 — 09 Nisan 2026
 **🔧 Senkronizasyon ve Modernizasyon:**
 - **GitHub Sync**: Web repositoriesi GitHub'daki en güncel sürümle senkronize edildi.
@@ -367,5 +388,5 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Güncelleme: 09 Nisan 2026*
+*Son Güncelleme: 09 Nisan 2026, 22:50 (UTC+3)*
 

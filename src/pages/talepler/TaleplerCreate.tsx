@@ -7,7 +7,7 @@ import { getCities, getDistricts } from '../../data/locations';
 
 const TaleplerCreate = () => {
     const navigate = useNavigate();
-    const { user: _user } = useAuth();
+    useAuth(); // Auth context required for session
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [city, setCity] = useState('');

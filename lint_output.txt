@@ -1,0 +1,81 @@
+﻿
+> anti@0.0.0 lint
+> eslint .
+
+
+C:\Users\roman\anti\src\components\landing\AdminDirectLogin.tsx
+  36:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\roman\anti\src\lib\services.ts
+  134:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  153:18  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  173:18  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  247:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\roman\anti\src\lib\supabase.ts
+  121:1  error  Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment
+  124:1  error  Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment
+  126:1  error  Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment
+
+C:\Users\roman\anti\src\pages\Home.tsx
+  86:13  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\roman\anti\src\pages\Home.tsx:86:13
+  84 |         // Reset slide if it goes out of bounds when switching view
+  85 |         if (currentSlide >= banners.length) {
+> 86 |             setCurrentSlide(0);
+     |             ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  87 |         }
+  88 |     }, [isMobile, banners.length, currentSlide]);
+  89 |  react-hooks/set-state-in-effect
+
+C:\Users\roman\anti\src\pages\Profile.tsx
+  34:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  45:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\roman\anti\src\pages\admin\AdminMarket.tsx
+   87:24   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   95:24   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  228:44   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  321:59   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  321:133  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  323:96   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\roman\anti\src\pages\admin\AdminRequests.tsx
+  99:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\roman\anti\src\pages\swap\SwapCreate.tsx
+  119:27  error  Optional chain expressions can return undefined by design - using a non-null assertion is unsafe and wrong  @typescript-eslint/no-non-null-asserted-optional-chain
+
+C:\Users\roman\anti\src\pages\talepler\TaleplerCreate.tsx
+  10:19  error  '_user' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\roman\anti\src\pages\talepler\Tracker.tsx
+  59:13  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\roman\anti\src\pages\talepler\Tracker.tsx:59:13
+  57 |         if (transaction?.status === 'completed' && !hasFiredConfetti) {
+  58 |             runConfetti();
+> 59 |             setHasFiredConfetti(true);
+     |             ^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  60 |         }
+  61 |     }, [transaction?.status, hasFiredConfetti]);
+  62 |  react-hooks/set-state-in-effect
+
+C:\Users\roman\anti\supabase\functions\gemini-bot\index.ts
+  38:11  error  'previous_interaction_id' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+Ô£û 22 problems (22 errors, 0 warnings)
+

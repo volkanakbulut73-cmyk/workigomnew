@@ -33,8 +33,9 @@ export const AdminDirectLogin = () => {
 
             // 3. Admin Sayfasına Tam Sayfa Yönlendir (Contextleri tazelemek için)
             window.location.href = '/admin/requests';
-        } catch (err: any) {
-            alert('Giriş başarısız: ' + err.message);
+        } catch (err: unknown) {
+            const errorMessage = err instanceof Error ? err.message : 'Bilinmeyen bir hata oluştu';
+            alert('Giriş başarısız: ' + errorMessage);
             setLoading(false);
         }
     };

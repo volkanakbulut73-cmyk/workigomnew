@@ -116,7 +116,7 @@ const SwapCreate = () => {
             }
 
             await SwapService.createListing({
-                owner_id: user?.id!,
+                owner_id: user!.id,
                 title: title,
                 description: description,
                 required_balance: Number(amount),

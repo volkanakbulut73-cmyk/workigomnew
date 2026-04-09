@@ -84,7 +84,7 @@ const AdminMarket: React.FC = () => {
     ? completed.filter(l =>
         l.title?.toLowerCase().includes(archiveSearch.toLowerCase()) ||
         l.listing_id?.toLowerCase().includes(archiveSearch.toLowerCase()) ||
-        (l.profiles as any)?.full_name?.toLowerCase().includes(archiveSearch.toLowerCase())
+        l.profiles?.full_name?.toLowerCase().includes(archiveSearch.toLowerCase())
       )
     : completed;
 
@@ -92,7 +92,7 @@ const AdminMarket: React.FC = () => {
     ? active.filter(l =>
         l.title?.toLowerCase().includes(activeSearch.toLowerCase()) ||
         l.listing_id?.toLowerCase().includes(activeSearch.toLowerCase()) ||
-        (l.profiles as any)?.full_name?.toLowerCase().includes(activeSearch.toLowerCase())
+        l.profiles?.full_name?.toLowerCase().includes(activeSearch.toLowerCase())
       )
     : active;
 
@@ -225,7 +225,7 @@ const AdminMarket: React.FC = () => {
                   {filteredActive.map((item) => (
                     <tr key={item.id} className="hover:bg-[#39ff14]/[0.02] transition-colors group">
                       <td className="p-4 text-sm text-[#e1e2e7] font-medium font-['Space_Grotesk'] capitalize">
-                        {(item.profiles as any)?.full_name || 'Anonim'}
+                        {item.profiles?.full_name || 'Anonim'}
                       </td>
                       <td className="p-4">
                         <div className="flex flex-col gap-1">
@@ -318,9 +318,9 @@ const AdminMarket: React.FC = () => {
                         <td className="p-4">
                           <div className="flex items-center gap-2">
                             <div className="w-5 h-5 rounded-full overflow-hidden border border-[#3c4b35]/30">
-                              <img src={(item.profiles as any)?.avatar_url || `https://ui-avatars.com/api/?name=${(item.profiles as any)?.full_name || 'X'}&background=random`} alt="" className="w-full h-full object-cover grayscale" />
+                              <img src={item.profiles?.avatar_url || `https://ui-avatars.com/api/?name=${item.profiles?.full_name || 'X'}&background=random`} alt="" className="w-full h-full object-cover grayscale" />
                             </div>
-                            <span className="text-[11px] text-[#baccb0]/60">{(item.profiles as any)?.full_name || 'Anonim'}</span>
+                            <span className="text-[11px] text-[#baccb0]/60">{item.profiles?.full_name || 'Anonim'}</span>
                           </div>
                         </td>
                         <td className="p-4">

@@ -96,7 +96,7 @@ const AdminRequests: React.FC = () => {
     ? completed.filter(t =>
         t.listing_title?.toLowerCase().includes(archiveSearch.toLowerCase()) ||
         t.listing_id?.toLowerCase().includes(archiveSearch.toLowerCase()) ||
-        (t.profiles as any)?.full_name?.toLowerCase().includes(archiveSearch.toLowerCase())
+        t.profiles?.full_name?.toLowerCase().includes(archiveSearch.toLowerCase())
       )
     : completed;
 

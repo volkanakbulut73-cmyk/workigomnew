@@ -63,8 +63,6 @@ const Home = () => {
     }, []);
 
     // Banner Carousel logic
-    const [currentSlide, setCurrentSlide] = useState(0);
-
     const mobileBanners = [
         { id: 1, image: '/ban1.png', badge: 'Canlı İşlem Ağı', title: 'Hızlı ve Güvenli QR Takas', highlight: 'QR Takas', desc: 'Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.' },
         { id: 2, image: '/ban2.png', badge: 'Siber Güvenlik', title: 'Sıfır Hata ve Maksimum Güvenlik', highlight: 'Sıfır Hata', desc: 'Tüm işlemleriniz blok zinciri düzeyinde güvenli ağlar ve anlık moderasyon ile korunmaktadır.' },
@@ -80,12 +78,8 @@ const Home = () => {
 
     const banners = isMobile ? mobileBanners : webBanners;
 
-    useEffect(() => {
-        // Reset slide if it goes out of bounds when switching view
-        if (currentSlide >= banners.length) {
-            setCurrentSlide(0);
-        }
-    }, [isMobile, banners.length, currentSlide]);
+    const [rawCurrentSlide, setCurrentSlide] = useState(0);
+    const currentSlide = rawCurrentSlide >= banners.length ? 0 : rawCurrentSlide;
 
     useEffect(() => {
         const timer = setInterval(() => {

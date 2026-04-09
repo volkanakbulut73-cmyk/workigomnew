@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { DBService, SwapService } from '../../lib/services';
@@ -13,7 +13,7 @@ const Tracker = () => {
     const { user } = useAuth();
     const [transaction, setTransaction] = useState<Transaction | null>(null);
     const [loading, setLoading] = useState(true);
-    const [hasFiredConfetti, setHasFiredConfetti] = useState(false);
+    const hasFiredConfettiRef = useRef(false);
 
     const runConfetti = () => {
         const count = 200;
@@ -54,11 +54,11 @@ const Tracker = () => {
     };
 
     useEffect(() => {
-        if (transaction?.status === 'completed' && !hasFiredConfetti) {
+        if (transaction?.status === 'completed' && !hasFiredConfettiRef.current) {
             runConfetti();
-            setHasFiredConfetti(true);
+            hasFiredConfettiRef.current = true;
         }
-    }, [transaction?.status, hasFiredConfetti]);
+    }, [transaction?.status]);
 
     useEffect(() => {
         if (id) {

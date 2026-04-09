@@ -131,7 +131,7 @@ export const DBService = {
                 .select()
                 .single(),
             10000
-        ) as any;
+        ) as { data: Transaction; error: Error | null };
 
         if (error) {
             console.error('Create Transaction Error:', error);
@@ -150,7 +150,7 @@ export const DBService = {
                     .eq('status', 'waiting-supporter')
                     .order('created_at', { ascending: false }),
                 15000
-            ) as any;
+            ) as { data: unknown[]; error: Error | null };
 
             if (error) throw error;
             return data || [];
@@ -170,7 +170,7 @@ export const DBService = {
                     .in('status', ['completed', 'cancelled', 'dismissed'])
                     .order('created_at', { ascending: false }),
                 10000
-            ) as any;
+            ) as { data: unknown[] };
             return data || [];
         } catch (e) {
             console.error('getCompletedTransactions error:', e);
@@ -244,7 +244,7 @@ export const DBService = {
                 .select()
                 .single(),
             15000
-        ) as any;
+        ) as { data: Transaction; error: Error | null };
 
         if (error) {
             console.error('Accept Transaction Error:', error);
