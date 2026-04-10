@@ -32,9 +32,95 @@ Workigom, kullanıcıların yemek kartı bakiyelerini paylaşmalarını veya yem
 *   **`expiry_date` (timestamptz):** İlanın geçerlilik süresi (Default: +30 gün).
 *   **`listing_id` (text):** Otomatik üretilen benzersiz işlem numarası (REQ-XXXX).
 
-**Güvenlik / RLS Önerileri:**
-*   **SELECT:** Yalnızca `seeker_id` veya `supporter_id` giriş yapan kullanıcıya eşitse görebilsin.
-*   **INSERT:** Yalnızca `seeker_id = auth.uid()` olarak oluşturulabilir.
+**Güvenlik / RLS Politikaları (KESİNLEŞTİRİLMİŞ — 10 Nisan 2026):**
+
+> ⛔ **KRİTİK UYARI: BU POLİTİKALAR KESİNLEŞTİRİLMİŞTİR. HİÇBİR KOŞULDA DEĞİŞTİRİLMEMELİ, SİLİNMEMELİ VEYA YENİDEN YAZILMAMALIDIR. Bu yapılandırma Web ve Mobile platformlarının ortak veritabanı üzerinde sorunsuz çalışmasını sağlayan tek doğru konfigürasyondur. Müdahale edilmesi durumunda her iki platformda da talep görünürlüğü, admin onay akışı ve iptal mekanizması BOZULUR.**
+
+*   **SELECT — `"Islemleri Goruntuleme"`:**
+    ```sql
+    CREATE POLICY "Islemleri Goruntuleme" ON public.transactions
+      FOR SELECT USING (
+        auth.uid() = seeker_id
+        OR auth.uid() = supporter_id
+        OR status = 'waiting-supporter'
+        OR EXISTS (
+          SELECT 1 FROM public.profiles
+          WHERE id = auth.uid() AND role = 'admin'
+        )
+      );
+    ```
+    **Açıklama:** Kullanıcılar kendi taleplerini (`seeker_id`) ve destekledikleri talepleri (`supporter_id`) görebilir. `waiting-supporter` statüsündeki talepler herkes tarafından görülür (eşleşme havuzu). Admin rolündeki kullanıcılar **tüm** talepleri (pending dahil) görebilir.
+
+*   **INSERT — `"Talep Olusturma"`:**
+    ```sql
+    CREATE POLICY "Talep Olusturma" ON public.transactions
+      FOR INSERT WITH CHECK (auth.uid() = seeker_id);
+    ```
+
+*   **UPDATE — `"Talep Guncelleme"`:**
+    ```sql
+    CREATE POLICY "Talep Guncelleme" ON public.transactions
+      FOR UPDATE USING (
+        auth.uid() = seeker_id
+        OR auth.uid() = supporter_id
+        OR (supporter_id IS NULL AND status = 'waiting-supporter')
+        OR EXISTS (
+          SELECT 1 FROM public.profiles
+          WHERE id = auth.uid() AND role = 'admin'
+        )
+      ) WITH CHECK (
+        auth.uid() = seeker_id
+        OR auth.uid() = supporter_id
+        OR EXISTS (
+          SELECT 1 FROM public.profiles
+          WHERE id = auth.uid() AND role = 'admin'
+        )
+      );
+    ```
+    **Açıklama:** Taraflar kendi işlemlerini güncelleyebilir. Destekçisi olmayan `waiting-supporter` talepleri herkes tarafından kabul edilebilir. Admin rolündeki kullanıcılar tüm talepleri güncelleyebilir (onay/red).
+
+### 🔄 Talep Yaşam Döngüsü (Transaction Lifecycle)
+
+> ⛔ **BU AKIŞ KESİNLEŞTİRİLMİŞTİR. DEĞİŞTİRİLMEMELİDİR.**
+
+```
+Kullanıcı talep oluşturur (Web veya Mobile)
+        │
+        ▼
+   status = 'pending'  ←── Kullanıcı sadece kendi talebini görür
+        │
+        ▼
+   Admin Paneli (SENTINEL) → "Onay Vitrini"nde görünür
+        │
+   ┌────┴────┐
+   │ ONAYLA  │  REDDİ
+   ▼         ▼
+ 'waiting-supporter'   'dismissed'
+   │
+   ▼
+  Tüm kullanıcılar Talepler sayfasında görür (eşleşme havuzu)
+   │
+   ▼
+  Supporter kabul eder → 'waiting-cash-payment'
+   │
+   ▼
+  Seeker ödeme yapar → 'cash-paid'
+   │
+   ▼
+  Supporter QR yükler → 'qr-uploaded'
+   │
+   ▼
+  Seeker onaylar → 'completed' ✅
+```
+
+### 🚫 İptal Davranışı (Cancel Differentiation)
+
+> ⛔ **BU MANTIK KESİNLEŞTİRİLMİŞTİR. DEĞİŞTİRİLMEMELİDİR.**
+
+| Kim İptal Etti | Sonuç | Açıklama |
+|----------------|-------|----------|
+| **Seeker** (talep sahibi) | `status → 'cancelled'` | Talep kalıcı olarak iptal olur |
+| **Supporter** (destekçi) | `status → 'waiting-supporter'`, `supporter_id → null` | Talep havuza geri döner, başka supporter aranır |
 
 ________________________________________
 
@@ -360,6 +446,15 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 
 ## 📋 Değişiklik Günlüğü (Changelog)
 
+### v3.3.0 — 10 Nisan 2026, 05:00 (UTC+3)
+**🔒 Çapraz Platform Veritabanı Uyum & RLS Kesinleştirmesi:**
+
+- **RLS Politika Düzeltmesi**: `transactions` tablosunun SELECT ve UPDATE politikaları admin rolü desteği ile yeniden yapılandırıldı. Admin artık `pending` talepleri görebilir ve onay/red yapabilir.
+- **Admin Onay Akışı**: Web ve Mobile'dan oluşturulan tüm talepler `status = 'pending'` ile başlar, admin onayı sonrası `waiting-supporter` olur.
+- **İptal Farklılaştırması**: `cancelTransactionBySeeker` (kalıcı iptal) ve `cancelTransactionBySupporter` (havuza geri döndürme) fonksiyonları Web'e eklendi, Tracker güncellendi.
+- **Tip Senkronizasyonu**: Mobile `Profile` tipine `role` eklendi, `SwapListing`'den deprecated `user_id` kaldırıldı.
+- **SQL Referans Dosyası**: `database/fix_rls_admin_policies.sql` oluşturuldu.
+
 ### v3.2.0 — 09 Nisan 2026, 22:50 (UTC+3)
 **🛠️ ESLint & Kod Kalitesi Düzeltme Raporu:**
 
@@ -388,5 +483,5 @@ Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. D�
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Güncelleme: 09 Nisan 2026, 22:50 (UTC+3)*
+*Son Güncelleme: 10 Nisan 2026, 05:00 (UTC+3)*
 

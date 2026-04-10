@@ -251,6 +251,36 @@ export const DBService = {
             throw error;
         }
         return data as Transaction;
+    },
+
+    // Seeker iptal ederse → talep tamamen iptal olur
+    async cancelTransactionBySeeker(transactionId: string) {
+        const { data, error } = await supabase
+            .from('transactions')
+            .update({ status: 'cancelled' })
+            .eq('id', transactionId)
+            .select()
+            .single();
+
+        if (error) throw error;
+        return data as Transaction;
+    },
+
+    // Supporter iptal ederse → talep listeye geri döner, başka supporter aranır
+    async cancelTransactionBySupporter(transactionId: string) {
+        const { data, error } = await supabase
+            .from('transactions')
+            .update({
+                status: 'waiting-supporter',
+                supporter_id: null,
+                support_percentage: 12,
+            })
+            .eq('id', transactionId)
+            .select()
+            .single();
+
+        if (error) throw error;
+        return data as Transaction;
     }
 };
 

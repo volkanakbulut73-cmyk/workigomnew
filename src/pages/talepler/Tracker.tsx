@@ -63,12 +63,16 @@ const Tracker = () => {
     useEffect(() => {
         if (id) {
             // Initial fetch
-            DBService.getTransactionById(id)
-                .then(tx => setTransaction(tx as Transaction))
-                .catch(err => console.error(err))
-                .finally(() => setLoading(false));
+            const fetchTransaction = () => {
+                DBService.getTransactionById(id)
+                    .then(tx => setTransaction(tx as Transaction))
+                    .catch(err => console.error(err))
+                    .finally(() => setLoading(false));
+            };
 
-            // Realtime subscription (works if enabled in Supabase)
+            fetchTransaction();
+
+            // Realtime: Broadcast dinleme (karşı taraf status değiştirdiğinde)
             const channel = supabase
                 .channel(`tx_${id}`)
                 .on('postgres_changes', {
@@ -77,15 +81,21 @@ const Tracker = () => {
                     table: 'transactions',
                     filter: `id=eq.${id}`
                 }, () => {
-                    // We must refetch to get the nested profile names
-                    DBService.getTransactionById(id)
-                        .then(tx => setTransaction(tx as Transaction))
-                        .catch(err => console.error(err));
+                    fetchTransaction();
+                })
+                .on('broadcast', { event: 'transaction_updated' }, (payload) => {
+                    if (payload.payload?.transactionId === id) {
+                        fetchTransaction();
+                    }
                 })
                 .subscribe();
 
+            // Polling: 3 saniyede bir DB'den güncel veriyi çek (mobile ile aynı)
+            const interval = setInterval(fetchTransaction, 3000);
+
             return () => {
                 supabase.removeChannel(channel);
+                clearInterval(interval);
             };
         }
     }, [id]);
@@ -140,9 +150,8 @@ const Tracker = () => {
     const handleConfirmTransaction = async () => {
         if (!id) return;
         try {
-            const completedAt = new Date().toISOString();
-            await DBService.updateTransactionStatus(id, 'completed', { completed_at: completedAt });
-            setTransaction({ ...transaction, status: 'completed', completed_at: completedAt } as Transaction);
+            await DBService.updateTransactionStatus(id, 'completed');
+            setTransaction({ ...transaction, status: 'completed' } as Transaction);
         } catch (err) {
             console.error(err);
         }
@@ -150,9 +159,16 @@ const Tracker = () => {
 
     const handleCancel = async () => {
         if (!id) return;
-        if (confirm('İşlemi iptal etmek istediğinize emin misiniz?')) {
+        const confirmMessage = isSeeker 
+            ? 'Talebi iptal etmek istediğinize emin misiniz? Talep kalıcı olarak iptal edilecek.'
+            : 'Destekten çekilmek istediğinize emin misiniz? Talep yeniden eşleşme havuzuna düşecek.';
+        if (confirm(confirmMessage)) {
             try {
-                await DBService.updateTransactionStatus(id, 'cancelled');
+                if (isSeeker) {
+                    await DBService.cancelTransactionBySeeker(id);
+                } else {
+                    await DBService.cancelTransactionBySupporter(id);
+                }
                 navigate('/app/talepler');
             } catch (err) {
                 console.error(err);
@@ -169,9 +185,8 @@ const Tracker = () => {
 
         try {
             const url = await SwapService.uploadImage(file, 'images');
-            const qrUploadedAt = new Date().toISOString();
-            await DBService.updateTransactionStatus(id, 'qr-uploaded', { qr_url: url, qr_uploaded_at: qrUploadedAt });
-            setTransaction({ ...transaction, status: 'qr-uploaded', qr_url: url, qr_uploaded_at: qrUploadedAt } as Transaction);
+            await DBService.updateTransactionStatus(id, 'qr-uploaded', { qr_url: url });
+            setTransaction({ ...transaction, status: 'qr-uploaded', qr_url: url } as Transaction);
         } catch (err) {
             console.error(err);
             alert('Fotoğraf yüklenirken bir hata oluştu.');

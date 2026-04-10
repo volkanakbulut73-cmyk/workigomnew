@@ -118,12 +118,9 @@ import { createClient } from '@supabase/supabase-js';
  * -- Supabase Dashboard -> Storage üzerinden 'images' ve 'qr-codes' bucketlarını public olarak oluşturmalısınız.
  */
 
-// @ts-expect-error - Vite env types might not be fully loaded
 const env = import.meta.env || {};
 
-// @ts-expect-error - Vite env types might not be fully loaded
 const supabaseUrl = env.VITE_SUPABASE_URL;
-// @ts-expect-error - Vite env types might not be fully loaded
 const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY;
 
 const isConfigured = 

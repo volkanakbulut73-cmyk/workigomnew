@@ -12,7 +12,6 @@ interface TalepItem {
   status: string;
   support_percentage: number;
   created_at: string;
-  completed_at: string | null;
   expiry_date: string | null;
   profiles?: { full_name: string; avatar_url: string } | null;
 }
@@ -286,7 +285,7 @@ const AdminRequests: React.FC = () => {
                       </td>
                       <td className="p-4">
                         <div className="flex items-center gap-1.5 text-[10px] text-[#baccb0]/30 font-mono">
-                          <Calendar size={10} /> {formatDate(t.completed_at || t.created_at)}
+                          <Calendar size={10} /> {formatDate(t.created_at)}
                         </div>
                       </td>
                     </tr>
