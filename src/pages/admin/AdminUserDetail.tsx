@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import {
   ChevronLeft, Shield, ShieldCheck, BarChart3, ShoppingBag, FileText, Activity,
-  User, MapPin, Calendar, ExternalLink, Loader2, Ban, CheckCircle2
+  User, MapPin, Calendar, ExternalLink, Loader2, Ban
 } from 'lucide-react';
 
 /* ═══ Types ═══ */

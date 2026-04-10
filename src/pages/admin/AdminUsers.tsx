@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { Loader2, Search, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, Search, RefreshCw } from 'lucide-react';
 
 interface UserRow {
   id: string;
