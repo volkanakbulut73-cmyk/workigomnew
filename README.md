@@ -148,6 +148,35 @@ Her iki platform da Tracker ekranında aynı üç mekanizmayı **eş zamanlı** 
 
 ________________________________________
 
+### `transactions_archive` — Tamamlanmış İşlemler Arşivi
+**Açıklama:**
+Tamamlanan, iptal edilen veya reddedilen talepler otomatik olarak bu tabloya kopyalanır. Admin panelindeki "Operasyon Geçmişi" bölümü veriyi bu tablodan çeker.
+
+> ⛔ **BU TABLO VE TRİGGER KESİNLEŞTİRİLMİŞTİR. DEĞİŞTİRİLMEMELİDİR.**
+
+**Otomatik Arşivleme Mekanizması:**
+*   `transactions` tablosunda bir kayıt `completed`, `cancelled` veya `dismissed` statüsüne geçtiğinde, `trg_archive_transaction` trigger'ı otomatik olarak `transactions_archive` tablosuna kopyalar.
+*   Aynı ID tekrar arşivlenirse `ON CONFLICT` ile güncellenir (duplicate oluşmaz).
+
+**Kolonlar:**
+*   `transactions` tablosuyla aynı yapıda + ek `archived_at` (timestamptz) sütunu.
+
+**RLS Politikası — `"Arsiv Goruntuleme"`:**
+```sql
+CREATE POLICY "Arsiv Goruntuleme" ON public.transactions_archive
+  FOR SELECT USING (
+    auth.uid() = seeker_id
+    OR EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE id = auth.uid() AND role = 'admin'
+    )
+  );
+```
+
+**SQL Referans Dosyası:** `database/create_transactions_archive.sql`
+
+________________________________________
+
 ### `channel_messages` — Kanal Mesajları Tablosu
 **Açıklama:**
 Uygulamanın gerçek zamanlı iletişim (kanal/chat) sistemi için gönderilmiş tüm broadcast/mesaj verilerini saklar.
@@ -470,6 +499,15 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 
 ## 📋 Değişiklik Günlüğü (Changelog)
 
+### v3.4.0 — 10 Nisan 2026, 08:00 (UTC+3)
+**📦 Arşiv Sistemi & Admin Panel Sadeleştirmesi:**
+
+- **`transactions_archive` Tablosu**: Tamamlanan/iptal edilen/reddedilen talepler otomatik olarak arşiv tablosuna kopyalanır (DB trigger ile).
+- **Admin Operasyon Geçmişi**: Artık `transactions_archive` tablosundan veri çeker (eskiden `transactions` tablosundan filtreleniyordu).
+- **Admin Panel Sadeleştirmesi**: Sayfa başlığı ("P2P Takas Yönetimi" + sayaçlar) kaldırıldı, dikey alan kazanıldı.
+- **Operasyon Geçmişi Tablosu**: 6 sütundan 4 sütuna sadeleştirildi (İşlem_ID, Kullanıcı, Tutar, Timestamp).
+- **SQL Referans Dosyası**: `database/create_transactions_archive.sql` oluşturuldu.
+
 ### v3.3.0 — 10 Nisan 2026, 05:00 (UTC+3)
 **🔒 Çapraz Platform Veritabanı Uyum & RLS Kesinleştirmesi:**
 
@@ -507,5 +545,5 @@ Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. D�
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Güncelleme: 10 Nisan 2026, 05:00 (UTC+3)*
+*Son Güncelleme: 10 Nisan 2026, 08:00 (UTC+3)*
 
