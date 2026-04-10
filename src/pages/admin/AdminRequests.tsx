@@ -45,6 +45,7 @@ const StatusBadge = ({ status }: { status: string }) => {
 
 const AdminRequests: React.FC = () => {
   const [transactions, setTransactions] = useState<TalepItem[]>([]);
+  const [archiveData, setArchiveData] = useState<TalepItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [archiveSearch, setArchiveSearch] = useState('');
 
@@ -55,12 +56,21 @@ const AdminRequests: React.FC = () => {
   const fetchAll = async () => {
     setLoading(true);
     try {
+      // Aktif talepler (transactions tablosundan)
       const { data, error } = await supabase
         .from('transactions')
         .select('*, profiles:seeker_id(full_name, avatar_url)')
         .order('created_at', { ascending: false });
       if (error) throw error;
       setTransactions(data || []);
+
+      // Arşiv (transactions_archive tablosundan)
+      const { data: archiveRows, error: archiveError } = await supabase
+        .from('transactions_archive')
+        .select('*, profiles:seeker_id(full_name, avatar_url)')
+        .order('archived_at', { ascending: false });
+      if (archiveError) throw archiveError;
+      setArchiveData(archiveRows || []);
     } catch (err) {
       console.error('Fetch error:', err);
     } finally {
@@ -89,15 +99,14 @@ const AdminRequests: React.FC = () => {
 
   const pending = transactions.filter(t => t.status === 'pending' && !isExpired(t));
   const active = transactions.filter(t => ['waiting-supporter', 'waiting-cash-payment', 'cash-paid', 'qr-uploaded'].includes(t.status));
-  const completed = transactions.filter(t => ['completed', 'cancelled', 'dismissed'].includes(t.status) || isExpired(t));
 
   const filteredCompleted = archiveSearch.trim()
-    ? completed.filter(t =>
+    ? archiveData.filter(t =>
         t.listing_title?.toLowerCase().includes(archiveSearch.toLowerCase()) ||
         t.listing_id?.toLowerCase().includes(archiveSearch.toLowerCase()) ||
         t.profiles?.full_name?.toLowerCase().includes(archiveSearch.toLowerCase())
       )
-    : completed;
+    : archiveData;
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -111,14 +120,6 @@ const AdminRequests: React.FC = () => {
 
   return (
     <div className="p-10 flex flex-col gap-10 text-[#e1e2e7]">
-      {/* Page Header */}
-      <div className="flex flex-col gap-2">
-        <span className="text-[10px] font-['Space_Grotesk'] tracking-[0.4em] text-[#39ff14]/60 uppercase">Operasyon Merkezi // Talepler</span>
-        <h2 className="text-3xl font-['Space_Grotesk'] font-bold text-[#e1e2e7] uppercase tracking-tight">P2P Takas Yönetimi</h2>
-        <p className="text-[#baccb0]/60 font-['Space_Grotesk'] text-xs uppercase tracking-wider">
-          Aktif Döngü: <span className="text-[#39ff14] font-bold">{active.length}</span> · Bekleyen: <span className="text-yellow-400 font-bold">{pending.length}</span>
-        </p>
-      </div>
 
       {/* ═══════ SECTION 1: ONAY VİTRİNİ (Pending) ═══════ */}
       <section>
