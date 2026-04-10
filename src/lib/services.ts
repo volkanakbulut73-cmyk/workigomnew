@@ -197,9 +197,12 @@ export const DBService = {
             .from('transactions')
             .select(`*, seeker:profiles!seeker_id(full_name), supporter:profiles!supporter_id(full_name)`)
             .eq('id', transactionId)
-            .single();
+            .maybeSingle();
 
-        if (error && error.code !== 'PGRST116') throw error;
+        if (error) {
+            console.error('getTransactionById error:', error);
+            throw error;
+        }
         return data || null;
     },
 
