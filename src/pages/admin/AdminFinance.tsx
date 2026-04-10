@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
-  DollarSign, TrendingUp, Percent, BarChart3, Download, Filter,
+  BarChart3, Download, Filter,
   Shield, Clock, Users, Landmark, AlertTriangle, Loader2
 } from 'lucide-react';
 
