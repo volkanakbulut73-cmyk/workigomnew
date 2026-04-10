@@ -23,6 +23,7 @@ import Muhabbet from './pages/Muhabbet';
 import AdminLayout from './layouts/AdminLayout';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
+import AdminUserDetail from './pages/admin/AdminUserDetail';
 import AdminRequests from './pages/admin/AdminRequests';
 import AdminMarket from './pages/admin/AdminMarket';
 import AdminFinance from './pages/admin/AdminFinance';
@@ -88,6 +89,7 @@ const AppContent = () => {
       >
         <Route index element={<AdminDashboard />} />
         <Route path="users" element={<AdminUsers />} />
+        <Route path="users/:userId" element={<AdminUserDetail />} />
         <Route path="requests" element={<AdminRequests />} />
         <Route path="market" element={<AdminMarket />} />
         <Route path="finance" element={<AdminFinance />} />

@@ -1,127 +1,167 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '../../lib/supabase';
+import { Loader2, Search, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+
+interface UserRow {
+  id: string;
+  full_name: string;
+  avatar_url: string | null;
+  city: string | null;
+  role: string | null;
+  created_at: string;
+}
 
 const AdminUsers: React.FC = () => {
+  const navigate = useNavigate();
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [totalCount, setTotalCount] = useState(0);
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    setLoading(true);
+    try {
+      const { count } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
+      setTotalCount(count || 0);
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, avatar_url, city, role, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      setUsers(data || []);
+    } catch (err) {
+      console.error('Users fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = search.trim()
+    ? users.filter(u =>
+        u.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+        u.city?.toLowerCase().includes(search.toLowerCase()) ||
+        u.id.toLowerCase().includes(search.toLowerCase())
+      )
+    : users;
+
+  const formatDate = (d: string) => new Date(d).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+  // Son 7 gün
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const newUsersCount = users.filter(u => new Date(u.created_at) > sevenDaysAgo).length;
+  const adminCount = users.filter(u => u.role === 'admin').length;
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 size={28} className="animate-spin text-[#39ff14]" />
+      </div>
+    );
+  }
+
   return (
     <div className="p-10 flex flex-col gap-8 text-[#e1e2e7]">
-      {/* Context Header */}
-      <div className="flex flex-col gap-2">
-        <span className="text-[10px] font-['Space_Grotesk'] tracking-[0.4em] text-[#39ff14]/60 uppercase">Güvenlik Segmenti // Kullanıcı Operasyonları</span>
-        <h2 className="text-3xl font-['Space_Grotesk'] font-bold text-[#e1e2e7] uppercase tracking-tight">Workigom Siber Operasyon Merkezi</h2>
-      </div>
 
       {/* Stats Bento Grid */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="md:col-span-2 bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col justify-between h-40 relative overflow-hidden group">
+        <div className="md:col-span-2 bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col justify-between h-36 relative overflow-hidden group">
           <div className="absolute -right-4 -bottom-4 opacity-5 text-8xl font-black font-['Space_Grotesk'] group-hover:opacity-10 transition-opacity">01</div>
           <p className="text-xs font-['Space_Grotesk'] text-[#c3c6cf] tracking-widest uppercase">Toplam Kullanıcı</p>
           <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-['Space_Grotesk'] font-bold text-[#39ff14]">12,842</span>
-            <span className="text-xs text-[#39ff14]/60">+12% geçen yıla göre</span>
+            <span className="text-5xl font-['Space_Grotesk'] font-bold text-[#39ff14]">{totalCount.toLocaleString('tr-TR')}</span>
           </div>
         </div>
-        <div className="md:col-span-2 bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col justify-between h-40 relative overflow-hidden group">
+        <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col justify-between h-36 relative overflow-hidden group">
           <div className="absolute -right-4 -bottom-4 opacity-5 text-8xl font-black font-['Space_Grotesk'] group-hover:opacity-10 transition-opacity">02</div>
-          <p className="text-xs font-['Space_Grotesk'] text-[#c3c6cf] tracking-widest uppercase">Yeni Kullanıcılar (Son 7 Gün)</p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-['Space_Grotesk'] font-bold text-[#e1e2e7]">439</span>
-            <span className="material-symbols-outlined text-[#39ff14] text-sm">trending_up</span>
-          </div>
+          <p className="text-xs font-['Space_Grotesk'] text-[#c3c6cf] tracking-widest uppercase">Yeni (7 Gün)</p>
+          <span className="text-4xl font-['Space_Grotesk'] font-bold text-[#e1e2e7]">{newUsersCount}</span>
+        </div>
+        <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col justify-between h-36 relative overflow-hidden group">
+          <div className="absolute -right-4 -bottom-4 opacity-5 text-8xl font-black font-['Space_Grotesk'] group-hover:opacity-10 transition-opacity">03</div>
+          <p className="text-xs font-['Space_Grotesk'] text-[#c3c6cf] tracking-widest uppercase">Admin Sayısı</p>
+          <span className="text-4xl font-['Space_Grotesk'] font-bold text-[#facc15]">{adminCount}</span>
         </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-4 py-4 px-6 bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20">
-        <span className="text-[10px] font-['Space_Grotesk'] tracking-widest text-[#baccb0] uppercase mr-2">Filtreler:</span>
-        <select className="bg-[#191c1f] border-b border-[#3c4b35]/30 text-xs font-['Space_Grotesk'] text-[#c3c6cf] py-2 px-4 focus:ring-0 focus:border-[#39ff14] transition-colors outline-none cursor-pointer">
-          <option>Şehir: TÜM_KONUMLAR</option>
-          <option>Istanbul</option>
-          <option>Ankara</option>
-          <option>Izmir</option>
-        </select>
-        <select className="bg-[#191c1f] border-b border-[#3c4b35]/30 text-xs font-['Space_Grotesk'] text-[#c3c6cf] py-2 px-4 focus:ring-0 focus:border-[#39ff14] transition-colors outline-none cursor-pointer">
-          <option>Yaş: TÜM_ARALIK</option>
-          <option>18-24</option>
-          <option>25-34</option>
-          <option>35-44</option>
-        </select>
-        <select className="bg-[#191c1f] border-b border-[#3c4b35]/30 text-xs font-['Space_Grotesk'] text-[#c3c6cf] py-2 px-4 focus:ring-0 focus:border-[#39ff14] transition-colors outline-none cursor-pointer">
-          <option>Cinsiyet: TÜMÜ</option>
-          <option>Erkek</option>
-          <option>Kadın</option>
-          <option>Diğer</option>
-        </select>
-        <button className="ml-auto flex items-center gap-2 text-[10px] font-['Space_Grotesk'] text-[#39ff14] uppercase tracking-widest hover:opacity-80 transition-opacity">
-          <span className="material-symbols-outlined text-sm">refresh</span>
-          Filtreleri Sıfırla
+      {/* Search Bar */}
+      <div className="flex items-center gap-4 py-3 px-6 bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20">
+        <Search size={14} className="text-[#baccb0]/50" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="İsim, şehir veya ID ara..."
+          className="flex-1 bg-transparent text-xs font-['Space_Grotesk'] text-[#e1e2e7] outline-none placeholder-[#baccb0]/30 tracking-wider"
+        />
+        <button onClick={fetchUsers} className="flex items-center gap-2 text-[10px] font-['Space_Grotesk'] text-[#39ff14] uppercase tracking-widest hover:opacity-80 transition-opacity">
+          <RefreshCw size={12} /> Yenile
         </button>
       </div>
 
       {/* User List Table */}
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-12 px-8 text-[10px] font-['Space_Grotesk'] text-[#baccb0] tracking-[0.2em] uppercase mb-2">
-          <div className="col-span-4">İsim</div>
-          <div className="col-span-2">Şehir</div>
-          <div className="col-span-2">Yaş</div>
-          <div className="col-span-2">Cinsiyet</div>
-          <div className="col-span-2 text-right">İşlemler</div>
-        </div>
-        
-        <div className="flex flex-col gap-3">
-          {/* Table Row 1 */}
-          <div className="grid grid-cols-12 items-center px-8 py-4 bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/10 hover:border-[#39ff14]/30 transition-all duration-300 group">
-            <div className="col-span-4 flex items-center gap-3">
-              <div className="w-8 h-8 bg-[#191c1f] rounded border border-[#3c4b35]/30 flex items-center justify-center overflow-hidden">
-                <img className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFZnbl5Gt5pSfjk17kJrxuZTiUMJrJJ-rjVAAw1yvYi4RKU3-e5Qm7qLN-kk6V-3sexxM1H2XxsuuAU0nVS7IKWKVZseoNEQHgwTXJYBJZkfk-hEruJNkj1K9-TWDlSCSyzEHw70Tv7D5bxg59LssQWe5Wvvq99-ZOtBr78eJL6hRGkOAg91eIMSx5A4wrT9lH3RBW5lo7-uAoUEJEjE8Jbh_o0BGeS2cwF-j50MhXdHP-e9rOt5nsgjVYgJhlo-dj-evflLbTfNMV" />
-              </div>
-              <span className="text-sm font-medium text-[#e1e2e7]">Alex Volkov</span>
-            </div>
-            <div className="col-span-2 text-xs text-[#c3c6cf]">Istanbul</div>
-            <div className="col-span-2 text-xs text-[#c3c6cf]">28</div>
-            <div className="col-span-2 text-xs text-[#c3c6cf]">Erkek</div>
-            <div className="col-span-2 flex justify-end">
-              <button className="flex items-center gap-2 py-1.5 px-4 bg-[#93000a] text-[#ffdad6] text-[10px] font-['Space_Grotesk'] uppercase font-bold shadow-[0_0_12px_rgba(197,0,21,0.2)] hover:brightness-125 transition-all">
-                <span className="material-symbols-outlined text-xs">block</span>
-                Engelle
-              </button>
-            </div>
-          </div>
-          
-          {/* Table Row 3 (Banned State) */}
-          <div className="grid grid-cols-12 items-center px-8 py-4 bg-[#c50015]/5 border border-[#c50015]/20 backdrop-blur-xl transition-all duration-300 opacity-60">
-            <div className="col-span-4 flex items-center gap-3">
-              <div className="w-8 h-8 bg-[#191c1f] rounded border border-[#3c4b35]/30 flex items-center justify-center overflow-hidden">
-                <img className="w-full h-full object-cover grayscale opacity-50" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc_QxD6NpkX-vcnwVnb5-PcnPC5eGp3UiMsiN_cCpkI30aMFFa2jsFQdWGUxXhEmWmf2KiMYJXbHtYMSz3ut5_kjRfLh_Pu9XR4LNd8ElV9f4hRz5NKoPjpTJHvDGbHTpfZglJM5BeIcv7cAlLsSVgvYEnNZG3rXFEAUnh_aTkbvIDJwqbtwdUgjnWwZdwSK00HHaHhkOqWoOQTe5ljhCjk749xwUFmZOxC_zORDyeeheKgiQm-6LtaGVv_tEMbUfol4U_P_oLw8xA" />
-              </div>
-              <div>
-                <span className="text-sm font-medium text-[#e1e2e7] line-through">Marcus Vane</span>
-                <p className="text-[9px] text-[#c50015] font-bold uppercase tracking-widest">Durum: YASAKLI</p>
-              </div>
-            </div>
-            <div className="col-span-2 text-xs text-[#c3c6cf]">Berlin</div>
-            <div className="col-span-2 text-xs text-[#c3c6cf]">42</div>
-            <div className="col-span-2 text-xs text-[#c3c6cf]">Erkek</div>
-            <div className="col-span-2 flex justify-end">
-              <button className="flex items-center gap-2 py-1.5 px-4 border border-[#3c4b35]/40 text-[#c3c6cf] text-[10px] font-['Space_Grotesk'] uppercase hover:bg-[#1d2023] transition-all">
-                Engeli Kaldır
-              </button>
-            </div>
-          </div>
-        </div>
+      <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/15 overflow-hidden">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-[#191c1f]/50">
+              <th className="px-6 py-4 text-[10px] font-['Space_Grotesk'] text-[#baccb0]/60 tracking-widest uppercase">Kullanıcı</th>
+              <th className="px-6 py-4 text-[10px] font-['Space_Grotesk'] text-[#baccb0]/60 tracking-widest uppercase">Şehir</th>
+              <th className="px-6 py-4 text-[10px] font-['Space_Grotesk'] text-[#baccb0]/60 tracking-widest uppercase">Rol</th>
+              <th className="px-6 py-4 text-[10px] font-['Space_Grotesk'] text-[#baccb0]/60 tracking-widest uppercase">Kayıt Tarihi</th>
+              <th className="px-6 py-4 text-[10px] font-['Space_Grotesk'] text-[#baccb0]/60 tracking-widest uppercase text-right">İşlem</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#3c4b35]/5">
+            {filtered.map((u, i) => (
+              <tr
+                key={u.id}
+                onClick={() => navigate(`/admin/users/${u.id}`)}
+                className={`hover:bg-[#39ff14]/5 transition-colors cursor-pointer group ${i % 2 === 1 ? 'bg-[#0c0e12]/30' : ''}`}
+              >
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-[#191c1f] border border-[#3c4b35]/30 flex items-center justify-center overflow-hidden flex-shrink-0">
+                      {u.avatar_url ? (
+                        <img className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" src={u.avatar_url} alt="" />
+                      ) : (
+                        <span className="text-[10px] font-bold text-[#baccb0]/40">{u.full_name?.[0] || '?'}</span>
+                      )}
+                    </div>
+                    <span className="text-sm font-medium text-white group-hover:text-[#39ff14] transition-colors">{u.full_name || 'İsimsiz'}</span>
+                  </div>
+                </td>
+                <td className="px-6 py-4 text-xs text-[#c3c6cf]">{u.city || '—'}</td>
+                <td className="px-6 py-4">
+                  {u.role === 'admin' ? (
+                    <span className="text-[9px] font-bold font-['Space_Grotesk'] uppercase px-2 py-0.5 bg-[#39ff14]/10 border border-[#39ff14]/30 text-[#39ff14]">ADMIN</span>
+                  ) : (
+                    <span className="text-[9px] font-bold font-['Space_Grotesk'] uppercase px-2 py-0.5 border border-[#3c4b35]/20 text-[#baccb0]/50">USER</span>
+                  )}
+                </td>
+                <td className="px-6 py-4 text-xs text-[#baccb0]/50 font-mono">{formatDate(u.created_at)}</td>
+                <td className="px-6 py-4 text-right">
+                  <span className="text-[10px] font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    DETAY →
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {/* Pagination */}
-      <div className="mt-4 flex justify-between items-center px-6">
-        <span className="text-[10px] font-['Space_Grotesk'] text-[#c3c6cf] tracking-widest uppercase">12.842 kayıttan 1 - 25 arası gösteriliyor</span>
-        <div className="flex gap-4">
-          <button className="p-2 border border-[#3c4b35]/30 hover:border-[#39ff14] transition-colors cursor-pointer text-[#e1e2e7]">
-            <span className="material-symbols-outlined text-sm">arrow_back_ios_new</span>
-          </button>
-          <button className="p-2 border border-[#39ff14] bg-[#39ff14]/10 text-[#39ff14] cursor-pointer">
-            <span className="material-symbols-outlined text-sm">arrow_forward_ios</span>
-          </button>
-        </div>
+      <div className="flex justify-between items-center px-2">
+        <span className="text-[10px] font-['Space_Grotesk'] text-[#c3c6cf] tracking-widest uppercase">
+          {totalCount.toLocaleString('tr-TR')} kayıttan {filtered.length} gösteriliyor
+        </span>
       </div>
-
     </div>
   );
 };
