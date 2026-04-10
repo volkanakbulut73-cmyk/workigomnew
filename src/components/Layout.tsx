@@ -7,10 +7,16 @@ import { useNotifications } from '../hooks/useNotifications';
 const Layout = () => {
     const { profile, signOut } = useAuth();
     const location = useLocation();
-    const { unreadCount, unreadMessageCount } = useNotifications();
+    const { unreadCount, setUnreadCount, unreadMessageCount, setUnreadMessageCount } = useNotifications();
 
     // Admin system notifications + DM messages combined on message icon
     const totalInboxCount = unreadMessageCount + unreadCount;
+
+    const handleMessagesClick = () => {
+        // Immediately clear badge
+        setUnreadCount(0);
+        setUnreadMessageCount(0);
+    };
 
     const isTaleplerActive = location.pathname.includes('/app/talepler');
     const isMuhabbetActive = location.pathname.includes('/app/muhabbet');
@@ -46,6 +52,7 @@ const Layout = () => {
                             key={item.to}
                             to={item.to}
                             end={item.end}
+                            onClick={item.label === 'Mesajlarım' ? handleMessagesClick : undefined}
                             className={({ isActive }) =>
                                 `flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all ${isActive
                                     ? 'bg-[#16172d] text-[#39ff14] border border-[#39ff14]/20'
@@ -165,7 +172,7 @@ const Layout = () => {
                         <Store size={22} />
                         <span className="text-[8px] font-bold uppercase tracking-wider">Market</span>
                     </NavLink>
-                    <NavLink to="/app/messages" className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
+                    <NavLink to="/app/messages" onClick={handleMessagesClick} className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
                         <div className="relative">
                             <MessageSquare size={22} />
                             {totalInboxCount > 0 && (
