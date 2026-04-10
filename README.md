@@ -23,14 +23,16 @@ Workigom, kullanıcıların yemek kartı bakiyelerini paylaşmalarını veya yem
 *   **`supporter_id` (uuid):** İşlemi destekleyen veya ödemeyi yapan kullanıcı. Destekçi yoksa NULL olabilir.
 *   **`amount` (numeric(12,2)):** İşlem tutarı (para değeri). Kısıt: `CHECK (amount >= 0)`.
 *   **`listing_title` (text):** İşlemle ilişkili açıklayıcı başlık / ilan başlığı.
-*   **`status` (text):** İşlemin durumu (ör. `pending`, `awaiting_qr`, `confirmed`, `completed`, `cancelled`, `failed`).
+*   **`status` (text):** İşlemin durumu. Geçerli değerler: `pending`, `waiting-supporter`, `waiting-cash-payment`, `cash-paid`, `qr-uploaded`, `completed`, `cancelled`, `dismissed`.
 *   **`support_percentage` (integer):** Supporter tarafından üstlenilen yüzdelik pay (0–100). Kısıt: `CHECK (support_percentage >= 0 AND support_percentage <= 100)`.
 *   **`qr_url` (text):** İşleme ait QR kodu ya da doğrulama görselinin depolandığı URL.
 *   **`created_at` (timestamptz):** Oluşturulma zamanı. Varsayılan `now()`.
-*   **`qr_uploaded_at` (timestamptz):** Eğer QR görseli yüklendiyse yükleme zamanı.
-*   **`completed_at` (timestamptz):** İşlemin tamamlandığı zaman. Sadece `status = 'completed'` olduğunda dolu olmalıdır.
+*   **`city` (text):** İşlemin oluşturulduğu il.
+*   **`district` (text):** İşlemin oluşturulduğu ilçe.
 *   **`expiry_date` (timestamptz):** İlanın geçerlilik süresi (Default: +30 gün).
 *   **`listing_id` (text):** Otomatik üretilen benzersiz işlem numarası (REQ-XXXX).
+
+> ⛔ **ÖNEMLİ: `qr_uploaded_at` ve `completed_at` sütunları veritabanında MEVCUT DEĞİLDİR. Bu alanlara yazma/okuma işlemi yapılmamalıdır (PGRST204 hatasına neden olur).**
 
 **Güvenlik / RLS Politikaları (KESİNLEŞTİRİLMİŞ — 10 Nisan 2026):**
 
@@ -121,6 +123,28 @@ Kullanıcı talep oluşturur (Web veya Mobile)
 |----------------|-------|----------|
 | **Seeker** (talep sahibi) | `status → 'cancelled'` | Talep kalıcı olarak iptal olur |
 | **Supporter** (destekçi) | `status → 'waiting-supporter'`, `supporter_id → null` | Talep havuza geri döner, başka supporter aranır |
+
+### 📡 Tracker Mimarisi (Web & Mobile Ortak)
+
+> ⛔ **BU MİMARİ KESİNLEŞTİRİLMİŞTİR. DEĞİŞTİRİLMEMELİDİR.**
+
+**Realtime Güncelleme Stratejisi (Çift Katmanlı + Polling):**
+
+Her iki platform da Tracker ekranında aynı üç mekanizmayı **eş zamanlı** kullanır:
+
+| # | Mekanizma | Açıklama |
+|---|-----------|----------|
+| 1 | **postgres_changes** | Supabase Realtime Replication açıksa `UPDATE` eventleri anında dinler |
+| 2 | **broadcast** | `transaction_updated` event'ini dinler (karşı tarafın tetiklediği sinyaller) |
+| 3 | **3s polling** | `setInterval(fetchTransaction, 3000)` — garanti güncelleme (Realtime kapalı olsa bile çalışır) |
+
+**Veri Çekme (`getTransactionById`):**
+*   `.maybeSingle()` kullanılır (`.single()` DEĞİL). Çünkü `.single()` sonuç yoksa `406 Not Acceptable` hatası fırlatır.
+*   Nested profil verileri join ile çekilir: `seeker:profiles!seeker_id(full_name), supporter:profiles!supporter_id(full_name)`
+
+**Var Olmayan Sütunlara Yazma Yasağı:**
+*   `qr_uploaded_at` ve `completed_at` sütunları DB'de **mevcut değildir**. Bu alanlara yazma girişimi `PGRST204` hatasına neden olur.
+*   Status güncellemelerinde sadece `status` + desteklenen alanlar (ör. `qr_url`) kullanılır.
 
 ________________________________________
 

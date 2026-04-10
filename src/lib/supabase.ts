@@ -58,15 +58,18 @@ import { createClient } from '@supabase/supabase-js';
  *   supporter_id uuid references public.profiles(id),
  *   amount numeric not null,
  *   listing_title text,
- *   status text default 'waiting-supporter',
- *   support_percentage numeric default 20,
+ *   status text default 'pending',
+ *   support_percentage numeric default 12,
  *   qr_url text,
  *   created_at timestamptz default now(),
- *   qr_uploaded_at timestamptz,
- *   completed_at timestamptz
+ *   city text,
+ *   district text,
+ *   expiry_date timestamptz,
+ *   listing_id text
  * );
+ * -- NOT: qr_uploaded_at ve completed_at sütunları MEVCUT DEĞİLDİR.
  * alter table public.transactions enable row level security;
- * create policy "Islemleri Goruntuleme" on public.transactions for select using (auth.uid() = seeker_id or auth.uid() = supporter_id or status = 'waiting-supporter');
+ * -- RLS politikaları için README.md dosyasına bakınız (KESİNLEŞTİRİLMİŞ 10 Nisan 2026)
  * create policy "Talep Olusturma" on public.transactions for insert with check (auth.uid() = seeker_id);
  * create policy "Talep Guncelleme" on public.transactions for update using (auth.uid() = seeker_id or auth.uid() = supporter_id or (supporter_id is null and status = 'waiting-supporter')) with check (auth.uid() = seeker_id or auth.uid() = supporter_id);
  * 
