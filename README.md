@@ -499,6 +499,46 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 
 ## 📋 Değişiklik Günlüğü (Changelog)
 
+### v3.5.0 — 11 Nisan 2026, 01:40 (UTC+3)
+**Admin Panel Genisletmesi — Finans, Kullanici Detay ve Mesaj Merkezi:**
+
+**Admin Finans Sayfasi (`AdminFinance.tsx`):**
+- Tam Yeniden Tasarim: SENTINEL Financial Operations arayuzu uygulandi.
+- 3 Asimetrik Stat Karti: Toplam Transfer Tutari, Supporter Odemeleri, Net Komisyon (`transactions_archive` verisi).
+- Son Finansal Islemler Tablosu: Son 10 arsivlenmis islem (ID, Kullanici, Tutar, Tur, Durum).
+- Aylik Kazanc Widget: Ilerleme cubuguyla 350K hedef takibi.
+- Alt Bilgi Grid: Operasyonel Banka, Guvenlik Durumu, Son Denetim, Aktif Hesap Sayisi.
+
+**Kullanici Detay Sayfasi (`AdminUserDetail.tsx`) [YENI]:**
+- Route: `/admin/users/:userId` — AdminUsers listesinden tiklama ile erisim.
+- Supabase Joins: `Promise.all` ile `profiles` + `transactions` + `swap_listings` es zamanli sorgusu.
+- GUVEN_SKORU: `(tamamlanan / toplam) x 100` — Neon glow progress bar.
+  - `>=80` = GUVENILIR | `>=50` = ORTA_RISK | `<50` = YUKSEK_RISK
+- 4 Operasyon Sekmesi:
+  1. GENEL_BAKIS — Profil verileri + Finansal ozet
+  2. ISLEMLER — Tum transactions (SEEKER/SUPPORTER rolu, WRK-ID/REQ-ID koprusu)
+  3. ILANLAR — swap_listings (ilan detay koprusu)
+  4. AKTIVITE — Kronolojik timeline (islemler + ilanlar birlesik)
+
+**Admin Kullanicilar (`AdminUsers.tsx`):**
+- Gercek Veri: Supabase `profiles` tablosundan canli kullanici listesi.
+- Arama: Isim, sehir veya ID ile filtreleme.
+- Istatistikler: Toplam Kullanici, Yeni (Son 7 Gun), Admin Sayisi.
+- Satir Navigasyonu: Her kullanici satirina tikla -> AdminUserDetail sayfasina gecis.
+
+**Admin Mesaj Merkezi (`AdminMessages.tsx`) [YENI]:**
+- TEK_KULLANICI Modu: Aranabilir dropdown ile kullanici sec -> `notifications` tablosuna bildirim gonder.
+- TOPLU_DUYURU Modu: Tum kullanicilara batch insert ile bildirim.
+- Bildirim Turu: `system` (genel duyuru) / `transaction` (finansal).
+- Gonderim Gecmisi: Sag panelde localStorage ile kalici kayit.
+- Veri Akisi: `notifications` tablosuna INSERT -> Kullanicinin Bildirim sekmesinde aninda gorunur.
+
+**Capraz Platform Esitligi (Mobile):**
+- `UserDetailScreen.tsx` [YENI]: Web'deki AdminUserDetail ile birebir ayni yapi (React Native).
+- `MainStack.tsx`: UserDetail route eklendi.
+- `linking.ts`: `user/:userId` deep link eklendi.
+- Tum Supabase join yapilari, GUVEN_SKORU hesaplamasi ve 4 sekme mimarisi senkron.
+
 ### v3.4.0 — 10 Nisan 2026, 08:00 (UTC+3)
 **📦 Arşiv Sistemi & Admin Panel Sadeleştirmesi:**
 
@@ -545,5 +585,5 @@ Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. D�
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Güncelleme: 10 Nisan 2026, 08:00 (UTC+3)*
+*Son Güncelleme: 11 Nisan 2026, 01:40 (UTC+3)*
 
