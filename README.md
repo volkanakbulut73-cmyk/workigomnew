@@ -499,6 +499,40 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 
 ## 📋 Değişiklik Günlüğü (Changelog)
 
+### v3.6.0 — 11 Nisan 2026, 02:10 (UTC+3)
+**Bildirim Sistemi Yeniden Yapilandirmasi — Web ve Mobil Esitlik:**
+
+**Bildirim Akisi (Web + Mobile ayni mantik):**
+- Admin panelinden gonderilen `system` ve `transaction` tipi bildirimler artik kullanicinin **Mesajlar (Gelen Kutusu)** sayfasinda gorunur.
+- Bildirimler, sohbet listesinin **ustunde** "Sistem Mesajlari" bolumu olarak gruplanir.
+- Kullanici mesaj kutusunu actiginda okunmamis bildirimler otomatik `read: true` olarak isaretlenir.
+- Badge (rozet) sayaci sifirlanir.
+
+**Web (`Messages.tsx` + `Layout.tsx`):**
+- `Messages.tsx`: `notifications` tablosundan `type IN ('system','transaction')` sorgulaniyor, collapsible bolum olarak sol panelde gosteriliyor.
+- `Layout.tsx`: Sidebar ve mobil bottom nav'daki Mesajlar badge'i = `unreadMessageCount + unreadCount` (DM + admin bildirimleri toplam).
+- Bell ikonu uzerindeki ayri badge kaldirildi; tum bildirimler mesaj ikonunda birlestirildi.
+
+**Mobile (`MessagesListScreen.tsx` + `Header.tsx`):**
+- `MessagesListScreen.tsx`: `notifications` tablosundan admin mesajlari cekilip gelen kutusunun ustunde "SISTEM MESAJLARI" bolumunde gosteriliyor.
+- `Header.tsx`: Mesaj ikonu badge = `unreadMessageCount + unreadCount`. Bell ikonu badge kaldirildi.
+- Ekran acildiginda okunmamis bildirimler otomatik `read: true` yapiliyor, `fetchCounts` ile badge guncelleniyor.
+
+**Badge Hesaplama Formulu (her iki platformda ayni):**
+```
+totalInboxCount = unreadMessageCount (messages tablosu) + unreadCount (notifications tablosu)
+```
+
+**Veri Akisi:**
+```
+Admin -> notifications INSERT (type: system/transaction)
+  -> Realtime subscription tetiklenir
+  -> Badge artar (mesaj ikonu)
+  -> Kullanici mesaj kutusunu acar
+  -> Sistem Mesajlari bolumunde gorur
+  -> Otomatik read: true -> Badge sifirlanir
+```
+
 ### v3.5.0 — 11 Nisan 2026, 01:40 (UTC+3)
 **Admin Panel Genisletmesi — Finans, Kullanici Detay ve Mesaj Merkezi:**
 
@@ -585,5 +619,5 @@ Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. D�
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Güncelleme: 11 Nisan 2026, 01:40 (UTC+3)*
+*Son Guncelleme: 11 Nisan 2026, 02:10 (UTC+3)*
 
