@@ -2,9 +2,18 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { MessageService } from '../lib/services';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { MessageSquare, ArrowLeft, Send, ChevronRight, Trash2 } from 'lucide-react';
+import { MessageSquare, ArrowLeft, Send, ChevronRight, Trash2, Bell, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Message, MessageThread } from '../types';
+
+interface SystemNotification {
+    id: string;
+    title: string;
+    content: string;
+    type: string;
+    read: boolean;
+    created_at: string;
+}
 
 const MessagesPage = () => {
     const { user, profile } = useAuth();
@@ -18,7 +27,39 @@ const MessagesPage = () => {
     const [newMessage, setNewMessage] = useState('');
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
+    // Admin system notifications
+    const [systemNotifs, setSystemNotifs] = useState<SystemNotification[]>([]);
+    const [showSystemNotifs, setShowSystemNotifs] = useState(true);
+
     const activeThread = threads.find(t => t.id === thread_id);
+
+    // Fetch system notifications
+    const fetchSystemNotifications = async () => {
+        if (!user) return;
+        try {
+            const { data, error } = await supabase
+                .from('notifications')
+                .select('id, title, content, type, read, created_at')
+                .eq('user_id', user.id)
+                .in('type', ['system', 'transaction'])
+                .order('created_at', { ascending: false })
+                .limit(20);
+
+            if (!error && data) {
+                setSystemNotifs(data);
+                // Mark unread as read
+                const unreadIds = data.filter(n => !n.read).map(n => n.id);
+                if (unreadIds.length > 0) {
+                    await supabase
+                        .from('notifications')
+                        .update({ read: true })
+                        .in('id', unreadIds);
+                }
+            }
+        } catch (err) {
+            console.error('System notifs error:', err);
+        }
+    };
 
     // Fetch Threads
     useEffect(() => {
@@ -35,6 +76,7 @@ const MessagesPage = () => {
         };
 
         fetchThreads();
+        fetchSystemNotifications();
 
         // Optional: Poll or Real-time for thread updates
         const interval = setInterval(fetchThreads, 10000);
@@ -131,7 +173,7 @@ const MessagesPage = () => {
 
     const handleDeleteMessage = async (msgId: string) => {
         if (!user) return;
-        if (!window.confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
+        if (!window.confirm("Bu mesaji silmek istediginize emin misiniz?")) return;
         
         try {
             // Optimistic delete
@@ -146,7 +188,7 @@ const MessagesPage = () => {
     };
 
     const handleDeleteThread = async (tId: string) => {
-        if (!window.confirm("Bu sohbeti silmek istediğinize emin misiniz? (Geçmiş tamamen silinecek)")) return;
+        if (!window.confirm("Bu sohbeti silmek istediginize emin misiniz? (Gecmis tamamen silinecek)")) return;
         try {
             setThreads(prev => prev.filter(t => t.id !== tId));
             if (tId === thread_id) navigate('/app/messages');
@@ -187,7 +229,7 @@ const MessagesPage = () => {
                                 <MessageSquare size={20} />
                             </div>
                             <div>
-                                <h1 className="text-xl font-black text-white tracking-wide">Mesajlarım</h1>
+                                <h1 className="text-xl font-black text-white tracking-wide">Mesajlarim</h1>
                             </div>
                         </div>
                         <div className="relative">
@@ -196,9 +238,60 @@ const MessagesPage = () => {
                     </div>
 
                     <div className="flex-1 overflow-y-auto no-scrollbar p-2">
+
+                        {/* System Notifications Section */}
+                        {systemNotifs.length > 0 && (
+                            <div className="mb-2">
+                                <button
+                                    onClick={() => setShowSystemNotifs(!showSystemNotifs)}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-[10px] font-bold text-[#39ff14]/80 uppercase tracking-widest hover:bg-[#39ff14]/5 transition-colors rounded-xl"
+                                >
+                                    <Bell size={12} className="text-[#39ff14]" />
+                                    <span className="flex-1 text-left">Sistem Mesajlari ({systemNotifs.length})</span>
+                                    <span className="text-[10px] text-slate-500">{showSystemNotifs ? '▲' : '▼'}</span>
+                                </button>
+                                {showSystemNotifs && (
+                                    <div className="space-y-1 mt-1">
+                                        {systemNotifs.map(n => (
+                                            <div
+                                                key={n.id}
+                                                className={`flex items-start gap-3 p-3 rounded-2xl transition-all border ${
+                                                    !n.read
+                                                        ? 'bg-[#39ff14]/[0.03] border-[#39ff14]/10'
+                                                        : 'border-transparent hover:bg-white/5'
+                                                }`}
+                                            >
+                                                <div className="w-10 h-10 rounded-full bg-[#0a0b1e] border border-[#39ff14]/20 flex items-center justify-center shrink-0">
+                                                    {n.type === 'transaction'
+                                                        ? <AlertTriangle size={16} className="text-yellow-400" />
+                                                        : <ShieldCheck size={16} className="text-[#39ff14]" />
+                                                    }
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="flex justify-between items-center mb-0.5">
+                                                        <h3 className="text-xs font-bold text-white truncate">{n.title}</h3>
+                                                        <span className="text-[9px] text-slate-500 shrink-0 ml-2">{formatTime(n.created_at)}</span>
+                                                    </div>
+                                                    <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">{n.content}</p>
+                                                    <span className={`inline-block mt-1 text-[8px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+                                                        n.type === 'transaction'
+                                                            ? 'border-yellow-500/20 text-yellow-400 bg-yellow-500/5'
+                                                            : 'border-[#39ff14]/20 text-[#39ff14] bg-[#39ff14]/5'
+                                                    }`}>
+                                                        {n.type === 'transaction' ? 'ISLEM' : 'SISTEM'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Threads */}
                         {loadingThreads ? (
                             <div className="flex justify-center p-10"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-400"></div></div>
-                        ) : threads.length === 0 ? (
+                        ) : threads.length === 0 && systemNotifs.length === 0 ? (
                             <div className="p-10 text-center text-slate-500 text-sm font-medium">Sohbetiniz bulunmuyor.</div>
                         ) : (
                             threads.map((thread) => {
@@ -222,11 +315,11 @@ const MessagesPage = () => {
                                             </div>
                                             <div className="flex-1 min-w-0 flex flex-col justify-center h-12 pr-6">
                                                 <div className="flex justify-between items-center mb-0.5">
-                                                    <h3 className="text-white font-bold text-sm truncate">{other?.full_name || 'Kullanıcı'}</h3>
+                                                    <h3 className="text-white font-bold text-sm truncate">{other?.full_name || 'Kullanici'}</h3>
                                                     <span className="text-[10px] text-slate-500">{formatTime(thread.updated_at)}</span>
                                                 </div>
                                                 <p className="text-xs text-slate-400 truncate flex items-center gap-1.5">
-                                                    <span className="truncate text-slate-500 font-medium">{thread.last_message || 'İlan sorusu...'}</span>
+                                                    <span className="truncate text-slate-500 font-medium">{thread.last_message || 'Ilan sorusu...'}</span>
                                                 </p>
                                             </div>
                                         </Link>
@@ -251,7 +344,7 @@ const MessagesPage = () => {
                     {!thread_id ? (
                         <div className="flex-1 flex flex-col items-center justify-center text-slate-500 gap-4 opacity-50 p-10">
                             <MessageSquare size={64} className="text-slate-600" />
-                            <p className="text-lg font-bold text-center">Bir sohbet seçin veya yeni mesaj gönderin.</p>
+                            <p className="text-lg font-bold text-center">Bir sohbet secin veya yeni mesaj gonderin.</p>
                         </div>
                     ) : (
                         <>
@@ -266,10 +359,10 @@ const MessagesPage = () => {
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-white text-base leading-tight">
-                                            {getOtherParty(activeThread)?.full_name || 'Kullanıcı'}
+                                            {getOtherParty(activeThread)?.full_name || 'Kullanici'}
                                         </h3>
                                         <p className="text-[10px] text-[#39ff14] uppercase tracking-widest font-bold flex items-center gap-1 mt-0.5">
-                                            <span>Çevrimiçi</span>
+                                            <span>Cevrimici</span>
                                         </p>
                                     </div>
                                 </div>
@@ -283,11 +376,11 @@ const MessagesPage = () => {
                                             )}
                                             <div>
                                                 <p className="text-xs font-bold text-slate-300 truncate max-w-[150px] lg:max-w-xs">{activeThread.listing.title}</p>
-                                                <p className="text-[10px] text-cyan-400 font-bold">₺{activeThread.listing.required_balance}</p>
+                                                <p className="text-[10px] text-cyan-400 font-bold">{activeThread.listing.required_balance} TL</p>
                                             </div>
                                         </div>
                                         <Link to={`/app/market/${activeThread.listing_id}`} className="text-xs font-bold text-[#39ff14] flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#39ff14]/10 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            İlana Git <ChevronRight size={14} />
+                                            Ilana Git <ChevronRight size={14} />
                                         </Link>
                                     </div>
                                 )}
@@ -300,7 +393,7 @@ const MessagesPage = () => {
                                 {loadingChat ? (
                                     <div className="flex justify-center p-10"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#39ff14]"></div></div>
                                 ) : messages.length === 0 ? (
-                                    <div className="text-center p-10 text-slate-400 text-sm">Mesajınız yok.</div>
+                                    <div className="text-center p-10 text-slate-400 text-sm">Mesajiniz yok.</div>
                                 ) : (
                                     messages.map((msg, idx) => {
                                         const isMe = msg.sender_id === user?.id;
@@ -342,7 +435,7 @@ const MessagesPage = () => {
                                         type="text"
                                         value={newMessage}
                                         onChange={(e) => setNewMessage(e.target.value)}
-                                        placeholder="Bir mesaj yazın..."
+                                        placeholder="Bir mesaj yazin..."
                                         className="flex-1 bg-[#2a3942] rounded-xl py-3.5 px-5 text-[15px] text-[#e9edef] focus:outline-none focus:ring-1 focus:ring-white/10 transition-shadow placeholder:text-[#8696a0]"
                                     />
                                     <button

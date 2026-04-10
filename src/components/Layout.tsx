@@ -9,6 +9,9 @@ const Layout = () => {
     const location = useLocation();
     const { unreadCount, unreadMessageCount } = useNotifications();
 
+    // Admin system notifications + DM messages combined on message icon
+    const totalInboxCount = unreadMessageCount + unreadCount;
+
     const isTaleplerActive = location.pathname.includes('/app/talepler');
     const isMuhabbetActive = location.pathname.includes('/app/muhabbet');
 
@@ -54,9 +57,9 @@ const Layout = () => {
                                 <item.icon className="w-5 h-5 mr-3" />
                                 {item.label}
                             </div>
-                            {item.label === 'Mesajlarım' && unreadMessageCount > 0 && (
+                            {item.label === 'Mesajlarım' && totalInboxCount > 0 && (
                                 <span className="min-w-[20px] h-5 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg">
-                                    <span>{unreadMessageCount > 9 ? '9+' : unreadMessageCount}</span>
+                                    <span>{totalInboxCount > 9 ? '9+' : totalInboxCount}</span>
                                 </span>
                             )}
                         </NavLink>
@@ -105,11 +108,6 @@ const Layout = () => {
                     </div>
                     <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-[#16172d] border border-white/5 flex items-center justify-center text-slate-400 hover:text-[#39ff14] transition-all relative">
                         <Bell size={20} />
-                        {unreadCount > 0 && (
-                            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#16172d]">
-                            <span>{unreadCount > 9 ? '9+' : unreadCount}</span>
-                        </span>
-                        )}
                     </Link>
                 </header>
 
@@ -143,11 +141,6 @@ const Layout = () => {
                             <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-[#16172d]/80 backdrop-blur-sm border border-[#39ff14]/30 hover:border-[#39ff14] hover:shadow-[0_0_15px_rgba(57,255,20,0.3)] flex items-center justify-center text-[#39ff14]/70 hover:text-[#39ff14] transition-all relative overflow-hidden group/bell">
                                 <div className="absolute inset-0 bg-[#39ff14]/10 motion-safe:animate-ping opacity-0 group-hover/bell:opacity-100 rounded-full"></div>
                                 <Bell size={18} className="motion-safe:group-hover/bell:animate-bounce relative z-10" />
-                                {unreadCount > 0 && (
-                                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-[#39ff14] text-[#0a0b1e] text-[9px] font-black rounded-full flex items-center justify-center shadow-[0_0_10px_rgba(57,255,20,0.8)] border border-[#0a0b1e] z-20 motion-safe:animate-pulse">
-                                        {unreadCount > 9 ? '9+' : unreadCount}
-                                    </span>
-                                )}
                             </Link>
                         </div>
                     </header>
@@ -175,9 +168,9 @@ const Layout = () => {
                     <NavLink to="/app/messages" className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
                         <div className="relative">
                             <MessageSquare size={22} />
-                            {unreadMessageCount > 0 && (
+                            {totalInboxCount > 0 && (
                                 <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#16172d]">
-                                    {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
+                                    {totalInboxCount > 9 ? '9+' : totalInboxCount}
                                 </span>
                             )}
                         </div>
