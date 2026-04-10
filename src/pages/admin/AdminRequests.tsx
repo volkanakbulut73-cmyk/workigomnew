@@ -253,10 +253,8 @@ const AdminRequests: React.FC = () => {
                 <thead>
                   <tr className="bg-black/40 border-b border-[#3c4b35]/20">
                     <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest">İşlem_ID</th>
-                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest">Operatör</th>
-                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest">Talep_Açıklaması</th>
+                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest">Kullanıcı</th>
                     <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest">Tutar</th>
-                    <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest">Sonuç</th>
                     <th className="p-4 text-[10px] font-black font-['Space_Grotesk'] text-[#39ff14]/60 uppercase tracking-widest">Timestamp</th>
                   </tr>
                 </thead>
@@ -275,13 +273,7 @@ const AdminRequests: React.FC = () => {
                         </div>
                       </td>
                       <td className="p-4">
-                        <span className="text-xs text-[#baccb0]/40 line-clamp-1">{t.listing_title}</span>
-                      </td>
-                      <td className="p-4">
                         <span className="text-xs font-black text-[#e1e2e7]">₺{Number(t.amount).toLocaleString('tr-TR')}</span>
-                      </td>
-                      <td className="p-4">
-                        <StatusBadge status={t.status} />
                       </td>
                       <td className="p-4">
                         <div className="flex items-center gap-1.5 text-[10px] text-[#baccb0]/30 font-mono">
