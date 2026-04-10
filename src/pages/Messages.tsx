@@ -61,6 +61,18 @@ const MessagesPage = () => {
         }
     };
 
+    // Delete a system notification
+    const deleteSystemNotif = async (id: string) => {
+        // Optimistic UI
+        setSystemNotifs(prev => prev.filter(n => n.id !== id));
+        try {
+            await supabase.from('notifications').delete().eq('id', id);
+        } catch (err) {
+            console.error('Delete notif error:', err);
+            fetchSystemNotifications();
+        }
+    };
+
     // Fetch Threads
     useEffect(() => {
         const fetchThreads = async () => {
@@ -255,7 +267,7 @@ const MessagesPage = () => {
                                         {systemNotifs.map(n => (
                                             <div
                                                 key={n.id}
-                                                className={`flex items-start gap-3 p-3 rounded-2xl transition-all border ${
+                                                className={`flex items-start gap-3 p-3 rounded-2xl transition-all border group ${
                                                     !n.read
                                                         ? 'bg-[#39ff14]/[0.03] border-[#39ff14]/10'
                                                         : 'border-transparent hover:bg-white/5'
@@ -270,7 +282,16 @@ const MessagesPage = () => {
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex justify-between items-center mb-0.5">
                                                         <h3 className="text-xs font-bold text-white truncate">{n.title}</h3>
-                                                        <span className="text-[9px] text-slate-500 shrink-0 ml-2">{formatTime(n.created_at)}</span>
+                                                        <div className="flex items-center gap-1 shrink-0 ml-2">
+                                                            <span className="text-[9px] text-slate-500">{formatTime(n.created_at)}</span>
+                                                            <button
+                                                                onClick={() => deleteSystemNotif(n.id)}
+                                                                className="p-1 bg-red-500/10 text-red-500 rounded-md opacity-0 group-hover:opacity-100 hover:bg-red-500/20 transition-all"
+                                                                title="Sil"
+                                                            >
+                                                                <Trash2 size={12} />
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">{n.content}</p>
                                                     <span className={`inline-block mt-1 text-[8px] font-bold uppercase px-1.5 py-0.5 rounded border ${
