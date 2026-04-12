@@ -56,7 +56,7 @@ const AdminRequests: React.FC = () => {
   const fetchAll = async () => {
     setLoading(true);
     try {
-      // Aktif talepler (transactions tablosundan)
+      // Aktif talepler (transactions tablosundan — FK ilişkisi mevcut)
       const { data, error } = await supabase
         .from('transactions')
         .select('*, profiles:seeker_id(full_name, avatar_url)')
@@ -64,13 +64,32 @@ const AdminRequests: React.FC = () => {
       if (error) throw error;
       setTransactions(data || []);
 
-      // Arşiv (transactions_archive tablosundan)
+      // Arşiv (transactions_archive tablosundan — FK ilişkisi YOK, join yapılamaz)
       const { data: archiveRows, error: archiveError } = await supabase
         .from('transactions_archive')
-        .select('*, profiles:seeker_id(full_name, avatar_url)')
-        .order('archived_at', { ascending: false });
+        .select('*')
+        .order('created_at', { ascending: false });
       if (archiveError) throw archiveError;
-      setArchiveData(archiveRows || []);
+
+      // Arşiv kayıtları için profil isimlerini ayrı çek
+      const seekerIds = [...new Set((archiveRows || []).map((r: TalepItem) => r.seeker_id).filter(Boolean))];
+      let profileMap: Record<string, { full_name: string; avatar_url: string }> = {};
+      if (seekerIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name, avatar_url')
+          .in('id', seekerIds);
+        if (profiles) {
+          profileMap = Object.fromEntries(profiles.map((p: { id: string; full_name: string; avatar_url: string }) => [p.id, { full_name: p.full_name, avatar_url: p.avatar_url }]));
+        }
+      }
+
+      // Profil bilgilerini arşiv satırlarına ekle
+      const enrichedArchive = (archiveRows || []).map((row: TalepItem) => ({
+        ...row,
+        profiles: profileMap[row.seeker_id] || null
+      }));
+      setArchiveData(enrichedArchive);
     } catch (err) {
       console.error('Fetch error:', err);
     } finally {

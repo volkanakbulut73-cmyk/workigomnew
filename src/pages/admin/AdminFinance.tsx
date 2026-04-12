@@ -31,12 +31,31 @@ const AdminFinance: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
+      // Arşiv verileri (FK ilişkisi yok, join yapılamaz)
       const { data, error } = await supabase
         .from('transactions_archive')
-        .select('*, profiles:seeker_id(full_name)')
-        .order('archived_at', { ascending: false });
+        .select('*')
+        .order('created_at', { ascending: false });
       if (error) throw error;
-      setArchive(data || []);
+
+      // Profil isimlerini ayrı çek
+      const seekerIds = [...new Set((data || []).map((r: ArchiveItem) => r.seeker_id).filter(Boolean))];
+      let profileMap: Record<string, { full_name: string }> = {};
+      if (seekerIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', seekerIds);
+        if (profiles) {
+          profileMap = Object.fromEntries(profiles.map((p: { id: string; full_name: string }) => [p.id, { full_name: p.full_name }]));
+        }
+      }
+
+      const enriched = (data || []).map((row: ArchiveItem) => ({
+        ...row,
+        profiles: profileMap[row.seeker_id] || null
+      }));
+      setArchive(enriched);
 
       const { count } = await supabase
         .from('profiles')
