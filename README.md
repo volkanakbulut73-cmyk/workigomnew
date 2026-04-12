@@ -499,6 +499,17 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 
 ## 📋 Değişiklik Günlüğü (Changelog)
 
+### v3.7.0 — 13 Nisan 2026, 01:40 (UTC+3)
+**🔧 transactions_archive Eksik Sütun Düzeltmesi:**
+
+- **Sorun:** `transactions` tablosunda status `completed`/`cancelled`/`dismissed` olduğunda trigger `transactions_archive` tablosuna yazmaya çalışıyordu. Ancak `city`, `district`, `expiry_date`, `listing_id` sütunları arşiv tablosunda mevcut değildi → `42703: column "city" of relation "transactions_archive" does not exist` hatası (400 Bad Request).
+- **Neden:** `transactions_archive` tablosu, `transactions` tablosuna bu sütunlar eklenmeden önce oluşturulmuştu.
+- **Çözüm:** `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` ile eksik sütunlar eklendi. Trigger fonksiyonu (`archive_completed_transaction`) güncellendi.
+- **SQL Referans Dosyası:** `database/fix_archive_missing_columns.sql`
+
+**Değişen Dosyalar:**
+- `database/fix_archive_missing_columns.sql` [YENİ]: Migration script.
+
 ### v3.6.0 — 11 Nisan 2026, 02:10 (UTC+3)
 **Bildirim Sistemi Yeniden Yapilandirmasi — Web ve Mobil Esitlik:**
 
@@ -619,5 +630,5 @@ Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. D�
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Guncelleme: 11 Nisan 2026, 02:10 (UTC+3)*
+*Son Guncelleme: 13 Nisan 2026, 01:40 (UTC+3)*
 
