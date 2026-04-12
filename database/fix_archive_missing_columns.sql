@@ -20,6 +20,9 @@ ALTER TABLE public.transactions_archive
 ALTER TABLE public.transactions_archive 
   ADD COLUMN IF NOT EXISTS listing_id text;
 
+ALTER TABLE public.transactions_archive 
+  ADD COLUMN IF NOT EXISTS archived_at timestamptz DEFAULT now();
+
 -- Adım 2: Trigger fonksiyonunu yeniden oluştur (en güncel şema ile)
 CREATE OR REPLACE FUNCTION public.archive_completed_transaction()
 RETURNS TRIGGER AS $$
