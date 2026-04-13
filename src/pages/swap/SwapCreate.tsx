@@ -7,6 +7,8 @@ import { SwapService } from '../../lib/services';
 import { Loader2 } from 'lucide-react';
 import { getCities, getDistricts } from '../../data/locations';
 
+const CITIES = ['İstanbul', 'İstanbul Anadolu', 'İstanbul Avrupa', 'Ankara', 'İzmir'];
+
 
 
 const SwapCreate = () => {
@@ -19,7 +21,6 @@ const SwapCreate = () => {
     const [images, setImages] = useState<string[]>([]);
     const [imageFiles, setImageFiles] = useState<File[]>([]);
     const [city, setCity] = useState('');
-    const [district, setDistrict] = useState('');
     const [loading, setLoading] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [error, setError] = useState('');
@@ -84,8 +85,8 @@ const SwapCreate = () => {
             return;
         }
 
-        if (!city || !district) {
-            setError('Lütfen il ve ilçe seçin');
+        if (!city) {
+            setError('Lütfen bir konum seçin');
             return;
         }
 
@@ -123,7 +124,7 @@ const SwapCreate = () => {
                 required_balance: Number(amount),
                 photo_url: mainPhotoUrl,
                 city: city || null,
-                district: district || null,
+                district: null,
                 location: null,
             });
 
@@ -275,41 +276,29 @@ const SwapCreate = () => {
                         ></textarea>
                     </div>
 
-                    {/* Location Selectors */}
+                    {/* Location */}
                     <div className="space-y-2">
                         <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
                             <MapPin size={12} className="text-teal-500" />
-                            Konum (İl / İlçe)
+                            Konum
                         </label>
-                        <div className="grid grid-cols-2 gap-3">
-                            <select
-                                value={city}
-                                onChange={(e) => { setCity(e.target.value); setDistrict(''); }}
-                                className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all appearance-none cursor-pointer"
-                            >
-                                <option value="">İl Seçin</option>
-                                {getCities().map(c => (
-                                    <option key={c} value={c}>{c}</option>
-                                ))}
-                            </select>
-                            <select
-                                value={district}
-                                onChange={(e) => setDistrict(e.target.value)}
-                                disabled={!city}
-                                className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            >
-                                <option value="">İlçe Seçin</option>
-                                {city && getDistricts(city).map(d => (
-                                    <option key={d} value={d}>{d}</option>
-                                ))}
-                            </select>
+                        <div className="flex flex-wrap gap-2">
+                            {CITIES.map(c => (
+                                <button
+                                    key={c}
+                                    type="button"
+                                    onClick={() => setCity(city === c ? '' : c)}
+                                    className={`px-4 py-2.5 text-xs font-bold rounded-xl border transition-all flex items-center gap-1.5 ${
+                                        city === c
+                                            ? 'bg-[#0a0b1e] text-white border-[#0a0b1e] shadow-md'
+                                            : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'
+                                    }`}
+                                >
+                                    <MapPin size={12} className={city === c ? 'text-[#39ff14]' : 'text-slate-400'} />
+                                    {c}
+                                </button>
+                            ))}
                         </div>
-                        {city && district && (
-                            <div className="flex items-center gap-2 px-3 py-1.5 bg-teal-50 border border-teal-100 rounded-lg">
-                                <MapPin size={12} className="text-teal-600" />
-                                <span className="text-teal-700 text-xs font-bold">{city} / {district}</span>
-                            </div>
-                        )}
                     </div>
 
                     <div className="pt-4">
