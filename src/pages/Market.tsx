@@ -1,6 +1,6 @@
-import { Search, MapPin, SlidersHorizontal, Star, Plus, RefreshCw, AlertCircle, X, ChevronDown } from 'lucide-react';
+import { Search, MapPin, SlidersHorizontal, Star, Plus, RefreshCw, AlertCircle, X, ChevronLeft, ChevronDown, Info } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { SwapService } from '../lib/services';
 import { useAuth } from '../context/AuthContext';
 import type { SwapListing } from '../types';
@@ -13,18 +13,22 @@ const ListingBadge = ({ listingId }: { listingId: string | null }) => (
     ) : null
 );
 
-const CATEGORIES = ['Tüm İlanlar', 'Yemek Kartları', 'Hediye Kartları', 'Kuponlar'];
+const CATEGORIES = ['Tümü', 'Elektronik', 'Gıda', 'Eşya'];
+const LOCATIONS = ['Tüm Konumlar', 'İstanbul', 'İstanbul Anadolu', 'İstanbul Avrupa', 'Ankara', 'İzmir'];
 
 const Market = () => {
     const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState('Pazar');
-    const [activeFilter, setActiveFilter] = useState('Tüm İlanlar');
+    const navigate = useNavigate();
+    const [activeFilter, setActiveFilter] = useState('Tümü');
     const [listings, setListings] = useState<SwapListing[]>([]);
     const [loading, setLoading] = useState(true);
     const [renewingId, setRenewingId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterOpen, setFilterOpen] = useState(false);
+    const [selectedLocation, setSelectedLocation] = useState('Tüm Konumlar');
+    const [locationOpen, setLocationOpen] = useState(false);
     const searchRef = useRef<HTMLInputElement>(null);
+    const locationRef = useRef<HTMLDivElement>(null);
 
     const fetchListings = async () => {
         try {
@@ -38,16 +42,23 @@ const Market = () => {
         }
     };
 
-    useEffect(() => {
-        fetchListings();
-    }, []);
+    useEffect(() => { fetchListings(); }, []);
 
     // Close filter drawer on Escape
     useEffect(() => {
-        const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFilterOpen(false); };
-        if (filterOpen) window.addEventListener('keydown', handleKey);
+        const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setFilterOpen(false); setLocationOpen(false); } };
+        window.addEventListener('keydown', handleKey);
         return () => window.removeEventListener('keydown', handleKey);
-    }, [filterOpen]);
+    }, []);
+
+    // Close location dropdown on outside click
+    useEffect(() => {
+        const handleClick = (e: MouseEvent) => {
+            if (locationRef.current && !locationRef.current.contains(e.target as Node)) setLocationOpen(false);
+        };
+        if (locationOpen) document.addEventListener('mousedown', handleClick);
+        return () => document.removeEventListener('mousedown', handleClick);
+    }, [locationOpen]);
 
     const isExpired = (item: SwapListing) => {
         if (item.status === 'expired') return true;
@@ -64,30 +75,23 @@ const Market = () => {
             await fetchListings();
         } catch (err) {
             console.error("Renew error:", err);
-            alert("İlan yenilenirken bir hata oluştu.");
         } finally {
             setRenewingId(null);
         }
     };
 
-    // Tab + search + category filtering
+    // Filtering
     const displayListings = listings.filter(item => {
         const itemIsExpired = isExpired(item);
-
-        if (activeTab === 'İlanlarım') {
-            return item.owner_id === user?.id && item.status !== 'completed';
-        } else {
-            if (item.status !== 'active' || itemIsExpired) return false;
-        }
+        if (item.status !== 'active' || itemIsExpired) return false;
 
         // Search filter
         if (searchQuery.trim()) {
             const q = searchQuery.toLowerCase();
-            const matchTitle = item.title?.toLowerCase().includes(q);
-            const matchDesc = item.description?.toLowerCase().includes(q);
-            const matchId = item.listing_id?.toLowerCase().includes(q);
-            const matchSeller = item.profiles?.full_name?.toLowerCase().includes(q);
-            if (!matchTitle && !matchDesc && !matchId && !matchSeller) return false;
+            if (!item.title?.toLowerCase().includes(q) &&
+                !item.description?.toLowerCase().includes(q) &&
+                !item.listing_id?.toLowerCase().includes(q) &&
+                !item.profiles?.full_name?.toLowerCase().includes(q)) return false;
         }
 
         return true;
@@ -96,22 +100,38 @@ const Market = () => {
     return (
         <div className="w-full flex flex-col animate-in fade-in duration-500 pb-10">
 
-            {/* ═══ SENTINEL HEADER BAR ═══ */}
-            <div className="flex items-center gap-3 mb-6">
+            {/* ═══ SYSTEM NOTE STRIP ═══ */}
+            <div className="flex items-center gap-2 px-3 py-2 bg-[#39ff14]/5 border border-[#39ff14]/15 mb-3">
+                <Info size={12} className="text-[#39ff14] shrink-0" />
+                <p className="text-[10px] font-['Space_Grotesk'] text-[#39ff14]/70 tracking-wide">
+                    Sistem Notu: Bu bölümde sadece yemek kartı bakiyesi ile alışveriş yapılabilir.
+                </p>
+            </div>
+
+            {/* ═══ COMPACT HEADER BAR ═══ */}
+            <div className="flex items-center gap-2 mb-4">
+                {/* Back */}
+                <button
+                    onClick={() => navigate('/app')}
+                    className="p-2 bg-[#1d2023]/80 border border-[#3c4b35]/30 text-[#baccb0]/50 hover:text-[#39ff14] hover:border-[#39ff14]/30 transition-all shrink-0"
+                >
+                    <ChevronLeft size={16} />
+                </button>
+
                 {/* Search */}
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#39ff14]/40" size={16} />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#39ff14]/40" size={14} />
                     <input
                         ref={searchRef}
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="İlan ara..."
-                        className="w-full bg-[#1d2023]/80 border border-[#3c4b35]/30 py-2.5 pl-10 pr-4 text-xs text-[#e1e2e7] font-['Space_Grotesk'] placeholder:text-[#baccb0]/30 focus:outline-none focus:border-[#39ff14]/50 transition-all"
+                        className="w-full bg-[#1d2023]/80 border border-[#3c4b35]/30 py-2 pl-9 pr-8 text-xs text-[#e1e2e7] font-['Space_Grotesk'] placeholder:text-[#baccb0]/25 focus:outline-none focus:border-[#39ff14]/50 transition-all"
                     />
                     {searchQuery && (
-                        <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#baccb0]/40 hover:text-[#39ff14] transition-colors">
-                            <X size={14} />
+                        <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#baccb0]/30 hover:text-[#39ff14] transition-colors">
+                            <X size={12} />
                         </button>
                     )}
                 </div>
@@ -119,104 +139,118 @@ const Market = () => {
                 {/* Filter Icon */}
                 <button
                     onClick={() => setFilterOpen(!filterOpen)}
-                    className={`relative p-2.5 border transition-all group ${filterOpen
+                    className={`relative p-2 border transition-all shrink-0 ${filterOpen || activeFilter !== 'Tümü'
                         ? 'bg-[#39ff14]/10 border-[#39ff14]/40 text-[#39ff14]'
-                        : 'bg-[#1d2023]/80 border-[#3c4b35]/30 text-[#baccb0]/60 hover:text-[#39ff14] hover:border-[#39ff14]/30'
-                        }`}
+                        : 'bg-[#1d2023]/80 border-[#3c4b35]/30 text-[#baccb0]/50 hover:text-[#39ff14] hover:border-[#39ff14]/30'
+                    }`}
                 >
-                    <SlidersHorizontal size={16} />
-                    {activeFilter !== 'Tüm İlanlar' && (
-                        <div className="absolute -top-1 -right-1 w-2 h-2 bg-[#39ff14] rounded-full shadow-[0_0_6px_#39ff14]" />
+                    <SlidersHorizontal size={14} />
+                    {activeFilter !== 'Tümü' && (
+                        <div className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-[#39ff14] rounded-full shadow-[0_0_6px_#39ff14]" />
                     )}
                 </button>
 
-                {/* Location */}
-                <button className="flex items-center gap-1.5 px-3 py-2.5 bg-[#1d2023]/80 border border-[#3c4b35]/30 text-[#baccb0]/60 hover:text-[#39ff14] hover:border-[#39ff14]/30 transition-all">
-                    <MapPin size={14} />
-                    <span className="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider hidden sm:inline">Konum</span>
-                    <ChevronDown size={12} className="opacity-40" />
-                </button>
+                {/* Location Dropdown */}
+                <div className="relative" ref={locationRef}>
+                    <button
+                        onClick={() => setLocationOpen(!locationOpen)}
+                        className={`flex items-center gap-1.5 px-3 py-2 border transition-all shrink-0 ${selectedLocation !== 'Tüm Konumlar'
+                            ? 'bg-[#39ff14]/10 border-[#39ff14]/30 text-[#39ff14]'
+                            : 'bg-[#1d2023]/80 border-[#3c4b35]/30 text-[#baccb0]/50 hover:text-[#39ff14] hover:border-[#39ff14]/30'
+                        }`}
+                    >
+                        <MapPin size={12} />
+                        <span className="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider hidden sm:inline max-w-[80px] truncate">
+                            {selectedLocation === 'Tüm Konumlar' ? 'Konum' : selectedLocation}
+                        </span>
+                        <ChevronDown size={10} className="opacity-50" />
+                    </button>
 
-                {/* Pazar / İlanlarım Toggle */}
-                <div className="flex border border-[#3c4b35]/30 bg-[#1d2023]/80 overflow-hidden">
-                    <button
-                        onClick={() => setActiveTab('Pazar')}
-                        className={`px-4 py-2.5 text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-widest transition-all ${activeTab === 'Pazar'
-                            ? 'bg-[#39ff14]/10 text-[#39ff14] border-r border-[#39ff14]/20'
-                            : 'text-[#baccb0]/40 hover:text-[#baccb0] border-r border-[#3c4b35]/20'
-                            }`}
-                    >
-                        Pazar
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('İlanlarım')}
-                        className={`px-4 py-2.5 text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-widest transition-all ${activeTab === 'İlanlarım'
-                            ? 'bg-[#39ff14]/10 text-[#39ff14]'
-                            : 'text-[#baccb0]/40 hover:text-[#baccb0]'
-                            }`}
-                    >
-                        İlanlarım
-                    </button>
+                    {/* Location Dropdown Panel */}
+                    {locationOpen && (
+                        <div className="absolute top-full right-0 mt-1 w-48 bg-[#111417] border border-[#3c4b35]/30 shadow-2xl z-50">
+                            <div className="px-3 py-2 border-b border-[#3c4b35]/15">
+                                <span className="text-[9px] font-['Space_Grotesk'] text-[#baccb0]/40 uppercase tracking-[0.2em]">Konum Seç</span>
+                            </div>
+                            {LOCATIONS.map(loc => (
+                                <button
+                                    key={loc}
+                                    onClick={() => { setSelectedLocation(loc); setLocationOpen(false); }}
+                                    className={`w-full text-left px-3 py-2.5 text-xs font-['Space_Grotesk'] transition-all flex items-center gap-2 ${selectedLocation === loc
+                                        ? 'bg-[#39ff14]/10 text-[#39ff14] font-bold'
+                                        : 'text-[#baccb0]/60 hover:bg-white/[0.02] hover:text-[#e1e2e7]'
+                                    }`}
+                                >
+                                    <div className={`w-1 h-1 rounded-full ${selectedLocation === loc ? 'bg-[#39ff14] shadow-[0_0_4px_#39ff14]' : 'bg-[#3c4b35]/30'}`} />
+                                    {loc}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
 
-            {/* ═══ ACTIVE FILTER INDICATOR ═══ */}
-            {activeFilter !== 'Tüm İlanlar' && (
-                <div className="flex items-center gap-2 mb-4 -mt-2">
-                    <div className="w-1 h-4 bg-[#39ff14]" />
-                    <span className="text-[10px] font-['Space_Grotesk'] text-[#baccb0]/60 uppercase tracking-widest">Filtre:</span>
-                    <span className="text-[10px] font-['Space_Grotesk'] text-[#39ff14] font-bold uppercase tracking-widest">{activeFilter}</span>
-                    <button onClick={() => setActiveFilter('Tüm İlanlar')} className="ml-1 text-[#baccb0]/30 hover:text-[#c50015] transition-colors">
-                        <X size={12} />
-                    </button>
+            {/* ═══ ACTIVE FILTERS BAR ═══ */}
+            {(activeFilter !== 'Tümü' || selectedLocation !== 'Tüm Konumlar') && (
+                <div className="flex items-center gap-3 mb-3 -mt-1">
+                    <div className="w-1 h-3 bg-[#39ff14]" />
+                    {activeFilter !== 'Tümü' && (
+                        <span className="flex items-center gap-1.5 text-[10px] font-['Space_Grotesk'] uppercase tracking-wider">
+                            <span className="text-[#baccb0]/40">Kategori:</span>
+                            <span className="text-[#39ff14] font-bold">{activeFilter}</span>
+                            <button onClick={() => setActiveFilter('Tümü')} className="text-[#baccb0]/20 hover:text-[#c50015] transition-colors ml-0.5"><X size={10} /></button>
+                        </span>
+                    )}
+                    {selectedLocation !== 'Tüm Konumlar' && (
+                        <span className="flex items-center gap-1.5 text-[10px] font-['Space_Grotesk'] uppercase tracking-wider">
+                            <span className="text-[#baccb0]/40">Konum:</span>
+                            <span className="text-[#39ff14] font-bold">{selectedLocation}</span>
+                            <button onClick={() => setSelectedLocation('Tüm Konumlar')} className="text-[#baccb0]/20 hover:text-[#c50015] transition-colors ml-0.5"><X size={10} /></button>
+                        </span>
+                    )}
                 </div>
             )}
 
-            {/* ═══ FILTER DRAWER (Slides from right) ═══ */}
-            {/* Backdrop */}
+            {/* ═══ FILTER DRAWER ═══ */}
             <div
                 className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-50 transition-opacity duration-300 ${filterOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
                 onClick={() => setFilterOpen(false)}
             />
-            {/* Drawer Panel */}
-            <div className={`fixed top-0 right-0 h-full w-72 bg-[#111417] border-l border-[#3c4b35]/30 z-50 transform transition-transform duration-300 ease-out ${filterOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+            <div className={`fixed top-0 right-0 h-full w-64 bg-[#111417] border-l border-[#3c4b35]/30 z-50 transform transition-transform duration-300 ease-out ${filterOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                 <div className="flex flex-col h-full">
-                    {/* Drawer Header */}
-                    <div className="flex items-center justify-between px-6 py-5 border-b border-[#3c4b35]/20">
+                    <div className="flex items-center justify-between px-5 py-4 border-b border-[#3c4b35]/20">
                         <div className="flex items-center gap-2">
-                            <SlidersHorizontal size={14} className="text-[#39ff14]" />
-                            <span className="text-xs font-['Space_Grotesk'] font-bold text-[#e1e2e7] uppercase tracking-widest">Filtreler</span>
+                            <SlidersHorizontal size={12} className="text-[#39ff14]" />
+                            <span className="text-[10px] font-['Space_Grotesk'] font-bold text-[#e1e2e7] uppercase tracking-widest">Filtreler</span>
                         </div>
                         <button onClick={() => setFilterOpen(false)} className="text-[#baccb0]/40 hover:text-[#c50015] transition-colors p-1">
-                            <X size={16} />
+                            <X size={14} />
                         </button>
                     </div>
 
-                    {/* Category List */}
-                    <div className="flex-1 px-4 py-6">
-                        <span className="text-[9px] font-['Space_Grotesk'] text-[#baccb0]/40 uppercase tracking-[0.3em] px-2 mb-3 block">Kategori</span>
-                        <div className="flex flex-col gap-1">
+                    <div className="flex-1 px-4 py-5">
+                        <span className="text-[9px] font-['Space_Grotesk'] text-[#baccb0]/40 uppercase tracking-[0.3em] px-2 mb-2 block">Kategori</span>
+                        <div className="flex flex-col gap-0.5">
                             {CATEGORIES.map((cat) => (
                                 <button
                                     key={cat}
                                     onClick={() => { setActiveFilter(cat); setFilterOpen(false); }}
-                                    className={`flex items-center gap-3 px-3 py-3 text-left transition-all group ${activeFilter === cat
+                                    className={`flex items-center gap-3 px-3 py-2.5 text-left transition-all ${activeFilter === cat
                                         ? 'bg-[#39ff14]/10 border-l-2 border-[#39ff14] text-[#39ff14]'
-                                        : 'border-l-2 border-transparent text-[#baccb0]/60 hover:text-[#e1e2e7] hover:bg-white/[0.02]'
-                                        }`}
+                                        : 'border-l-2 border-transparent text-[#baccb0]/50 hover:text-[#e1e2e7] hover:bg-white/[0.02]'
+                                    }`}
                                 >
-                                    <div className={`w-1.5 h-1.5 rounded-full transition-all ${activeFilter === cat ? 'bg-[#39ff14] shadow-[0_0_6px_#39ff14]' : 'bg-[#3c4b35]/40 group-hover:bg-[#baccb0]/40'}`} />
+                                    <div className={`w-1.5 h-1.5 rounded-full ${activeFilter === cat ? 'bg-[#39ff14] shadow-[0_0_6px_#39ff14]' : 'bg-[#3c4b35]/30'}`} />
                                     <span className="text-xs font-['Space_Grotesk'] font-bold uppercase tracking-wider">{cat}</span>
                                 </button>
                             ))}
                         </div>
                     </div>
 
-                    {/* Drawer Footer */}
-                    <div className="px-6 py-4 border-t border-[#3c4b35]/20">
+                    <div className="px-5 py-3 border-t border-[#3c4b35]/20">
                         <button
-                            onClick={() => { setActiveFilter('Tüm İlanlar'); setFilterOpen(false); }}
-                            className="w-full py-2.5 text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-widest text-[#baccb0]/40 border border-[#3c4b35]/20 hover:text-[#c50015] hover:border-[#c50015]/30 transition-all"
+                            onClick={() => { setActiveFilter('Tümü'); setSelectedLocation('Tüm Konumlar'); setFilterOpen(false); }}
+                            className="w-full py-2 text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-widest text-[#baccb0]/40 border border-[#3c4b35]/20 hover:text-[#c50015] hover:border-[#c50015]/30 transition-all"
                         >
                             Filtreleri Temizle
                         </button>
@@ -225,17 +259,19 @@ const Market = () => {
             </div>
 
             {/* ═══ LISTING COUNT ═══ */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <div className="w-1 h-3 bg-[#39ff14]" />
-                    <span className="text-[10px] font-['Space_Grotesk'] text-[#baccb0]/50 uppercase tracking-widest">
-                        {activeTab === 'Pazar' ? 'Aktif İlanlar' : 'Kendi İlanlarım'}
-                    </span>
+                    <span className="text-[10px] font-['Space_Grotesk'] text-[#baccb0]/50 uppercase tracking-widest">Aktif İlanlar</span>
                     <span className="text-[10px] font-['Space_Grotesk'] text-[#39ff14] font-bold">{displayListings.length}</span>
                 </div>
+                <Link to="/app/market/create" className="flex items-center gap-1.5 px-3 py-1.5 bg-[#39ff14]/10 border border-[#39ff14]/30 text-[#39ff14] hover:bg-[#39ff14]/20 transition-all">
+                    <Plus size={12} />
+                    <span className="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider">İlan Oluştur</span>
+                </Link>
             </div>
 
-            {/* ═══ GRID — starts immediately, no gap wasted ═══ */}
+            {/* ═══ GRID ═══ */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {loading ? (
                     <div className="col-span-full flex items-center justify-center py-20 gap-3">
@@ -264,11 +300,10 @@ const Market = () => {
                                         <img src={mainPhoto} alt={item.title} className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${itemIsExpired ? 'grayscale opacity-40' : ''}`} />
                                     ) : (
                                         <div className="absolute inset-0 flex items-center justify-center">
-                                            <span className={`font-black text-3xl text-[#3c4b35]/30 font-['Space_Grotesk'] ${itemIsExpired ? 'opacity-30' : ''}`}>{item.title[0]}</span>
+                                            <span className="font-black text-3xl text-[#3c4b35]/30 font-['Space_Grotesk']">{item.title[0]}</span>
                                         </div>
                                     )}
 
-                                    {/* Expired Overlay */}
                                     {itemIsExpired && (
                                         <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-2 z-10">
                                             <AlertCircle className="text-[#c50015]" size={20} />
@@ -276,22 +311,11 @@ const Market = () => {
                                         </div>
                                     )}
 
-                                    {/* Hover gradient */}
                                     <div className="absolute inset-0 bg-gradient-to-t from-[#111417]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                                    {/* Listing ID */}
                                     {item.listing_id && (
                                         <div className="absolute top-2 left-2 z-20">
                                             <ListingBadge listingId={item.listing_id} />
-                                        </div>
-                                    )}
-
-                                    {/* Status badge for own listings */}
-                                    {activeTab === 'İlanlarım' && item.status === 'pending' && (
-                                        <div className="absolute top-2 right-2 z-20">
-                                            <span className="px-1.5 py-0.5 bg-orange-500/20 border border-orange-500/30 text-orange-400 text-[8px] font-bold font-['Space_Grotesk'] uppercase tracking-wider">
-                                                Onay Bekliyor
-                                            </span>
                                         </div>
                                     )}
                                 </div>
@@ -299,7 +323,7 @@ const Market = () => {
                                 {/* Content */}
                                 <div className="p-3 flex-1 flex flex-col gap-1.5">
                                     <div className="flex items-start justify-between gap-2">
-                                        <h3 className={`text-[#e1e2e7] font-bold text-sm leading-tight flex-1 line-clamp-1 font-['Space_Grotesk'] ${itemIsExpired ? 'text-[#baccb0]/30' : ''}`}>{item.title}</h3>
+                                        <h3 className="text-[#e1e2e7] font-bold text-sm leading-tight flex-1 line-clamp-1 font-['Space_Grotesk']">{item.title}</h3>
                                         {!itemIsExpired && (
                                             <div className="flex items-center gap-1 shrink-0">
                                                 <Star size={10} className="text-[#39ff14] fill-[#39ff14]" />
@@ -308,7 +332,7 @@ const Market = () => {
                                         )}
                                     </div>
 
-                                    <p className={`text-lg font-black font-['Space_Grotesk'] tracking-tight ${itemIsExpired ? 'text-[#baccb0]/20' : 'text-white'}`}>
+                                    <p className="text-lg font-black font-['Space_Grotesk'] tracking-tight text-white">
                                         ₺{Number(item.required_balance).toLocaleString('tr-TR')}
                                     </p>
 
@@ -317,7 +341,7 @@ const Market = () => {
                                             <img
                                                 src={item.profiles?.avatar_url || `https://ui-avatars.com/api/?name=${(item.profiles?.full_name || 'X').replace(' ', '+')}&background=222&color=39ff14`}
                                                 alt=""
-                                                className={`w-full h-full object-cover ${itemIsExpired ? 'grayscale' : ''}`}
+                                                className="w-full h-full object-cover"
                                             />
                                         </div>
                                         <p className="text-[#baccb0]/40 text-[10px] font-['Space_Grotesk'] font-medium truncate">{item.profiles?.full_name || 'Anonim'}</p>
@@ -325,8 +349,7 @@ const Market = () => {
                                 </div>
                             </Link>
 
-                            {/* Renew button for expired own listings */}
-                            {activeTab === 'İlanlarım' && itemIsExpired && (
+                            {itemIsExpired && item.owner_id === user?.id && (
                                 <button
                                     onClick={(e) => handleRenew(e, item.id)}
                                     disabled={renewingId === item.id}
@@ -346,14 +369,6 @@ const Market = () => {
                     )
                 })}
             </div>
-
-            {/* ═══ FAB ═══ */}
-            <Link
-                to="/app/market/create"
-                className="fixed bottom-24 right-4 md:bottom-10 md:right-10 w-12 h-12 bg-[#111417] border border-[#39ff14]/30 flex items-center justify-center text-[#39ff14] shadow-[0_0_20px_rgba(57,255,20,0.15)] z-40 transition-all hover:bg-[#39ff14]/10 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] active:scale-95"
-            >
-                <Plus size={22} />
-            </Link>
         </div>
     );
 };

@@ -13,6 +13,7 @@ const SwapCreate = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
     const [title, setTitle] = useState('');
+    const [category, setCategory] = useState('');
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [images, setImages] = useState<string[]>([]);
@@ -207,6 +208,27 @@ const SwapCreate = () => {
                             placeholder="Örn: Sony Kulaklık"
                             className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all"
                         />
+                    </div>
+
+                    {/* Category */}
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Kategori</label>
+                        <div className="flex gap-2">
+                            {['Elektronik', 'Gıda', 'Eşya'].map(cat => (
+                                <button
+                                    key={cat}
+                                    type="button"
+                                    onClick={() => setCategory(cat)}
+                                    className={`flex-1 py-2.5 text-xs font-bold rounded-xl border transition-all ${
+                                        category === cat
+                                            ? 'bg-[#0a0b1e] text-white border-[#0a0b1e] shadow-md'
+                                            : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'
+                                    }`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     {/* Amount */}

@@ -128,11 +128,11 @@ const Layout = () => {
                         <div className="flex-1 flex items-center justify-center overflow-hidden mx-8 relative mask-gradient">
                             <div className="flex whitespace-nowrap motion-safe:animate-marquee text-xs font-bold font-display uppercase tracking-widest text-[#39ff14]/80 gap-16">
                                 <span className="flex items-center gap-2">🔥 Ahmet ₺120 tasarruf etti</span>
-                                <span className="flex items-center gap-2 text-indigo-400">💸 Selin başarılı bir takas tamamladı</span>
+                                <span className="flex items-center gap-2 text-indigo-400">💸 Selin başarılı bir işlem tamamladı</span>
                                 <span className="flex items-center gap-2 text-cyan-400">⚡ Yeni fırsatlar sizi bekliyor</span>
                                 <span className="flex items-center gap-2">🚀 Sisteme yeni katılımcılar dahil oldu</span>
                                 <span className="flex items-center gap-2">🔥 Ahmet ₺120 tasarruf etti</span>
-                                <span className="flex items-center gap-2 text-indigo-400">💸 Selin başarılı bir takas tamamladı</span>
+                                <span className="flex items-center gap-2 text-indigo-400">💸 Selin başarılı bir işlem tamamladı</span>
                                 <span className="flex items-center gap-2 text-cyan-400">⚡ Yeni fırsatlar sizi bekliyor</span>
                                 <span className="flex items-center gap-2">🚀 Sisteme yeni katılımcılar dahil oldu</span>
                             </div>
