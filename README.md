@@ -499,6 +499,14 @@ Workigom, kullanıcı deneyimi (UX) ve kullanıcı arayüzü (UI) açısından e
 
 ## 📋 Değişiklik Günlüğü (Changelog)
 
+### v3.8.0 — 13 Nisan 2026, 06:45 (UTC+3)
+**🔍 Çift Kademeli Konum Seçici (Dual-Dropdown) — Web & Mobil Parite:**
+
+- **Web Header**: Pazar sayfasındaki konum filtresi, yan yana duran iki ayrı açılır menüye (Şehir ve İlçe) bölündü.
+- **İlan Oluşturma**: Şehir seçim butonları yerine daha az yer kaplayan ve düzenli bir açılır menü yapısına geçildi.
+- **Dinamik İlçe Filtresi**: Seçilen şehre göre ilçe listesinin anlık olarak güncellenmesi ve temizlenmesi sağlandı.
+- **SENTINEL Stil Entegrasyonu**: Tüm yeni bileşenler, parlayan kenarlıklar ve siber-etiket (badge) sistemiyle uyumlu hale getirildi.
+
 ### v3.7.0 — 13 Nisan 2026, 01:40 (UTC+3)
 **🔧 transactions_archive Eksik Sütun Düzeltmesi:**
 
@@ -640,5 +648,5 @@ Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. D�
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Guncelleme: 13 Nisan 2026, 06:15 (UTC+3)*
+*Son Guncelleme: 13 Nisan 2026, 06:45 (UTC+3)*
 

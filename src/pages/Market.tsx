@@ -163,33 +163,28 @@ const Market = () => {
                     )}
                 </button>
 
-                {/* Location Dropdown */}
-                <div className="relative" ref={locationRef}>
-                    <button
-                        onClick={() => setLocationOpen(!locationOpen)}
-                        className={`flex items-center gap-1.5 px-3 py-2 border transition-all shrink-0 ${selectedLocation !== 'Tüm Konumlar'
-                            ? 'bg-[#39ff14]/10 border-[#39ff14]/30 text-[#39ff14]'
-                            : 'bg-[#1d2023]/80 border-[#3c4b35]/30 text-[#baccb0]/50 hover:text-[#39ff14] hover:border-[#39ff14]/30'
-                        }`}
-                    >
-                        <MapPin size={12} />
-                        <span className="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider hidden sm:inline max-w-[120px] truncate">
-                            {selectedLocation === 'Tüm Konumlar' 
-                                ? 'Konum' 
-                                : selectedDistrict === 'Tüm İlçeler' 
-                                    ? selectedLocation 
-                                    : `${selectedLocation} / ${selectedDistrict}`}
-                        </span>
-                        <ChevronDown size={10} className="opacity-50" />
-                    </button>
+                {/* ═══ CITY & DISTRICT DUAL DROPDOWNS ═══ */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                    {/* City Selector */}
+                    <div className="relative" ref={locationRef}>
+                        <button
+                            onClick={() => { setLocationOpen(!locationOpen); setDistrictOpen(false); }}
+                            className={`flex items-center gap-1.5 px-3 py-2 border transition-all ${selectedLocation !== 'Tüm Konumlar'
+                                ? 'bg-[#39ff14]/10 border-[#39ff14]/30 text-[#39ff14]'
+                                : 'bg-[#1d2023]/80 border-[#3c4b35]/30 text-[#baccb0]/50 hover:text-[#39ff14] hover:border-[#39ff14]/30'
+                            }`}
+                        >
+                            <MapPin size={12} />
+                            <span className="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider max-w-[80px] truncate">
+                                {selectedLocation === 'Tüm Konumlar' ? 'Şehir' : selectedLocation}
+                            </span>
+                            <ChevronDown size={10} className="opacity-50" />
+                        </button>
 
-                    {/* Location Dropdown Panel */}
-                    {locationOpen && (
-                        <div className="absolute top-full right-0 mt-1 w-64 bg-[#111417] border border-[#3c4b35]/30 shadow-2xl z-50 flex overflow-hidden">
-                            {/* Cities Column */}
-                            <div className={`flex-1 border-r border-[#3c4b35]/15 ${selectedLocation !== 'Tüm Konumlar' && selectedLocation !== 'İstanbul' ? 'max-w-[120px]' : 'w-full'}`}>
+                        {locationOpen && (
+                            <div className="absolute top-full left-0 mt-1 w-48 bg-[#111417] border border-[#3c4b35]/30 shadow-2xl z-50">
                                 <div className="px-3 py-2 border-b border-[#3c4b35]/15">
-                                    <span className="text-[8px] font-['Space_Grotesk'] text-[#baccb0]/40 uppercase tracking-[0.2em]">Şehir</span>
+                                    <span className="text-[8px] font-['Space_Grotesk'] text-[#baccb0]/40 uppercase tracking-[0.2em]">Şehir Seçin</span>
                                 </div>
                                 <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
                                     {LOCATIONS.map(loc => (
@@ -198,9 +193,10 @@ const Market = () => {
                                             onClick={() => { 
                                                 setSelectedLocation(loc); 
                                                 setSelectedDistrict('Tüm İlçeler');
-                                                if (loc === 'Tüm Konumlar') setLocationOpen(false);
+                                                setLocationOpen(false);
+                                                if (loc !== 'Tüm Konumlar') setDistrictOpen(true);
                                             }}
-                                            className={`w-full text-left px-3 py-2.5 text-[10px] font-['Space_Grotesk'] transition-all flex items-center gap-2 ${selectedLocation === loc
+                                            className={`w-full text-left px-4 py-2.5 text-[10px] font-['Space_Grotesk'] transition-all flex items-center gap-2 ${selectedLocation === loc
                                                 ? 'bg-[#39ff14]/10 text-[#39ff14] font-bold border-l-2 border-[#39ff14]'
                                                 : 'text-[#baccb0]/60 hover:bg-white/[0.02] hover:text-[#e1e2e7] border-l-2 border-transparent'
                                             }`}
@@ -210,40 +206,56 @@ const Market = () => {
                                     ))}
                                 </div>
                             </div>
+                        )}
+                    </div>
 
-                            {/* Districts Column (Contextual) */}
-                            {selectedLocation !== 'Tüm Konumlar' && (
-                                <div className="flex-1 bg-[#0d0f11] min-w-[140px]">
-                                    <div className="px-3 py-2 border-b border-[#3c4b35]/15">
-                                        <span className="text-[8px] font-['Space_Grotesk'] text-[#baccb0]/40 uppercase tracking-[0.2em]">İlçe</span>
-                                    </div>
-                                    <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
+                    {/* District Selector */}
+                    <div className="relative">
+                        <button
+                            disabled={selectedLocation === 'Tüm Konumlar'}
+                            onClick={() => { setDistrictOpen(!districtOpen); setLocationOpen(false); }}
+                            className={`flex items-center gap-1.5 px-3 py-2 border transition-all ${selectedDistrict !== 'Tüm İlçeler'
+                                ? 'bg-[#39ff14]/10 border-[#39ff14]/30 text-[#39ff14]'
+                                : 'bg-[#1d2023]/80 border-[#3c4b35]/30 text-[#baccb0]/50 hover:text-[#39ff14] hover:border-[#39ff14]/30'
+                            } disabled:opacity-30 disabled:cursor-not-allowed`}
+                        >
+                            <span className="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider max-w-[80px] truncate">
+                                {selectedDistrict === 'Tüm İlçeler' ? 'İlçe' : selectedDistrict}
+                            </span>
+                            <ChevronDown size={10} className="opacity-50" />
+                        </button>
+
+                        {districtOpen && selectedLocation !== 'Tüm Konumlar' && (
+                            <div className="absolute top-full right-0 mt-1 w-48 bg-[#111417] border border-[#3c4b35]/30 shadow-2xl z-50">
+                                <div className="px-3 py-2 border-b border-[#3c4b35]/15">
+                                    <span className="text-[8px] font-['Space_Grotesk'] text-[#baccb0]/40 uppercase tracking-[0.2em]">İlçe Seçin</span>
+                                </div>
+                                <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
+                                    <button
+                                        onClick={() => { setSelectedDistrict('Tüm İlçeler'); setDistrictOpen(false); }}
+                                        className={`w-full text-left px-4 py-2.5 text-[10px] font-['Space_Grotesk'] transition-all ${selectedDistrict === 'Tüm İlçeler'
+                                            ? 'bg-[#39ff14]/10 text-[#39ff14] font-bold border-l-2 border-[#39ff14]'
+                                            : 'text-[#baccb0]/60 hover:bg-white/[0.02] hover:text-[#e1e2e7] border-l-2 border-transparent'
+                                        }`}
+                                    >
+                                        Tüm İlçeler
+                                    </button>
+                                    {getMarketDistricts(selectedLocation as MarketCity).map(dist => (
                                         <button
-                                            onClick={() => { setSelectedDistrict('Tüm İlçeler'); setLocationOpen(false); }}
-                                            className={`w-full text-left px-3 py-2.5 text-[10px] font-['Space_Grotesk'] transition-all ${selectedDistrict === 'Tüm İlçeler'
-                                                ? 'bg-[#39ff14]/10 text-[#39ff14] font-bold'
-                                                : 'text-[#baccb0]/60 hover:text-[#e1e2e7]'
+                                            key={dist}
+                                            onClick={() => { setSelectedDistrict(dist); setDistrictOpen(false); }}
+                                            className={`w-full text-left px-4 py-2.5 text-[10px] font-['Space_Grotesk'] transition-all ${selectedDistrict === dist
+                                                ? 'bg-[#39ff14]/10 text-[#39ff14] font-bold border-l-2 border-[#39ff14]'
+                                                : 'text-[#baccb0]/60 hover:bg-white/[0.02] hover:text-[#e1e2e7] border-l-2 border-transparent'
                                             }`}
                                         >
-                                            Tüm İlçeler
+                                            {dist}
                                         </button>
-                                        {getMarketDistricts(selectedLocation as MarketCity).map(dist => (
-                                            <button
-                                                key={dist}
-                                                onClick={() => { setSelectedDistrict(dist); setLocationOpen(false); }}
-                                                className={`w-full text-left px-3 py-2.5 text-[10px] font-['Space_Grotesk'] transition-all ${selectedDistrict === dist
-                                                    ? 'bg-[#39ff14]/10 text-[#39ff14] font-bold'
-                                                    : 'text-[#baccb0]/60 hover:text-[#e1e2e7]'
-                                                }`}
-                                            >
-                                                {dist}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    ))}
                                 </div>
-                            )}
-                        </div>
-                    )}
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 

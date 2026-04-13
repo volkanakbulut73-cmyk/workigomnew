@@ -277,47 +277,45 @@ const SwapCreate = () => {
                     </div>
 
                     {/* Location */}
-                    <div className="space-y-2">
+                    <div className="space-y-4">
                         <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
                             <MapPin size={12} className="text-teal-500" />
-                            Konum
+                            İlan Konumu
                         </label>
-                        <div className="flex flex-wrap gap-2 mb-3">
-                            {MARKET_CITIES.map(c => (
-                                <button
-                                    key={c}
-                                    type="button"
-                                    onClick={() => { setCity(city === c ? '' : c); setDistrict(''); }}
-                                    className={`px-4 py-2.5 text-xs font-bold rounded-xl border transition-all flex items-center gap-1.5 ${
-                                        city === c
-                                            ? 'bg-[#0a0b1e] text-white border-[#0a0b1e] shadow-md'
-                                            : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'
-                                    }`}
+                        
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-2">
+                                <label className="text-[8px] font-extrabold text-slate-400 uppercase tracking-widest ml-1">Şehir</label>
+                                <select
+                                    value={city}
+                                    onChange={(e) => { setCity(e.target.value as MarketCity); setDistrict(''); }}
+                                    className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all appearance-none cursor-pointer"
                                 >
-                                    <MapPin size={12} className={city === c ? 'text-[#39ff14]' : 'text-slate-400'} />
-                                    {c}
-                                </button>
-                            ))}
-                        </div>
+                                    <option value="">Şehir Seçin</option>
+                                    {MARKET_CITIES.map(c => (
+                                        <option key={c} value={c}>{c}</option>
+                                    ))}
+                                </select>
+                            </div>
 
-                        {city && (
-                            <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">İlçe Seçin</label>
+                            <div className="space-y-2">
+                                <label className="text-[8px] font-extrabold text-slate-400 uppercase tracking-widest ml-1">İlçe</label>
                                 <select
                                     value={district}
                                     onChange={(e) => setDistrict(e.target.value)}
-                                    className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all appearance-none cursor-pointer"
+                                    disabled={!city}
+                                    className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all appearance-none cursor-pointer disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed"
                                 >
                                     <option value="">İlçe Seçin</option>
-                                    {getMarketDistricts(city as MarketCity).map(d => (
+                                    {city && getMarketDistricts(city as MarketCity).map(d => (
                                         <option key={d} value={d}>{d}</option>
                                     ))}
                                 </select>
                             </div>
-                        )}
+                        </div>
                         
                         {city && district && (
-                            <div className="flex items-center gap-2 px-3 py-2 bg-teal-50 border border-teal-100 rounded-xl mt-2">
+                            <div className="flex items-center gap-2 px-3 py-2 bg-teal-50 border border-teal-100 rounded-xl mt-2 animate-in fade-in zoom-in-95 duration-300">
                                 <MapPin size={12} className="text-teal-600" />
                                 <span className="text-teal-700 text-[11px] font-bold uppercase tracking-wider">{city} / {district}</span>
                             </div>
