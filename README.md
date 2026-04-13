@@ -584,6 +584,16 @@ Admin -> notifications INSERT (type: system/transaction)
 - `linking.ts`: `user/:userId` deep link eklendi.
 - Tum Supabase join yapilari, GUVEN_SKORU hesaplamasi ve 4 sekme mimarisi senkron.
 
+### v3.5.0 — 13 Nisan 2026, 06:15 (UTC+3)
+**🔍 Market Filtreleme Senkronizasyonu — Dual-Filter (Şehir/İlçe):**
+
+- **Market Konum Yapısı**: Web ve Mobile arasında tam eşitlik sağlandı.
+- **Dual-Filter Sistemi**: `Market.tsx` üzerinde Şehir ve İlçe seçimine dayalı ikili filtreleme mimarisi kuruldu.
+- **Dinamik Konum Seçici**: Yeni iki sütunlu (Şehir | İlçe) dropdown tasarımı uygulandı.
+- **Siber-Etiket Gösterimi**: Header ve aktif filtrelerde 'Şehir / İlçe' formatı (badge) standartlaştırıldı.
+- **Lokal Filtreleme**: Sıfır sunucu yükü için tüm filtreleme işlemleri istemci tarafında optimize edildi.
+- **Shared Data**: `marketLocations.ts` veri dosyası üzerinden merkezi yönetim sağlandı.
+
 ### v3.4.0 — 10 Nisan 2026, 08:00 (UTC+3)
 **📦 Arşiv Sistemi & Admin Panel Sadeleştirmesi:**
 
@@ -630,5 +640,5 @@ Projede tespit edilen **22 adet ESLint hatası/uyarısı** tamamen giderildi. D�
 - **Protokol Güncellemesi**: SENTINEL ID yapısı ve işlem takibi (Tracker) mimarisi standartlaştırıldı.
 
 ---
-*Son Guncelleme: 13 Nisan 2026, 01:40 (UTC+3)*
+*Son Guncelleme: 13 Nisan 2026, 06:15 (UTC+3)*
 
