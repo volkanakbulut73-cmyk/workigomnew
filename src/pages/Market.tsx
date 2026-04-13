@@ -13,7 +13,8 @@ const ListingBadge = ({ listingId }: { listingId: string | null }) => (
     ) : null
 );
 
-import { MARKET_CITIES, getMarketDistricts, MarketCity } from '../data/marketLocations';
+import { MARKET_CITIES, getMarketDistricts } from '../data/marketLocations';
+import type { MarketCity } from '../data/marketLocations';
 
 const CATEGORIES = ['Tümü', 'Elektronik', 'Gıda', 'Eşya'];
 const LOCATIONS = ['Tüm Konumlar', ...MARKET_CITIES];

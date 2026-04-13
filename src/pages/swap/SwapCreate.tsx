@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ChevronLeft, Camera, Wallet, Sparkles, X, MapPin } from 'lucide-react';
+import { ChevronLeft, Camera, Wallet, Sparkles, X, MapPin, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { SwapService } from '../../lib/services';
-import { Loader2 } from 'lucide-react';
-import { MARKET_CITIES, getMarketDistricts, MarketCity } from '../../data/marketLocations';
+import { MARKET_CITIES, getMarketDistricts } from '../../data/marketLocations';
+import type { MarketCity } from '../../data/marketLocations';
 
 
 
@@ -119,6 +119,7 @@ const SwapCreate = () => {
             await SwapService.createListing({
                 owner_id: user!.id,
                 title: title,
+                category: category || null,
                 description: description,
                 required_balance: Number(amount),
                 photo_url: mainPhotoUrl,
