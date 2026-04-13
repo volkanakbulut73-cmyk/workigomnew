@@ -101,9 +101,9 @@ const Market = () => {
         <div className="w-full flex flex-col animate-in fade-in duration-500 pb-10">
 
             {/* ═══ SYSTEM NOTE STRIP ═══ */}
-            <div className="flex items-center gap-2 px-3 py-2 bg-[#39ff14]/5 border border-[#39ff14]/15 mb-3">
-                <Info size={12} className="text-[#39ff14] shrink-0" />
-                <p className="text-[10px] font-['Space_Grotesk'] text-[#39ff14]/70 tracking-wide">
+            <div className="flex items-center gap-3 px-4 py-3 bg-blue-500/10 border border-blue-500/25 mb-4 backdrop-blur-sm">
+                <Info size={14} className="text-blue-400 shrink-0" />
+                <p className="text-[11px] font-['Space_Grotesk'] text-blue-300 font-medium tracking-wide">
                     Sistem Notu: Bu bölümde sadece yemek kartı bakiyesi ile alışveriş yapılabilir.
                 </p>
             </div>
