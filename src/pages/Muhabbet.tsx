@@ -146,9 +146,11 @@ const Muhabbet = () => {
             // Handle Private Invites
             globalChannel.on('broadcast', { event: 'private_invite' }, (payload) => {
                 const data = payload.payload;
+                console.log("[DEBUG] Received private_invite:", data);
                 if (data.inviter?.id && blockedUsersRef.current.has(data.inviter.id)) return;
                 
                 if (data.targetId === user.id) {
+                    console.log("[DEBUG] Successfully matched targetId to user.id");
                     setJoinedRooms(prev => {
                         if (!prev.find(r => r.id === data.inviter.id)) {
                             return [...prev, { id: data.inviter.id, name: `Özel: ${data.inviter.name}`, type: 'private' }];
@@ -574,14 +576,20 @@ const Muhabbet = () => {
         // Send a private invite blindly over public-chat so their UI updates immediately
         const channel = channelsRef.current['public-chat'];
         if (channel) {
-             await channel.send({
-                 type: 'broadcast',
-                 event: 'private_invite',
-                 payload: {
-                     targetId: targetUser.id,
-                     inviter: { id: user.id, name: profile?.full_name || 'Kullanıcı' }
-                 }
-             });
+             console.log("[DEBUG] Sending private_invite to targetUser:", targetUser);
+             try {
+                 await channel.send({
+                     type: 'broadcast',
+                     event: 'private_invite',
+                     payload: {
+                         targetId: targetUser.id,
+                         inviter: { id: user.id, name: profile?.full_name || 'Kullanıcı' }
+                     }
+                 });
+                 console.log("[DEBUG] Sent private_invite successfully");
+             } catch(e) {
+                 console.error("[DEBUG] Error sending private_invite:", e);
+             }
         }
     };
 
