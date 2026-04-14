@@ -99,11 +99,16 @@ const Muhabbet = () => {
     }, [activeMessages.length, isBotTyping]);
 
     useEffect(() => {
-        if (!user || !profile) return;
+        if (!user) return;
 
         // Initialize Global Channel and Presence if not exists
         if (!channelsRef.current['public-chat']) {
-            const globalChannel = supabase.channel('public-chat');
+            const globalChannel = supabase.channel('public-chat', {
+                config: {
+                    presence: { key: user.id },
+                    broadcast: { ack: false }
+                }
+            });
             channelsRef.current['public-chat'] = globalChannel;
 
             globalChannel.on('broadcast', { event: 'message' }, (payload) => {
@@ -124,13 +129,14 @@ const Muhabbet = () => {
                     const usersMap = new Map<string, OnlineUser>();
 
                     for (const id in newState) {
-                        const presences = newState[id] as unknown as { userId: string, name: string, avatar: string | null }[];
+                        const presences = newState[id] as unknown as { userId?: string, name?: string, avatar?: string | null }[];
                         if (presences.length > 0) {
                             const presence = presences[0];
-                            usersMap.set(presence.userId, {
-                                id: presence.userId,
-                                name: presence.name,
-                                avatar: presence.avatar
+                            const userId = presence.userId || id;
+                            usersMap.set(userId, {
+                                id: userId,
+                                name: presence.name || 'Kullanıcı',
+                                avatar: presence.avatar || null
                             });
                         }
                     }
@@ -140,18 +146,33 @@ const Muhabbet = () => {
                     if (status === 'SUBSCRIBED') {
                         await globalChannel.track({
                             userId: user.id,
-                            name: profile.full_name || 'Kullanıcı',
-                            avatar: profile.avatar_url,
+                            name: profile?.full_name || 'Kullanıcı',
+                            avatar: profile?.avatar_url || null,
                             onlineAt: new Date().toISOString()
                         });
                     }
                 });
         }
 
-        // Handle Private Room Subscriptions dynamically based on joinedRooms
+        // Sadece component unmount olduğunda public-chat'i temizle
+        return () => {
+            if (channelsRef.current['public-chat']) {
+                channelsRef.current['public-chat'].untrack();
+                supabase.removeChannel(channelsRef.current['public-chat']);
+                delete channelsRef.current['public-chat'];
+            }
+        };
+    }, [user?.id]); // Bağımlılık dizisi sadece user?.id
+
+    // Handle Private Room Subscriptions
+    useEffect(() => {
+        if (!user) return;
+
         joinedRooms.forEach(room => {
-            if (!channelsRef.current[room.id]) {
-                const roomChannel = supabase.channel(room.id);
+            if (room.id !== 'public-chat' && !channelsRef.current[room.id]) {
+                const roomChannel = supabase.channel(room.id, {
+                    config: { broadcast: { ack: false } }
+                });
                 channelsRef.current[room.id] = roomChannel;
 
                 roomChannel.on('broadcast', { event: 'message' }, (payload) => {
@@ -169,20 +190,19 @@ const Muhabbet = () => {
                 roomChannel.subscribe();
             }
         });
+    }, [joinedRooms, user?.id]);
 
-        // Cleanup function (unsubscribes happen typically on component unmount to maintain BG listening)
+    // Cleanup for private rooms on unmount
+    useEffect(() => {
         return () => {
-            // Unsubscribe from channels on unmount to clean up presence properly
-            if (channelsRef.current['public-chat']) {
-                channelsRef.current['public-chat'].untrack();
-            }
-
-            Object.values(channelsRef.current).forEach(channel => {
-                supabase.removeChannel(channel);
+            Object.keys(channelsRef.current).forEach(key => {
+                if (key !== 'public-chat') {
+                    supabase.removeChannel(channelsRef.current[key]);
+                    delete channelsRef.current[key];
+                }
             });
-            channelsRef.current = {};
         };
-    }, [user, profile, joinedRooms]);
+    }, []);
 
     // Handle Image Selection and Client-Side Compression
     const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {

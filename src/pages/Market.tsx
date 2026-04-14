@@ -31,6 +31,7 @@ const Market = () => {
     const [selectedLocation, setSelectedLocation] = useState('Tüm Konumlar');
     const [selectedDistrict, setSelectedDistrict] = useState('Tüm İlçeler');
     const [locationOpen, setLocationOpen] = useState(false);
+    const [districtOpen, setDistrictOpen] = useState(false);
     const searchRef = useRef<HTMLInputElement>(null);
     const locationRef = useRef<HTMLDivElement>(null);
 
@@ -50,7 +51,7 @@ const Market = () => {
 
     // Close filter drawer on Escape
     useEffect(() => {
-        const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setFilterOpen(false); setLocationOpen(false); } };
+        const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setFilterOpen(false); setLocationOpen(false); setDistrictOpen(false); } };
         window.addEventListener('keydown', handleKey);
         return () => window.removeEventListener('keydown', handleKey);
     }, []);
@@ -58,11 +59,14 @@ const Market = () => {
     // Close location dropdown on outside click
     useEffect(() => {
         const handleClick = (e: MouseEvent) => {
-            if (locationRef.current && !locationRef.current.contains(e.target as Node)) setLocationOpen(false);
+            if (locationRef.current && !locationRef.current.contains(e.target as Node)) {
+                setLocationOpen(false);
+                setDistrictOpen(false);
+            }
         };
-        if (locationOpen) document.addEventListener('mousedown', handleClick);
+        if (locationOpen || districtOpen) document.addEventListener('mousedown', handleClick);
         return () => document.removeEventListener('mousedown', handleClick);
-    }, [locationOpen]);
+    }, [locationOpen, districtOpen]);
 
     const isExpired = (item: SwapListing) => {
         if (item.status === 'expired') return true;
@@ -164,9 +168,9 @@ const Market = () => {
                 </button>
 
                 {/* ═══ CITY & DISTRICT DUAL DROPDOWNS ═══ */}
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0" ref={locationRef}>
                     {/* City Selector */}
-                    <div className="relative" ref={locationRef}>
+                    <div className="relative">
                         <button
                             onClick={() => { setLocationOpen(!locationOpen); setDistrictOpen(false); }}
                             className={`flex items-center gap-1.5 px-3 py-2 border transition-all ${selectedLocation !== 'Tüm Konumlar'
