@@ -669,8 +669,6 @@ const Muhabbet = () => {
                                 </button>
                             </div>
                         )}
-                        </div>
-                    </div>
                 </div>
 
                 <div className="flex items-center gap-3">
