@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Hash } from 'lucide-react';
+import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Hash, Ban } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../hooks/useNotifications';
 
@@ -47,6 +47,39 @@ const Muhabbet = () => {
     const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
     const [previousInteractionId, setPreviousInteractionId] = useState<string | null>(null);
+
+    // Blocking State
+    const blockedUsersRef = useRef<Set<string>>(new Set());
+    
+    // Fetch blocked users on mount
+    useEffect(() => {
+        if (!user) return;
+        const fetchBlocks = async () => {
+            const { data } = await supabase.from('user_blocks').select('blocked_id').eq('blocker_id', user.id);
+            if (data) {
+                 blockedUsersRef.current = new Set(data.map(d => d.blocked_id));
+            }
+        };
+        fetchBlocks();
+    }, [user]);
+
+    const blockUser = async (userId: string) => {
+        if (!user) return;
+        blockedUsersRef.current.add(userId);
+        await supabase.from('user_blocks').insert({ blocker_id: user.id, blocked_id: userId });
+        
+        setJoinedRooms((prev) => prev.filter((r) => r.id !== userId));
+        if (activeRoom.id === userId) {
+            setActiveRoom({ id: 'genel', name: 'Global Chat', type: 'public' });
+        }
+    };
+
+    const closeRoom = (userId: string) => {
+        setJoinedRooms((prev) => prev.filter((r) => r.id !== userId));
+        if (activeRoom.id === userId) {
+            setActiveRoom({ id: 'genel', name: 'Global Chat', type: 'public' });
+        }
+    };
 
     // Lightbox State
     const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -113,6 +146,8 @@ const Muhabbet = () => {
             // Handle Private Invites
             globalChannel.on('broadcast', { event: 'private_invite' }, (payload) => {
                 const data = payload.payload;
+                if (data.inviter?.id && blockedUsersRef.current.has(data.inviter.id)) return;
+                
                 if (data.targetId === user.id) {
                     setJoinedRooms(prev => {
                         if (!prev.find(r => r.id === data.inviter.id)) {
@@ -131,6 +166,10 @@ const Muhabbet = () => {
             // Handle Private Messages
             globalChannel.on('broadcast', { event: 'private_message' }, (payload) => {
                 const data = payload.payload;
+                
+                const senderId = data.message?.sender_id || data.message?.senderId;
+                if (senderId && blockedUsersRef.current.has(senderId)) return;
+
                 const isMeTarget = data.targetId === user.id;
                 const isMeSender = data.message.senderId === user.id || data.message.sender_id === user.id;
 
@@ -580,27 +619,48 @@ const Muhabbet = () => {
                         <h1 className="hidden text-xl font-bold tracking-tight text-white sm:block">Global Sohbet</h1>
                     </div>
 
-                    <div className="relative ml-2 group">
-                        <select
-                            value={activeRoom.id}
-                            onChange={(e) => {
-                                const room = joinedRooms.find(r => r.id === e.target.value);
-                                if (room) setActiveRoom(room);
-                            }}
-                            className={`bg-slate-900/50 text-white text-sm font-semibold rounded-lg border px-3 py-1.5 outline-none appearance-none pr-8 cursor-pointer transition-all ${
-                                unreadRooms.some(id => id !== activeRoom.id) 
-                                ? 'border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)] animate-pulse' 
-                                : 'border-white/10 hover:border-indigo-500/50 focus:border-indigo-500'
-                            }`}
-                        >
-                            {joinedRooms.map(room => (
-                                <option key={room.id} value={room.id} className="bg-[#111226]">
-                                    {room.name === 'Global Chat' ? 'Genel Sohbet' : room.name} {unreadRooms.includes(room.id) && room.id !== activeRoom.id ? ' (YENİ MESAJ)' : ''}
-                                </option>
-                            ))}
-                        </select>
-                        <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none text-slate-500">
-                            <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd"></path></svg>
+                                   <div className="flex items-center gap-2 relative">
+                            <select
+                                value={activeRoom.id}
+                                onChange={(e) => {
+                                    const room = joinedRooms.find(r => r.id === e.target.value);
+                                    if (room) setActiveRoom(room);
+                                }}
+                                className={`bg-slate-900/50 text-white text-sm font-semibold rounded-lg border px-3 py-1.5 outline-none appearance-none pr-8 cursor-pointer transition-all ${
+                                    unreadRooms.some(id => id !== activeRoom.id) 
+                                    ? 'border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)] animate-pulse' 
+                                    : 'border-white/10 hover:border-indigo-500/50 focus:border-indigo-500'
+                                }`}
+                            >
+                                {joinedRooms.map(room => (
+                                    <option key={room.id} value={room.id} className="bg-[#111226]">
+                                        {room.name === 'Global Chat' ? 'Genel Sohbet' : room.name} {unreadRooms.includes(room.id) && room.id !== activeRoom.id ? ' (YENİ MESAJ)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none text-slate-500">
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd"></path></svg>
+                            </div>
+                        </div>
+
+                        {activeRoom.type === 'private' && (
+                            <div className="flex items-center gap-2 ml-2">
+                                <button 
+                                    onClick={() => closeRoom(activeRoom.id)} 
+                                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+                                    title="Sohbeti Kapat"
+                                >
+                                    <X size={16} />
+                                </button>
+                                <button 
+                                    onClick={() => blockUser(activeRoom.id)} 
+                                    className="p-1.5 rounded-lg bg-red-900/30 hover:bg-red-900/50 text-red-400 hover:text-red-300 transition-colors"
+                                    title="Kullanıcıyı Engelle ve Sohbeti Kapat"
+                                >
+                                    <Ban size={16} />
+                                </button>
+                            </div>
+                        )}
                         </div>
                     </div>
                 </div>
