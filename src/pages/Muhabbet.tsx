@@ -39,36 +39,14 @@ const Muhabbet = () => {
     const { unreadCount } = useNotifications();
     const [newMessage, setNewMessage] = useState('');
 
-    // Room Management States
-    const [activeRoom, setActiveRoom] = useState<ChatRoom>(() => {
-        const saved = sessionStorage.getItem('muhabbet_activeRoom');
-        return saved ? JSON.parse(saved) : GLOBAL_ROOM;
-    });
-    const [joinedRooms, setJoinedRooms] = useState<ChatRoom[]>(() => {
-        const saved = sessionStorage.getItem('muhabbet_joinedRooms');
-        return saved ? JSON.parse(saved) : [GLOBAL_ROOM];
-    });
-
-    const [messages, setMessages] = useState<ChatMessage[]>(() => {
-        const saved = sessionStorage.getItem('muhabbet_messages');
-        return saved ? JSON.parse(saved) : [];
-    });
+    // Room Management States (Ephemeral only, no session storage)
+    const [activeRoom, setActiveRoom] = useState<ChatRoom>(GLOBAL_ROOM);
+    const [joinedRooms, setJoinedRooms] = useState<ChatRoom[]>([GLOBAL_ROOM]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [unreadRooms, setUnreadRooms] = useState<string[]>([]);
     const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
     const [previousInteractionId, setPreviousInteractionId] = useState<string | null>(null);
-
-    // Save states to sessionStorage
-    useEffect(() => {
-        sessionStorage.setItem('muhabbet_activeRoom', JSON.stringify(activeRoom));
-    }, [activeRoom]);
-
-    useEffect(() => {
-        sessionStorage.setItem('muhabbet_joinedRooms', JSON.stringify(joinedRooms));
-    }, [joinedRooms]);
-
-    useEffect(() => {
-        sessionStorage.setItem('muhabbet_messages', JSON.stringify(messages));
-    }, [messages]);
 
     // Lightbox State
     const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -112,15 +90,85 @@ const Muhabbet = () => {
             channelsRef.current['public-chat'] = globalChannel;
 
             globalChannel.on('broadcast', { event: 'message' }, (payload) => {
-                setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+                const data = payload.payload as ChatMessage;
+                if (!data.roomId || data.roomId === 'public-chat') {
+                    setMessages((prev) => [...prev, data]);
+                }
             });
 
             globalChannel.on('broadcast', { event: 'image-share' }, (payload) => {
-                setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+                 const data = payload.payload as ChatMessage;
+                 if (!data.roomId || data.roomId === 'public-chat') {
+                     setMessages((prev) => [...prev, data]);
+                 }
             });
 
             globalChannel.on('broadcast', { event: 'audio-share' }, (payload) => {
-                setMessages((prev) => [...prev, payload.payload as ChatMessage]);
+                 const data = payload.payload as ChatMessage;
+                 if (!data.roomId || data.roomId === 'public-chat') {
+                     setMessages((prev) => [...prev, data]);
+                 }
+            });
+
+            // Handle Private Invites
+            globalChannel.on('broadcast', { event: 'private_invite' }, (payload) => {
+                const data = payload.payload;
+                if (data.targetId === user.id) {
+                    setJoinedRooms(prev => {
+                        if (!prev.find(r => r.id === data.inviter.id)) {
+                            return [...prev, { id: data.inviter.id, name: `Özel: ${data.inviter.name}`, type: 'private' }];
+                        }
+                        return prev;
+                    });
+                    
+                    setUnreadRooms(prev => {
+                        if (!prev.includes(data.inviter.id)) return [...prev, data.inviter.id];
+                        return prev;
+                    });
+                }
+            });
+
+            // Handle Private Messages
+            globalChannel.on('broadcast', { event: 'private_message' }, (payload) => {
+                const data = payload.payload;
+                const isMeTarget = data.targetId === user.id;
+                const isMeSender = data.message.senderId === user.id || data.message.sender_id === user.id;
+
+                if (isMeTarget || isMeSender) {
+                    const otherId = isMeTarget ? (data.message.senderId || data.message.sender_id) : data.targetId;
+                    
+                    // Normalize message format
+                    const rawMsg = data.message;
+                    const msg: ChatMessage = {
+                        id: rawMsg.id,
+                        text: rawMsg.text || rawMsg.content,
+                        senderId: rawMsg.senderId || rawMsg.sender_id,
+                        senderName: rawMsg.senderName || rawMsg.sender_name,
+                        senderAvatar: rawMsg.senderAvatar || rawMsg.avatar_url,
+                        timestamp: rawMsg.timestamp || (rawMsg.created_at ? new Date(rawMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
+                        isBot: false,
+                        imageUrl: rawMsg.imageUrl,
+                        audioUrl: rawMsg.audioUrl,
+                        roomId: otherId
+                    };
+
+                    setMessages(prev => {
+                        // Prevent duplicates
+                        if (prev.some(m => m.id === msg.id)) return prev;
+                        return [...prev, msg];
+                    });
+
+                    // Update UI unread state if not active
+                    setActiveRoom(currentActive => {
+                        if (isMeTarget && currentActive.id !== otherId) {
+                            setUnreadRooms(prevUnread => {
+                                if (!prevUnread.includes(otherId)) return [...prevUnread, otherId];
+                                return prevUnread;
+                            });
+                        }
+                        return currentActive;
+                    });
+                }
             });
 
             globalChannel
@@ -129,14 +177,14 @@ const Muhabbet = () => {
                     const usersMap = new Map<string, OnlineUser>();
 
                     for (const id in newState) {
-                        const presences = newState[id] as unknown as { userId?: string, name?: string, avatar?: string | null }[];
+                        const presences = newState[id] as unknown as { userId?: string, user_id?: string, name?: string, full_name?: string, avatar?: string | null, avatar_url?: string | null }[];
                         if (presences.length > 0) {
                             const presence = presences[0];
-                            const userId = presence.userId || id;
+                            const userId = presence.userId || presence.user_id || id;
                             usersMap.set(userId, {
                                 id: userId,
-                                name: presence.name || 'Kullanıcı',
-                                avatar: presence.avatar || null
+                                name: presence.name || presence.full_name || 'Kullanıcı',
+                                avatar: presence.avatar || presence.avatar_url || null
                             });
                         }
                     }
@@ -164,45 +212,11 @@ const Muhabbet = () => {
         };
     }, [user?.id]); // Bağımlılık dizisi sadece user?.id
 
-    // Handle Private Room Subscriptions
+    // Removed fragmented channel usage map
     useEffect(() => {
-        if (!user) return;
-
-        joinedRooms.forEach(room => {
-            if (room.id !== 'public-chat' && !channelsRef.current[room.id]) {
-                const roomChannel = supabase.channel(room.id, {
-                    config: { broadcast: { ack: false } }
-                });
-                channelsRef.current[room.id] = roomChannel;
-
-                roomChannel.on('broadcast', { event: 'message' }, (payload) => {
-                    setMessages((prev) => [...prev, payload.payload as ChatMessage]);
-                });
-
-                roomChannel.on('broadcast', { event: 'image-share' }, (payload) => {
-                    setMessages((prev) => [...prev, payload.payload as ChatMessage]);
-                });
-
-                roomChannel.on('broadcast', { event: 'audio-share' }, (payload) => {
-                    setMessages((prev) => [...prev, payload.payload as ChatMessage]);
-                });
-
-                roomChannel.subscribe();
-            }
-        });
-    }, [joinedRooms, user?.id]);
-
-    // Cleanup for private rooms on unmount
-    useEffect(() => {
-        return () => {
-            Object.keys(channelsRef.current).forEach(key => {
-                if (key !== 'public-chat') {
-                    supabase.removeChannel(channelsRef.current[key]);
-                    delete channelsRef.current[key];
-                }
-            });
-        };
-    }, []);
+        // Clear unread flag for active room
+        setUnreadRooms(prev => prev.filter(id => id !== activeRoom.id));
+    }, [activeRoom.id]);
 
     // Handle Image Selection and Client-Side Compression
     const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -250,7 +264,7 @@ const Muhabbet = () => {
 
     const sendEphemeralImage = async (base64Image: string) => {
         if (!user || !profile) return;
-        const channel = channelsRef.current[activeRoom.id];
+        const channel = channelsRef.current['public-chat'];
         if (!channel) return;
 
         const myMessage: ChatMessage = {
@@ -268,12 +282,23 @@ const Muhabbet = () => {
         // Render locally
         setMessages((prev) => [...prev, myMessage]);
 
-        // Broadcast to others without DB insert
-        await channel.send({
-            type: 'broadcast',
-            event: 'image-share',
-            payload: myMessage,
-        });
+        // Broadcast to others
+        if (activeRoom.type === 'private') {
+            await channel.send({
+                type: 'broadcast',
+                event: 'private_message',
+                payload: {
+                    targetId: activeRoom.id,
+                    message: myMessage
+                }
+            });
+        } else {
+            await channel.send({
+                type: 'broadcast',
+                event: 'image-share',
+                payload: myMessage,
+            });
+        }
     };
 
     // Audio Recording Logic
@@ -345,7 +370,7 @@ const Muhabbet = () => {
 
     const sendEphemeralAudio = async (base64Audio: string) => {
         if (!user || !profile) return;
-        const channel = channelsRef.current[activeRoom.id];
+        const channel = channelsRef.current['public-chat'];
         if (!channel) return;
 
         const myMessage: ChatMessage = {
@@ -364,16 +389,27 @@ const Muhabbet = () => {
         setMessages((prev) => [...prev, myMessage]);
 
         // Broadcast to others
-        await channel.send({
-            type: 'broadcast',
-            event: 'audio-share',
-            payload: myMessage,
-        });
+        if (activeRoom.type === 'private') {
+            await channel.send({
+                type: 'broadcast',
+                event: 'private_message',
+                payload: {
+                    targetId: activeRoom.id,
+                    message: myMessage
+                }
+            });
+        } else {
+            await channel.send({
+                type: 'broadcast',
+                event: 'audio-share',
+                payload: myMessage,
+            });
+        }
     };
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
-        const channel = channelsRef.current[activeRoom.id];
+        const channel = channelsRef.current['public-chat'];
         if (!newMessage.trim() || !user || !profile || !channel) return;
 
         const msgText = newMessage.trim();
@@ -394,11 +430,22 @@ const Muhabbet = () => {
         setMessages((prev) => [...prev, myMessage]);
 
         // Broadcast to others (no DB save based on current implementation)
-        await channel.send({
-            type: 'broadcast',
-            event: 'message',
-            payload: myMessage,
-        });
+        if (activeRoom.type === 'private') {
+            await channel.send({
+                type: 'broadcast',
+                event: 'private_message',
+                payload: {
+                    targetId: activeRoom.id,
+                    message: myMessage
+                }
+            });
+        } else {
+            await channel.send({
+                type: 'broadcast',
+                event: 'message',
+                payload: myMessage,
+            });
+        }
 
         // Check for bot trigger (Only in Global Chat for now)
         if (activeRoom.type === 'public') {
@@ -470,12 +517,10 @@ const Muhabbet = () => {
         }
     };
 
-    const handleUserDoubleClick = (targetUser: OnlineUser) => {
+    const handleUserDoubleClick = async (targetUser: OnlineUser) => {
         if (!user || user.id === targetUser.id) return;
 
-        // Generate deterministic private room ID
-        const ids = [user.id, targetUser.id].sort();
-        const roomId = `private_${ids[0]}_${ids[1]}`;
+        const roomId = targetUser.id;
         const roomName = `Özel: ${targetUser.name}`;
 
         const newRoom: ChatRoom = { id: roomId, name: roomName, type: 'private' };
@@ -483,8 +528,22 @@ const Muhabbet = () => {
         if (!joinedRooms.find(r => r.id === roomId)) {
             setJoinedRooms(prev => [...prev, newRoom]);
         }
+        
         setActiveRoom(newRoom);
         setIsSidebarOpen(false);
+
+        // Send a private invite blindly over public-chat so their UI updates immediately
+        const channel = channelsRef.current['public-chat'];
+        if (channel) {
+             await channel.send({
+                 type: 'broadcast',
+                 event: 'private_invite',
+                 payload: {
+                     targetId: targetUser.id,
+                     inviter: { id: user.id, name: profile?.full_name || 'Kullanıcı' }
+                 }
+             });
+        }
     };
 
     return (
@@ -528,11 +587,15 @@ const Muhabbet = () => {
                                 const room = joinedRooms.find(r => r.id === e.target.value);
                                 if (room) setActiveRoom(room);
                             }}
-                            className="bg-slate-900/50 text-white text-sm font-semibold rounded-lg border border-white/10 px-3 py-1.5 outline-none focus:border-indigo-500 appearance-none pr-8 cursor-pointer"
+                            className={`bg-slate-900/50 text-white text-sm font-semibold rounded-lg border px-3 py-1.5 outline-none appearance-none pr-8 cursor-pointer transition-all ${
+                                unreadRooms.some(id => id !== activeRoom.id) 
+                                ? 'border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)] animate-pulse' 
+                                : 'border-white/10 hover:border-indigo-500/50 focus:border-indigo-500'
+                            }`}
                         >
                             {joinedRooms.map(room => (
                                 <option key={room.id} value={room.id} className="bg-[#111226]">
-                                    {room.name === 'Global Chat' ? 'Genel Sohbet' : room.name}
+                                    {room.name === 'Global Chat' ? 'Genel Sohbet' : room.name} {unreadRooms.includes(room.id) && room.id !== activeRoom.id ? ' (YENİ MESAJ)' : ''}
                                 </option>
                             ))}
                         </select>
