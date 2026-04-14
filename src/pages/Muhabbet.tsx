@@ -151,12 +151,18 @@ const Muhabbet = () => {
                 
                 if (data.targetId === user.id) {
                     console.log("[DEBUG] Successfully matched targetId to user.id");
+                    
+                    const newRoom: ChatRoom = { id: data.inviter.id, name: `Özel: ${data.inviter.name}`, type: 'private' };
+                    
                     setJoinedRooms(prev => {
                         if (!prev.find(r => r.id === data.inviter.id)) {
-                            return [...prev, { id: data.inviter.id, name: `Özel: ${data.inviter.name}`, type: 'private' }];
+                            return [...prev, newRoom];
                         }
                         return prev;
                     });
+                    
+                    // Kullanıcı davet aldığında odayı hemen aktif et (Kullanıcı "oda oluşmuyor" diyordu, doğrudan karşına açsın)
+                    setActiveRoom(newRoom);
                     
                     setUnreadRooms(prev => {
                         if (!prev.includes(data.inviter.id)) return [...prev, data.inviter.id];
