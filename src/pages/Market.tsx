@@ -4,15 +4,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { SwapService } from '../lib/services';
 import { useAuth } from '../context/AuthContext';
 import type { SwapListing } from '../types';
-
-const ListingBadge = ({ listingId }: { listingId: string | null }) => (
-    listingId ? (
-        <span className="inline-flex items-center px-1.5 py-0.5 bg-[#39ff14]/15 border border-[#39ff14]/30 text-[#39ff14] text-[9px] font-bold tracking-wider shadow-[0_0_6px_rgba(57,255,20,0.2)]">
-            {listingId}
-        </span>
-    ) : null
-);
-
 import { MARKET_CITIES, getMarketDistricts } from '../data/marketLocations';
 import type { MarketCity } from '../data/marketLocations';
 
