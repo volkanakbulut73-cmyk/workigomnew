@@ -376,15 +376,15 @@ const Market = () => {
                     const itemIsExpired = isExpired(item);
 
                     return (
-                        <div key={item.id} className="bg-[#1d2023]/60 border border-[#3c4b35]/15 overflow-hidden group hover:border-[#39ff14]/20 transition-all flex flex-col relative backdrop-blur-sm">
+                        <div key={item.id} className="bg-[#191b2e] rounded-[20px] overflow-hidden group transition-all flex flex-col relative shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
                             <Link to={`/app/market/${item.id}`} className="block flex-1 flex flex-col">
                                 {/* Image */}
-                                <div className={`relative aspect-square w-full overflow-hidden ${mainPhoto ? '' : 'bg-[#1d2023]'}`}>
+                                <div className={`relative aspect-[4/3] w-full overflow-hidden ${mainPhoto ? '' : 'bg-[#12142d]'}`}>
                                     {mainPhoto ? (
                                         <img src={mainPhoto} alt={item.title} className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${itemIsExpired ? 'grayscale opacity-40' : ''}`} />
                                     ) : (
                                         <div className="absolute inset-0 flex items-center justify-center">
-                                            <span className="font-black text-3xl text-[#3c4b35]/30 font-['Space_Grotesk']">{item.title[0]}</span>
+                                            <span className="font-black text-3xl text-white/10 font-['Space_Grotesk']">{item.title[0]}</span>
                                         </div>
                                     )}
 
@@ -395,40 +395,45 @@ const Market = () => {
                                         </div>
                                     )}
 
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#111417]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                    {/* Top Right Rating Badge */}
+                                    {!itemIsExpired && (
+                                        <div className="absolute top-2 right-2 z-20 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-xl flex items-center gap-1.5 border border-white/5">
+                                            <Star size={12} className="text-yellow-400 fill-yellow-400" />
+                                            <span className="text-white font-bold text-xs">{item.profiles?.rating || '5.0'}</span>
+                                        </div>
+                                    )}
 
+                                    {/* Bottom Left Listing ID Badge */}
                                     {item.listing_id && (
-                                        <div className="absolute top-2 left-2 z-20">
-                                            <ListingBadge listingId={item.listing_id} />
+                                        <div className="absolute bottom-2 left-2 z-20 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/5">
+                                            <span className="text-[#00e5ff] text-[10px] font-black uppercase tracking-widest">{item.listing_id}</span>
                                         </div>
                                     )}
                                 </div>
 
                                 {/* Content */}
-                                <div className="p-3 flex-1 flex flex-col gap-1.5">
-                                    <div className="flex items-start justify-between gap-2">
-                                        <h3 className="text-[#e1e2e7] font-bold text-sm leading-tight flex-1 line-clamp-1 font-['Space_Grotesk']">{item.title}</h3>
-                                        {!itemIsExpired && (
-                                            <div className="flex items-center gap-1 shrink-0">
-                                                <Star size={10} className="text-[#39ff14] fill-[#39ff14]" />
-                                                <span className="text-[#baccb0]/60 font-bold text-[10px] font-['Space_Grotesk']">{item.profiles?.rating || '5.0'}</span>
+                                <div className="p-4 flex-1 flex flex-col">
+                                    <h3 className="text-white font-bold text-[15px] leading-tight line-clamp-1">{item.title}</h3>
+                                    <p className="text-[#8c91a5] text-xs mt-1 mb-8 line-clamp-1">{item.description || item.title}</p>
+                                    
+                                    <div className="mt-auto flex justify-between items-end">
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-8 h-8 rounded-full bg-[#12142d] overflow-hidden shrink-0 border border-white/5">
+                                                <img
+                                                    src={item.profiles?.avatar_url || `https://ui-avatars.com/api/?name=${(item.profiles?.full_name || 'X').replace(' ', '+')}&background=12142d&color=00e5ff`}
+                                                    alt=""
+                                                    className="w-full h-full object-cover"
+                                                />
                                             </div>
-                                        )}
-                                    </div>
-
-                                    <p className="text-lg font-black font-['Space_Grotesk'] tracking-tight text-white">
-                                        ₺{Number(item.required_balance).toLocaleString('tr-TR')}
-                                    </p>
-
-                                    <div className="mt-auto pt-2 border-t border-[#3c4b35]/10 flex items-center gap-2">
-                                        <div className="w-5 h-5 rounded-full border border-[#3c4b35]/20 overflow-hidden shrink-0">
-                                            <img
-                                                src={item.profiles?.avatar_url || `https://ui-avatars.com/api/?name=${(item.profiles?.full_name || 'X').replace(' ', '+')}&background=222&color=39ff14`}
-                                                alt=""
-                                                className="w-full h-full object-cover"
-                                            />
+                                            <div className="flex flex-col">
+                                                <span className="text-[9px] text-[#8c91a5] font-bold uppercase tracking-wider mb-0.5">SATICI</span>
+                                                <span className="text-white text-[13px] font-bold truncate max-w-[80px]">{item.profiles?.full_name || 'Anonim'}</span>
+                                            </div>
                                         </div>
-                                        <p className="text-[#baccb0]/40 text-[10px] font-['Space_Grotesk'] font-medium truncate">{item.profiles?.full_name || 'Anonim'}</p>
+                                        <div className="flex flex-col items-end">
+                                            <span className="text-[9px] text-[#8c91a5] font-bold uppercase tracking-wider mb-0.5">FİYAT</span>
+                                            <span className="text-lg font-black text-[#00e5ff] tracking-tight">₺{Number(item.required_balance).toLocaleString('tr-TR')}</span>
+                                        </div>
                                     </div>
                                 </div>
                             </Link>
