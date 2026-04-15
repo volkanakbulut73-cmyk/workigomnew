@@ -3,8 +3,8 @@ import React from 'react';
 const AdminDashboard: React.FC = () => {
   return (
     <div className="px-10 pt-2 pb-10">
-      {/* Bento Grid: Upper Counters (Expanded to 4 Columns) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      {/* Bento Grid: Upper Counters (Expanded to 3 Columns) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         
         {/* Active Users */}
         <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col gap-2 relative overflow-hidden transition-all hover:shadow-[0_0_15px_rgba(57,255,20,0.15)] hover:border-[#39ff14]/30">
@@ -21,37 +21,25 @@ const AdminDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Global Point Matrix (New Integrated Widget) */}
+        {/* Toplam İşlem (Total Operations) */}
         <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col gap-2 relative overflow-hidden transition-all hover:shadow-[0_0_15px_rgba(57,255,20,0.15)] hover:border-[#39ff14]/30">
           <div className="absolute top-0 right-0 p-4 opacity-10 text-[#39ff14]">
-            <span className="material-symbols-outlined text-4xl">workspace_premium</span>
+            <span className="material-symbols-outlined text-4xl">dashboard_customize</span>
           </div>
-          <span className="text-[10px] font-['Space_Grotesk'] text-[#baccb0] uppercase tracking-widest">Sistem Puan Havuzu</span>
+          <span className="text-[10px] font-['Space_Grotesk'] text-[#baccb0] uppercase tracking-widest">Toplam İşlem</span>
           <div className="text-4xl font-['Space_Grotesk'] font-bold text-[#e1e2e7] flex items-baseline gap-2">
-            85.4K
-            <span className="text-[10px] font-['Space_Grotesk'] text-[#39ff14] uppercase tracking-[0.2em] px-2 py-0.5 bg-[#39ff14]/10 border border-[#39ff14]/20">XP_MATRIX</span>
+            786
+            <span className="text-[10px] font-['Space_Grotesk'] text-[#39ff14] uppercase tracking-[0.2em] px-2 py-0.5 bg-[#39ff14]/10 border border-[#39ff14]/20">AKTİF</span>
           </div>
-          <div className="mt-4 flex flex-col gap-1">
-             <div className="flex justify-between items-center text-[9px] font-['Space_Grotesk'] text-[#baccb0]/60 uppercase">
-                <span>Dağıtım Oranı</span>
-                <span className="text-[#39ff14]">94%</span>
+          <div className="flex justify-between mt-4">
+             <div className="flex flex-col gap-1">
+                <span className="text-[9px] font-['Space_Grotesk'] text-[#baccb0]/60 uppercase tracking-widest">Açılan İlan</span>
+                <span className="text-lg font-bold text-[#39ff14]">342</span>
              </div>
-             <div className="h-1 w-full bg-[#191c1f]">
-                <div className="h-full bg-[#39ff14]/40 w-[94%]"></div>
+             <div className="flex flex-col gap-1 text-right">
+                <span className="text-[9px] font-['Space_Grotesk'] text-[#baccb0]/60 uppercase tracking-widest">Tamamlanan Talep</span>
+                <span className="text-lg font-bold text-[#39ff14]">444</span>
              </div>
-          </div>
-        </div>
-
-        {/* Daily Volume & Savings */}
-        <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 p-6 flex flex-col gap-2 relative overflow-hidden transition-all hover:shadow-[0_0_15_px_rgba(57,255,20,0.15)] hover:border-[#39ff14]/30">
-          <div className="absolute top-0 right-0 p-4 opacity-10">
-            <span className="material-symbols-outlined text-4xl text-[#39ff14]">savings</span>
-          </div>
-          <span className="text-[10px] font-['Space_Grotesk'] text-[#baccb0] uppercase tracking-widest">Toplam Tasarruf</span>
-          <div className="text-4xl font-['Space_Grotesk'] font-bold text-[#e1e2e7]">₺ 42.1K</div>
-          <div className="mt-4 flex items-center gap-2">
-             <span className="text-[10px] font-['Space_Grotesk'] uppercase text-[#39ff14] px-1.5 py-0.5 bg-[#39ff14]/10">ECO_MODE</span>
-             <span className="text-[10px] font-['Space_Grotesk'] uppercase text-[#baccb0]/50 tracking-tighter">Hacim: ₺284K</span>
           </div>
         </div>
 

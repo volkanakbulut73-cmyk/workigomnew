@@ -35,7 +35,6 @@ Deno.serve(async (req: Request) => {
 
     const message = body?.message;
     const user_name = body?.user_name;
-    const previous_interaction_id = body?.previous_interaction_id;
 
     if (!message) {
       return new Response(

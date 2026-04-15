@@ -337,7 +337,7 @@ export const SwapService = {
         return data;
     },
 
-    async createListing(listingData: Omit<SwapListing, 'id' | 'created_at' | 'listing_id' | 'status' | 'expiry_date'>) {
+    async createListing(listingData: Omit<SwapListing, 'id' | 'created_at' | 'listing_id' | 'status' | 'expiry_date' | 'location'>) {
         const expiryDate = new Date();
         expiryDate.setDate(expiryDate.getDate() + 30);
 

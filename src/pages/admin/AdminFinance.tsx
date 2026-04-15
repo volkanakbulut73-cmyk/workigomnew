@@ -70,10 +70,10 @@ const AdminFinance: React.FC = () => {
 
   // ═══ Hesaplamalar ═══
   const completedTx = archive.filter(t => t.status === 'completed');
-  const totalTransferAmount = completedTx.reduce((sum, t) => sum + Number(t.amount), 0);
-  const supporterPayments = completedTx.reduce((sum, t) => {
-    const pct = Number(t.support_percentage) || 0;
-    return sum + (Number(t.amount) * (pct / 100));
+  const supporterPayments = completedTx.reduce((sum, t) => sum + Number(t.amount), 0);
+  const totalTransferAmount = completedTx.reduce((sum, t) => {
+    const pct = Number(t.support_percentage) || 12;
+    return sum + (Number(t.amount) * (1 - pct / 100));
   }, 0);
   const netCommission = completedTx.reduce((sum, t) => {
     const pct = Number(t.support_percentage) || 0;
@@ -237,9 +237,6 @@ const AdminFinance: React.FC = () => {
                           <div className="flex flex-col">
                             <span className="text-xs font-bold text-white">
                               {(t.profiles as { full_name: string })?.full_name || 'Anonim'}
-                            </span>
-                            <span className="text-[10px] text-[#baccb0]/50">
-                              {t.listing_title || '—'}
                             </span>
                           </div>
                         </td>

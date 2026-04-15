@@ -125,7 +125,6 @@ const SwapCreate = () => {
                 photo_url: mainPhotoUrl,
                 city: city || null,
                 district: district || null,
-                location: null,
             });
 
             navigate('/app/market');

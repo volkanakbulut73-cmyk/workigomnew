@@ -159,8 +159,8 @@ const AdminMessages: React.FC = () => {
       setContent('');
       setSelectedUser(null);
       setSearchQuery('');
-    } catch (err: any) {
-      setError(err.message || 'Gönderme hatası');
+    } catch (err: unknown) {
+      setError((err as Error).message || 'Gönderme hatası');
     } finally {
       setSending(false);
     }
