@@ -34,16 +34,8 @@ const Layout = () => {
         <div className="flex h-[100dvh] bg-[#0a0b1e] text-slate-100 font-sans overflow-hidden">
             {/* Desktop Sidebar */}
             <aside className="hidden md:flex flex-col w-64 bg-[#0a0b1e] border-r border-[#39ff14]/10 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.2)] pb-6 relative">
-                <div className="flex flex-col items-center justify-center p-8">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-[#39ff14] rounded-xl flex items-center justify-center overflow-hidden shadow-sm">
-                            <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                            <h1 className="text-xl font-bold text-white tracking-tight leading-tight">Workigom</h1>
-                            <p className="text-[9px] text-[#39ff14] tracking-widest uppercase font-bold">Siber P2P Platformu</p>
-                        </div>
-                    </div>
+                <div className="flex flex-col items-center justify-center p-6 pb-2">
+                    <img src="/anasayfa-logo.png" alt="Logo" className="h-12 w-auto object-contain drop-shadow-md" />
                 </div>
 
                 <nav className="flex-1 px-4 py-4 space-y-2">
@@ -108,10 +100,7 @@ const Layout = () => {
                 {/* Mobile Topbar */}
                 <header className="md:hidden flex h-[70px] items-center justify-between px-5 sticky top-0 bg-[#0a0b1e]/90 backdrop-blur-xl z-40 border-b border-[#39ff14]/10 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-[#39ff14] rounded-lg flex items-center justify-center overflow-hidden shadow-sm">
-                            <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
-                        </div>
-                        <h1 className="text-lg font-bold text-white tracking-tight">Workigom</h1>
+                        <img src="/anasayfa-logo.png" alt="Logo" className="h-10 w-auto object-contain drop-shadow-md" />
                     </div>
                     <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-[#16172d] border border-white/5 flex items-center justify-center text-slate-400 hover:text-[#39ff14] transition-all relative">
                         <Bell size={20} />
