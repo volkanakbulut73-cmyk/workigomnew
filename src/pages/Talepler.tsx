@@ -165,10 +165,23 @@ const Talepler = () => {
                                                 </div>
 
                                                 {/* Middle: Description */}
-                                                <div className="flex items-center gap-3 mb-6 px-1">
+                                                <div className="flex items-center gap-3 mb-4 px-1">
                                                     <div className="w-2 h-2 rounded-full border-2 border-slate-500 shrink-0"></div>
                                                     <span className="text-slate-300 text-sm font-medium line-clamp-2">{tx.listing_title}</span>
                                                 </div>
+
+                                                {(tx as Transaction).meal_cards && ((tx as Transaction).meal_cards?.length ?? 0) > 0 && (
+                                                    <div className="mb-6 px-1">
+                                                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Ödemenin yapılabileceği yemek kartları</span>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {(tx as Transaction).meal_cards?.map((card, idx) => (
+                                                                <span key={idx} className="bg-[#39ff14]/10 text-[#39ff14] border border-[#39ff14]/20 text-[9px] font-bold px-2 py-1 rounded-md">
+                                                                    {card}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
 
                                                 <hr className="border-white/5 mb-5" />
 
@@ -235,10 +248,23 @@ const Talepler = () => {
                                                 </div>
 
                                                 {/* Middle: Description */}
-                                                <div className="flex items-center gap-3 mb-6 px-1">
+                                                <div className="flex items-center gap-3 mb-4 px-1">
                                                     <div className="w-2 h-2 rounded-full border-2 border-slate-500 shrink-0"></div>
                                                     <span className="text-slate-300 text-sm font-medium line-clamp-2">{tx.listing_title}</span>
                                                 </div>
+
+                                                {(tx as Transaction).meal_cards && ((tx as Transaction).meal_cards?.length ?? 0) > 0 && (
+                                                    <div className="mb-6 px-1">
+                                                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Ödemenin yapılabileceği yemek kartları</span>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {(tx as Transaction).meal_cards?.map((card, idx) => (
+                                                                <span key={idx} className="bg-[#39ff14]/10 text-[#39ff14] border border-[#39ff14]/20 text-[9px] font-bold px-2 py-1 rounded-md">
+                                                                    {card}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
 
                                                 <hr className="border-white/5 mb-5" />
 

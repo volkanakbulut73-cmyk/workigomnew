@@ -5,6 +5,8 @@ import { ChevronLeft, FileText, Wallet, Heart, Zap, Shield, Rocket, Users, MapPi
 import { DBService } from '../../lib/services';
 import { getCities, getDistricts } from '../../data/locations';
 
+const MEAL_CARDS = ['Pluxee', 'Multinet Up', 'Edenred', 'Setcard', 'MetropolCard', 'Yemekmatik', 'Paye Kart'];
+
 const TaleplerCreate = () => {
     const navigate = useNavigate();
     useAuth(); // Auth context required for session
@@ -12,8 +14,15 @@ const TaleplerCreate = () => {
     const [description, setDescription] = useState('');
     const [city, setCity] = useState('');
     const [district, setDistrict] = useState('');
+    const [mealCards, setMealCards] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+
+    const toggleMealCard = (card: string) => {
+        setMealCards(prev => 
+            prev.includes(card) ? prev.filter(c => c !== card) : [...prev, card]
+        );
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -35,6 +44,7 @@ const TaleplerCreate = () => {
             const newTx = await DBService.createTransactionRequest(
                 Number(amount),
                 description || 'Paylaşım Talebi',
+                mealCards,
                 city,
                 district
             );
@@ -161,6 +171,29 @@ const TaleplerCreate = () => {
                                     rows={4}
                                     className="w-full custom-input-bg border border-white/5 rounded-2xl py-5 px-6 text-sm font-medium text-slate-200 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all resize-none"
                                 ></textarea>
+                            </div>
+
+                            {/* Meal Cards Selection */}
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block ml-1">
+                                    ÖDEMENİN YAPILABİLECEĞİ YEMEK KARTLARI
+                                </label>
+                                <div className="flex flex-wrap gap-2">
+                                    {MEAL_CARDS.map(card => (
+                                        <button
+                                            key={card}
+                                            type="button"
+                                            onClick={() => toggleMealCard(card)}
+                                            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all border ${
+                                                mealCards.includes(card) 
+                                                    ? 'bg-[#39ff14]/20 border-[#39ff14] text-[#39ff14]' 
+                                                    : 'custom-input-bg border-white/5 text-slate-400 hover:border-[#39ff14]/30 hover:text-slate-200'
+                                            }`}
+                                        >
+                                            {card}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
 
                             {/* Location Selectors */}
