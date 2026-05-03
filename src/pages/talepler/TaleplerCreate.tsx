@@ -176,7 +176,7 @@ const TaleplerCreate = () => {
                             {/* Meal Cards Selection */}
                             <div className="space-y-3">
                                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block ml-1">
-                                    ÖDEMENİN YAPILABİLECEĞİ YEMEK KARTLARI
+                                    LÜTFEN ÖDEMENİN YAPILABİLECEĞİ YEMEK KARTLARINI SEÇİN
                                 </label>
                                 <div className="flex flex-wrap gap-2">
                                     {MEAL_CARDS.map(card => (
