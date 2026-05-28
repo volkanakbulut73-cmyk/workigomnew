@@ -88,17 +88,17 @@ export const Market = () => {
                 </div>
 
                 {/* Product grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {filtered.map((product) => (
                         <div
                             key={product.name}
                             className="group rounded-2xl border border-white/[0.06] bg-white/[0.02] overflow-hidden hover:border-white/[0.14] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_64px_rgba(0,0,0,0.4)]"
                         >
                             {/* Image */}
-                            <div className="relative h-52 bg-[#0a0a14] overflow-hidden">
+                            <div className="relative aspect-[3/2] bg-[#0a0a14] overflow-hidden">
                                 <img
                                     alt={product.name}
-                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     src={product.image}
                                 />
                                 {/* Category tag */}
