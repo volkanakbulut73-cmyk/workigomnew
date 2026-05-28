@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WORKIGOM. | Yemek Kartı Takas ve Paylaşım Pazarı</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "background": "#0a0b14",
+                    "inverse-on-surface": "#2f303a",
+                    "primary-container": "#00f0ff",
+                    "primary-fixed": "#7df4ff",
+                    "surface-variant": "#33343e",
+                    "surface-container-highest": "#33343e",
+                    "on-secondary": "#66002c",
+                    "inverse-surface": "#e3e1ef",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#e5b4ff",
+                    "on-secondary-fixed": "#3f0019",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed-variant": "#7000a7",
+                    "outline-variant": "#3b494b",
+                    "on-background": "#e3e1ef",
+                    "surface-tint": "#00dbe9",
+                    "primary-fixed-dim": "#00dbe9",
+                    "on-tertiary-fixed": "#30004b",
+                    "on-primary-fixed-variant": "#004f54",
+                    "secondary-container": "#ff4b89",
+                    "tertiary": "#fff2ff",
+                    "secondary-fixed": "#ffd9e0",
+                    "secondary": "#ffb1c3",
+                    "on-surface": "#e3e1ef",
+                    "tertiary-container": "#f0cdff",
+                    "surface-container": "#1e1f29",
+                    "on-primary-container": "#006970",
+                    "surface-container-lowest": "#0d0e17",
+                    "on-secondary-container": "#590026",
+                    "outline": "#849495",
+                    "surface-container-high": "#282933",
+                    "on-surface-variant": "#b9cacb",
+                    "surface-bright": "#383843",
+                    "inverse-primary": "#006970",
+                    "on-secondary-fixed-variant": "#8f0041",
+                    "tertiary-fixed": "#f5d9ff",
+                    "surface": "#12131c",
+                    "on-error": "#690005",
+                    "surface-container-low": "#1a1b24",
+                    "surface-dim": "#12131c",
+                    "error-container": "#93000a",
+                    "on-primary": "#00363a",
+                    "secondary-fixed-dim": "#ffb1c3",
+                    "on-primary-fixed": "#002022",
+                    "on-tertiary-container": "#9300da",
+                    "primary": "#dbfcff",
+                    "on-tertiary": "#4f0077"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "unit": "8px",
+                    "margin-desktop": "40px",
+                    "margin-mobile": "16px",
+                    "gutter": "24px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Space Grotesk"],
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "display-lg": ["Space Grotesk"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "label-sm": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0a0b14;
+            color: #e3e1ef;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(0, 240, 255, 0.5);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+        }
+        .neon-gradient-btn {
+            background: linear-gradient(90deg, #FF007A 0%, #00F0FF 100%);
+            box-shadow: 0 0 15px rgba(255, 0, 122, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .neon-gradient-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+        }
+        .cyan-glow-border {
+            box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.2), 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+        .cyber-grid {
+            background-image: radial-gradient(circle at 2px 2px, rgba(0, 240, 255, 0.05) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md cyber-grid">
+<!-- Section 1: Header (TopNavBar) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop py-4 bg-surface/30 backdrop-blur-md border-b border-primary-container/30">
+<div class="flex items-center gap-2">
+<span class="text-headline-lg font-headline-lg font-bold text-on-surface">WORKIGOM<span class="text-primary-container">.</span></span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-primary-container font-bold border-b-2 border-primary-container pb-1 font-body-md text-body-md" href="#">Hakkımızda</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-body-md text-body-md" href="#">Nasıl Çalışır</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-body-md text-body-md" href="#">Takas Pazarı</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-body-md text-body-md" href="#">Güvenlik</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="px-6 py-2 border border-primary-container text-primary-container hover:bg-primary-container/10 transition-colors font-label-sm text-label-sm">Giriş Yap</button>
+<button class="px-6 py-2 neon-gradient-btn text-white font-bold font-label-sm text-label-sm">Hemen Başla</button>
+</div>
+</header>
+<main class="pt-24">
+<!-- Section 2: Hero -->
+<section class="min-h-[921px] flex flex-col md:flex-row items-center px-margin-desktop py-12 gap-12">
+<div class="flex-1 space-y-8">
+<h1 class="font-display-lg text-display-lg leading-tight uppercase tracking-tight">
+                    YEMEK KARTINIZI <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-container to-secondary-container">PAYLAŞIN,</span><br/>
+                    BİRLİKTE TASARRUF EDİN.
+                </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+                    Workigom ile yemek kartı bakiyenizi güvenle nakde çevirin ya da indirimli yemek yiyin. Akıllı eşleşme, emanet güvencesi ve takas pazarı bir arada.
+                </p>
+<div class="flex gap-6">
+<button class="px-8 py-4 neon-gradient-btn text-white font-bold font-headline-lg-mobile uppercase tracking-wider">Hemen Keşfet</button>
+<button class="px-8 py-4 border border-primary-container text-primary-container hover:bg-primary-container/10 transition-all font-headline-lg-mobile uppercase tracking-wider">Nasıl Çalışır?</button>
+</div>
+<div class="flex gap-12 pt-8">
+<div>
+<div class="text-primary-container font-headline-lg font-bold">15.000+</div>
+<div class="text-on-surface-variant text-label-sm uppercase">Üye</div>
+</div>
+<div>
+<div class="text-secondary-container font-headline-lg font-bold">₺2.4M+</div>
+<div class="text-on-surface-variant text-label-sm uppercase">Paylaşım</div>
+</div>
+<div>
+<div class="text-primary-container font-headline-lg font-bold">99.8%</div>
+<div class="text-on-surface-variant text-label-sm uppercase">Başarılı İşlem</div>
+</div>
+</div>
+</div>
+<div class="flex-1 relative flex justify-center items-center">
+<div class="absolute inset-0 bg-primary-container/10 blur-[120px] rounded-full"></div>
+<div class="relative z-10 floating glass-card p-4 rounded-xl border-primary-container/40">
+<img class="rounded-lg shadow-2xl" data-alt="A futuristic UI dashboard showing social meal card sharing analytics. The screen features glowing glass panels, holographic charts in neon cyan and magenta, and a central QR code for secure transactions. The overall aesthetic is high-tech cyberpunk with a deep space background and digital prestige lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAROiollcthky2y7WdgzE5sMKrP1F6KFlB-6vgUdmJPJ31VhA_e_KxiH38wZRH-jSCcrHS700Rl6QYG0Ue-PzR3GrppKJ74wfQ7R8r-t4vqQWM3bqzh052NlRFDiia84KWZYKS-6R8mv7AWZAWNhwqUvbyXeQtQrC6V3SE5bIC6P1w0--Ntg0gzR3L7oTlJJipQIvGZstHGvbFLEnjTjJWysNe7Zx4gKUxsPgm8ZgAus9KV-EzLB1G_Dc0tJJB6rJyrSa49sSkWdzbU"/>
+</div>
+</div>
+</section>
+<!-- Section 3: Nasıl Çalışır? -->
+<section class="py-24 px-margin-desktop bg-surface-container-lowest/50">
+<div class="text-center mb-16">
+<h2 class="font-headline-lg text-headline-lg uppercase mb-4 tracking-widest">Nasıl Çalışır?</h2>
+<div class="h-1 w-24 bg-primary-container mx-auto"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+<!-- Step 1 -->
+<div class="glass-card p-6 rounded-xl relative group">
+<span class="font-label-sm text-primary-container mb-4 block">ADIM 01</span>
+<h3 class="font-headline-lg-mobile mb-2">İlan Oluştur</h3>
+<p class="text-on-surface-variant text-sm">Talebini gir ve bakiye/oran belirt. Sistem talebini anında yayına alır.</p>
+</div>
+<!-- Step 2 -->
+<div class="glass-card p-6 rounded-xl relative">
+<span class="font-label-sm text-primary-container mb-4 block">ADIM 02</span>
+<h3 class="font-headline-lg-mobile mb-2">Akıllı Eşleşme</h3>
+<p class="text-on-surface-variant text-sm">Gelişmiş algoritmalarımız sana en uygun kullanıcıyı saniyeler içinde bulur.</p>
+</div>
+<!-- Step 3 -->
+<div class="glass-card p-6 rounded-xl relative">
+<span class="font-label-sm text-primary-container mb-4 block">ADIM 03</span>
+<h3 class="font-headline-lg-mobile mb-2">Emanet Havuzu</h3>
+<p class="text-on-surface-variant text-sm">Tutar işlem tamamlanana kadar Workigom güvencesiyle bloke edilir.</p>
+</div>
+<!-- Step 4 -->
+<div class="glass-card p-6 rounded-xl relative">
+<span class="font-label-sm text-primary-container mb-4 block">ADIM 04</span>
+<h3 class="font-headline-lg-mobile mb-2">QR Kod</h3>
+<p class="text-on-surface-variant text-sm">QR kodu pos cihazında taratıp ödemeyi güvenle gerçekleştirin.</p>
+</div>
+<!-- Step 5 -->
+<div class="glass-card p-6 rounded-xl relative">
+<span class="font-label-sm text-primary-container mb-4 block">ADIM 05</span>
+<h3 class="font-headline-lg-mobile mb-2">Cüzdana Aktarım</h3>
+<p class="text-on-surface-variant text-sm">İşlem onaylanınca bakiye anında tarafların cüzdanlarına aktarılır.</p>
+</div>
+</div>
+</section>
+<!-- Section 4: Takas Pazarı -->
+<section class="py-24 px-margin-desktop">
+<div class="flex justify-between items-end mb-12">
+<div>
+<h2 class="font-headline-lg text-headline-lg uppercase mb-2">TAKAS PAZARI</h2>
+<p class="text-on-surface-variant">Kalan bakiyenle ihtiyacın olan ürünleri hemen takasla.</p>
+</div>
+<button class="text-primary-container font-label-sm flex items-center gap-2 hover:underline">
+                    Tümünü Gör <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Item 1 -->
+<div class="glass-card rounded-xl overflow-hidden flex flex-col">
+<div class="h-64 relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A premium 4K resolution Bluetooth tripod designed for smartphones. The object features a sleek black brushed metal finish with integrated neon cyan and magenta LED light strips on the legs. It sits on a high-tech circuit-patterned surface with glowing digital dashboard background elements." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbIGRie7fCxbK8pxCn6iigD13lu7iia2io_6l94zuPs1ZQPent9x6MSRcPgyOMefC4Q1l30hUVIBNOQx3q0mRnuIYDQmfI0O59WT7aLdjV02JOTC_EyhexlQeTrtcKLT-RiPpJctt1QWolT8K8ZgA3w_HsHPlMhV7jSRxVYpAb2fZ4YfzU-z1qbQ77eNJCekRbv67mHAQPJwAaH2TKZ3i7qVqSVfClsChs_rauO9U9xhYWP4ZnpT5lVIbjcxrhbkxBumQGyTcUnw4V"/>
+<div class="absolute top-4 left-4 bg-background/80 backdrop-blur px-3 py-1 rounded text-label-sm text-primary-container border border-primary-container/30">ELEKTRONİK</div>
+</div>
+<div class="p-6 space-y-4">
+<div class="flex justify-between items-start">
+<h3 class="font-headline-lg-mobile">Siyah Bluetooth Tripod</h3>
+<span class="font-label-sm text-secondary-container">₺400</span>
+</div>
+<div class="flex items-center gap-3 text-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">account_circle</span> hasan iki
+                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span> 5.0</span>
+</div>
+<button class="w-full py-3 border border-secondary-container text-secondary-container hover:bg-secondary-container/10 transition-all font-bold uppercase tracking-widest text-xs">Takas Teklifi Et</button>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="glass-card rounded-xl overflow-hidden flex flex-col">
+<div class="h-64 relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A luxurious black leather biker jacket floating in a futuristic showroom. The setting features concrete walls accented by diagonal neon blue and purple light strips. The leather is highly detailed with quilted patterns and silver zippers, presented in a high-contrast cyberpunk lighting style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGN_9oY65cw85FHbWVRGuMTftKsSptt0TWC113luQZseAkVzcqQGD758Hc9w33WswF-w6wo5hPUIkSKlzfC9BhsyE43QkT6p6OA6nhUkbwomgcIrieKXTEINwqkg_jjS1J6IGWz_xvfrr3q2TSbfZJZjcwK997PG5rNgSW73K5Nmo1G6lGfSd03oq2SpGI0H7bVrIrn_KDYyVUdWSAxfhpoL_ZqKJGIbEWYHzBqqs-t1gB8E8SQOCNhL6oILnuCPHTNz6FCW15FLdx"/>
+<div class="absolute top-4 left-4 bg-background/80 backdrop-blur px-3 py-1 rounded text-label-sm text-primary-container border border-primary-container/30">MODA</div>
+</div>
+<div class="p-6 space-y-4">
+<div class="flex justify-between items-start">
+<h3 class="font-headline-lg-mobile">Erkek Deri Mont</h3>
+<span class="font-label-sm text-secondary-container">₺6.000</span>
+</div>
+<div class="flex items-center gap-3 text-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">account_circle</span> hasan iki
+                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span> 5.0</span>
+</div>
+<button class="w-full py-3 border border-secondary-container text-secondary-container hover:bg-secondary-container/10 transition-all font-bold uppercase tracking-widest text-xs">Takas Teklifi Et</button>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="glass-card rounded-xl overflow-hidden flex flex-col">
+<div class="h-64 relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A block of artisanal taze kaşar cheese on a dark slate surface, accompanied by a wooden-handled knife and fresh thyme. The lighting is cinematic, highlighting the creamy texture of the cheese. The scene is elegant and food-focused, suggesting high-quality organic marketplace goods." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV8Fe1AA6dZv7HfpWy-EL3Nxk3DlxRjJvxf60fNd09gKV2Diq87msz9H0kXPzLGNDdjZrhZBywOv61JIscqfcTmQuJlTrPYppQHrm5Cy8FRH2-P6fn5iFEKSevKJbM2PHP0pxIWY6umRBqFPdRcsvzqCLrc5eQibCgZY9YOxkDF11HZwSwx8TcWsnpDY3XtSufJ5zs6KOl_fXXCAHI1ewb1KuomOQtQu6dgVh7sQCmfFGdaN2TWM5TIdU3_h-nk33UJKuOGUjd28rB"/>
+<div class="absolute top-4 left-4 bg-background/80 backdrop-blur px-3 py-1 rounded text-label-sm text-primary-container border border-primary-container/30">GIDA</div>
+</div>
+<div class="p-6 space-y-4">
+<div class="flex justify-between items-start">
+<h3 class="font-headline-lg-mobile">Taze Kaşar Peyniri</h3>
+<span class="font-label-sm text-secondary-container">₺250</span>
+</div>
+<div class="flex items-center gap-3 text-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">account_circle</span> ayşe yılmaz
+                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span> 5.0</span>
+</div>
+<button class="w-full py-3 border border-secondary-container text-secondary-container hover:bg-secondary-container/10 transition-all font-bold uppercase tracking-widest text-xs">Takas Teklifi Et</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Neden Biz? -->
+<section class="py-24 px-margin-desktop bg-gradient-to-b from-background to-surface-container-lowest">
+<div class="text-center mb-16">
+<h2 class="font-headline-lg text-headline-lg uppercase mb-4 tracking-widest">Neden Biz?</h2>
+<div class="h-1 w-24 bg-secondary-container mx-auto"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="p-8 glass-card rounded-2xl border-l-4 border-l-primary-container">
+<div class="w-12 h-12 rounded-lg bg-primary-container/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary-container">savings</span>
+</div>
+<h3 class="font-headline-lg-mobile mb-4">Birlikte Tasarruf</h3>
+<p class="text-on-surface-variant">Her işlemde %10 ile %25 arası kâr edin. Atıl bakiyeleriniz değerlensin, bütçeniz nefes alsın.</p>
+</div>
+<div class="p-8 glass-card rounded-2xl border-l-4 border-l-secondary-container">
+<div class="w-12 h-12 rounded-lg bg-secondary-container/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-secondary-container">gpp_good</span>
+</div>
+<h3 class="font-headline-lg-mobile mb-4">Sıfır Risk</h3>
+<p class="text-on-surface-variant">Emanet havuzu sistemimiz sayesinde, işlem her iki tarafça onaylanmadan ödeme karşı tarafa aktarılmaz.</p>
+</div>
+<div class="p-8 glass-card rounded-2xl border-l-4 border-l-primary-fixed">
+<div class="w-12 h-12 rounded-lg bg-primary-fixed/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary-fixed">forum</span>
+</div>
+<h3 class="font-headline-lg-mobile mb-4">Muhabbet Odaları</h3>
+<p class="text-on-surface-variant">Anlık sohbet özelliği ile kullanıcılarla doğrudan iletişime geçin, detayları saniyeler içinde netleştirin.</p>
+</div>
+</div>
+</section>
+<!-- Section 6: Gemini AI Bot Preview -->
+<section class="py-24 px-margin-desktop overflow-hidden">
+<div class="max-w-container-max mx-auto glass-card rounded-3xl p-12 flex flex-col md:flex-row items-center gap-16 relative">
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary-container/5 blur-[100px]"></div>
+<div class="flex-1 space-y-6">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container/10 border border-primary-container/30">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="text-xs font-label-sm text-primary-container">GEMINI AI DESTEKLİ</span>
+</div>
+<h2 class="font-display-lg text-display-lg uppercase leading-tight">Zeki Veri Analizi<br/>Parmaklarınızın Ucunda</h2>
+<p class="text-on-surface-variant text-body-lg">Hangi kart bugün daha popüler? En iyi takas oranları nerede? AI asistanımız @workigom tüm sorularınızı anlık verilerle yanıtlar.</p>
+<button class="px-8 py-4 bg-background border border-primary-container/50 hover:border-primary-container text-on-surface font-bold uppercase tracking-widest text-sm transition-all">ASİSTANA SOR</button>
+</div>
+<div class="flex-1 relative">
+<img class="rounded-2xl shadow-2xl relative z-10" data-alt="A glassmorphic chatbot interface featuring a friendly, golden robot character with a 'G' logo. The interface displays real-time transaction data with glowing pie charts and line graphs in neon colors. The background shows blurred financial dashboards, conveying a high-tech AI-driven financial analysis environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDg3y_1Y7Hhdnu2mSXUlP8F27qC2oPPsMOKCAX3fW3X3a1JTbBbWBuQ4WP58BpzlreHFjL8KunFpvKYubh193Fi_1tiD02yBNFEluv0BZcshK82ARKzxdm1GHbPiy77Re59b_JF1HYzZCdet-MsJ4m3ICbv0-8yvdG1HK7YgqtlJj08KVtCgCJW31PvZtfnz9ksA996EYs_G6smLzS1J5Juwzyag4TMQ4iRdBXrGTa7EnAwU9euAXuiWcX0prYf6hpH9Le8QiCQpJU_"/>
+</div>
+</div>
+</section>
+</main>
+<!-- Section 7: Footer -->
+<footer class="w-full py-12 px-margin-desktop bg-surface-container-lowest border-t border-surface-variant flex flex-col md:flex-row justify-between items-center gap-gutter">
+<div class="flex flex-col gap-4 text-center md:text-left">
+<span class="text-headline-lg font-headline-lg text-primary-container font-bold">WORKIGOM<span class="text-secondary-container">.</span></span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">© 2026 WORKIGOM CYBER SYSTEMS. TÜM HAKLARI SAKLIDIR.</p>
+</div>
+<div class="flex flex-col gap-6">
+<div class="flex gap-8 justify-center">
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors font-label-sm text-label-sm" href="#">Instagram</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors font-label-sm text-label-sm" href="#">Twitter</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors font-label-sm text-label-sm" href="#">Discord</a>
+</div>
+<a class="text-secondary-container font-label-sm text-label-sm text-center uppercase tracking-widest hover:brightness-125 transition-all" href="#">
+<span class="material-symbols-outlined align-middle mr-2">terminal</span>
+                System Override (Sentinel Operasyon Merkezi)
+            </a>
+</div>
+</footer>
+<script>
+        // Micro-interaction: Smooth hover for glass cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Simple parallax for the hero image
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroImg = document.querySelector('.floating');
+            if(heroImg) {
+                heroImg.style.transform = `translateY(${scrolled * 0.1}px)`;
+            }
+        });
+    </script>
+</body></html>

@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Workigom — Yemek Kartı Paylaşım Platformu</title>
+  <meta name="description" content="Workigom ile yemek kartı bakiyenizi güvenle paylaşın, indirimli yemek yiyin ve workigom markette alışveriş yapın."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ═══════════════════════════════════════
+       RESET & BASE
+       ═══════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep: #08090e;
+      --bg-surface: #0f1117;
+      --bg-card: #151720;
+      --bg-elevated: #1c1e2b;
+
+      --accent-primary: #00e5c3;     /* Mint / Teal */
+      --accent-secondary: #ff6b6b;   /* Coral */
+      --accent-tertiary: #a78bfa;    /* Lavender */
+      --accent-gold: #fbbf24;
+
+      --text-primary: #f0f2f5;
+      --text-secondary: #8b95a5;
+      --text-muted: #525c6e;
+
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-accent: rgba(0,229,195,0.25);
+
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --container: 1200px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--accent-primary);
+      color: var(--bg-deep);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    img { display: block; max-width: 100%; }
+
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
+
+    /* ═══════════════════════════════════════
+       REVEAL ANIMATIONS
+       ═══════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ═══════════════════════════════════════
+       NOISE TEXTURE OVERLAY
+       ═══════════════════════════════════════ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+    }
+
+    /* ═══════════════════════════════════════
+       HEADER / NAV
+       ═══════════════════════════════════════ */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 clamp(20px, 4vw, 48px);
+      transition: background 0.4s, backdrop-filter 0.4s;
+    }
+    .site-header.scrolled {
+      background: rgba(8,9,14,0.85);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .header-inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+    .logo {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .logo .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      box-shadow: 0 0 12px var(--accent-primary);
+      margin-left: 2px;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-primary);
+      transition: width 0.3s var(--ease-out-expo);
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-out-expo);
+      text-transform: none;
+      letter-spacing: -0.01em;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.04);
+    }
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--bg-deep);
+    }
+    .btn-primary:hover {
+      background: #33efd5;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(0,229,195,0.25);
+    }
+    .btn-large {
+      padding: 16px 36px;
+      font-size: 1rem;
+      border-radius: 14px;
+    }
+    .btn-outline-accent {
+      background: transparent;
+      color: var(--accent-primary);
+      border: 1.5px solid var(--accent-primary);
+    }
+    .btn-outline-accent:hover {
+      background: rgba(0,229,195,0.08);
+      transform: translateY(-1px);
+    }
+
+    /* ═══════════════════════════════════════
+       HERO SECTION
+       ═══════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding-top: 72px;
+      overflow: hidden;
+    }
+
+    /* Abstract background shapes */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .hero-bg .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+    }
+    .hero-bg .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,229,195,0.12), transparent 70%);
+      top: -10%; right: -5%;
+      animation: float-orb 8s ease-in-out infinite;
+    }
+    .hero-bg .orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,107,107,0.08), transparent 70%);
+      bottom: 10%; left: -5%;
+      animation: float-orb 10s ease-in-out infinite reverse;
+    }
+    .hero-bg .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(167,139,250,0.06), transparent 70%);
+      top: 40%; left: 30%;
+      animation: float-orb 12s ease-in-out infinite;
+    }
+    @keyframes float-orb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -20px) scale(1.05); }
+      66% { transform: translate(-20px, 15px) scale(0.95); }
+    }
+
+    /* Grid lines */
+    .hero-bg .grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at 60% 50%, black 20%, transparent 70%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(0,229,195,0.08);
+      border: 1px solid rgba(0,229,195,0.2);
+      border-radius: 100px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent-primary);
+      margin-bottom: 24px;
+      width: fit-content;
+    }
+    .hero-tag .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+    .hero-title .line {
+      display: block;
+    }
+    .hero-title .highlight {
+      position: relative;
+      display: inline-block;
+    }
+    .hero-title .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      opacity: 0.25;
+      border-radius: 4px;
+      z-index: -1;
+    }
+
+    .hero-subtitle {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+
+    /* Stats */
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .stat-value.mint { color: var(--accent-primary); }
+    .stat-value.coral { color: var(--accent-secondary); }
+    .stat-value.gold { color: var(--accent-gold); }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* Hero visual — abstract card composition */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 500px;
+    }
+
+    .flow-diagram {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 440px;
+      margin: 0 auto;
+    }
+
+    .flow-card {
+      position: absolute;
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo);
+    }
+    .flow-card:hover {
+      transform: translateY(-6px) !important;
+    }
+
+    .flow-card-seeker {
+      top: 0; left: 0;
+      width: 220px;
+      background: linear-gradient(135deg, rgba(255,107,107,0.12), rgba(255,107,107,0.03));
+      border: 1px solid rgba(255,107,107,0.2);
+      animation: card-float 6s ease-in-out infinite;
+    }
+    .flow-card-qr {
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 120px; height: 120px;
+      background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(167,139,250,0.03));
+      border: 1px solid rgba(167,139,250,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      animation: card-float 5s ease-in-out infinite reverse;
+    }
+    .flow-card-supporter {
+      bottom: 0; right: 0;
+      width: 220px;
+      background: linear-gradient(135deg, rgba(0,229,195,0.12), rgba(0,229,195,0.03));
+      border: 1px solid rgba(0,229,195,0.2);
+      animation: card-float 7s ease-in-out infinite;
+      animation-delay: -2s;
+    }
+
+    @keyframes card-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .flow-card-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .flow-card-seeker .flow-card-label { color: var(--accent-secondary); }
+    .flow-card-supporter .flow-card-label { color: var(--accent-primary); }
+
+    .flow-card-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .flow-card-text {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .flow-card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(5,1fr);
+      grid-template-rows: repeat(5,1fr);
+      gap: 3px;
+      width: 56px; height: 56px;
+    }
+    .qr-grid span {
+      border-radius: 2px;
+      background: var(--accent-tertiary);
+      opacity: 0.7;
+    }
+    .qr-grid span:nth-child(even) { opacity: 0.3; }
+    .qr-grid span:nth-child(3n) { background: var(--accent-primary); opacity: 0.5; }
+
+    /* Connection lines (SVG) */
+    .flow-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .flow-lines svg {
+      width: 100%; height: 100%;
+    }
+    .flow-line-path {
+      fill: none;
+      stroke-width: 1.5;
+      stroke-dasharray: 6 4;
+      opacity: 0.4;
+    }
+
+    /* ═══════════════════════════════════════
+       SECTION: NASIL ÇALIŞIR
+       ═══════════════════════════════════════ */
+    .section { padding: 120px 0; }
+
+    .section-header {
+      margin-bottom: 64px;
+    }
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--accent-primary);
+      margin-bottom: 16px;
+      display: block;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      max-width: 560px;
+    }
+
+    /* Steps — horizontal timeline */
+    .steps-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      position: relative;
+    }
+    .steps-track::before {
+      content: '';
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      right: 40px;
+      height: 2px;
+      background: linear-gradient(90deg,
+        var(--accent-primary),
+        var(--accent-tertiary),
+        var(--accent-secondary)
+      );
+      opacity: 0.15;
+      z-index: 0;
+    }
+
+    .step-card {
+      position: relative;
+      z-index: 1;
+      padding: 0 12px;
+      text-align: center;
+    }
+    .step-number {
+      width: 80px; height: 80px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      position: relative;
+      transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s;
+    }
+    .step-card:hover .step-number {
+      transform: translateY(-4px) scale(1.05);
+    }
+    .step-number-1 {
+      background: linear-gradient(135deg, rgba(0,229,195,0.15), rgba(0,229,195,0.04));
+      border: 1px solid rgba(0,229,195,0.2);
+      color: var(--accent-primary);
+    }
+    .step-number-1:hover { box-shadow: 0 12px 40px rgba(0,229,195,0.15); }
+    .step-number-2 {
+      background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(167,139,250,0.04));
+      border: 1px solid rgba(167,139,250,0.2);
+      color: var(--accent-tertiary);
+    }
+    .step-number-3 {
+      background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(251,191,36,0.04));
+      border: 1px solid rgba(251,191,36,0.2);
+      color: var(--accent-gold);
+    }
+    .step-number-4 {
+      background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(255,107,107,0.04));
+      border: 1px solid rgba(255,107,107,0.2);
+      color: var(--accent-secondary);
+    }
+    .step-number-5 {
+      background: linear-gradient(135deg, rgba(0,229,195,0.15), rgba(0,229,195,0.04));
+      border: 1px solid rgba(0,229,195,0.2);
+      color: var(--accent-primary);
+    }
+    .step-emoji {
+      font-size: 1.6rem;
+    }
+    .step-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════════════
+       BENTO GRID — FEATURES
+       ═══════════════════════════════════════ */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto;
+      gap: 16px;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s, transform 0.4s var(--ease-out-expo);
+    }
+    .bento-card:hover {
+      border-color: rgba(255,255,255,0.1);
+      transform: translateY(-3px);
+    }
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(ellipse at var(--glow-x, 50%) var(--glow-y, 0%), rgba(0,229,195,0.06), transparent 60%);
+      pointer-events: none;
+      transition: opacity 0.4s;
+      opacity: 0;
+    }
+    .bento-card:hover::before { opacity: 1; }
+
+    .bento-wide { grid-column: span 7; }
+    .bento-narrow { grid-column: span 5; }
+    .bento-third { grid-column: span 4; }
+    .bento-full { grid-column: span 12; }
+
+    .bento-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .bento-icon-mint {
+      background: linear-gradient(135deg, rgba(0,229,195,0.15), rgba(0,229,195,0.05));
+      border: 1px solid rgba(0,229,195,0.2);
+    }
+    .bento-icon-coral {
+      background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(255,107,107,0.05));
+      border: 1px solid rgba(255,107,107,0.2);
+    }
+    .bento-icon-lavender {
+      background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(167,139,250,0.05));
+      border: 1px solid rgba(167,139,250,0.2);
+    }
+    .bento-icon-gold {
+      background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(251,191,36,0.05));
+      border: 1px solid rgba(251,191,36,0.2);
+    }
+
+    .bento-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+    .bento-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Bento card — mini marketplace preview */
+    .mini-listings {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      overflow-x: auto;
+    }
+    .mini-listing {
+      flex: 0 0 180px;
+      background: var(--bg-elevated);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s var(--ease-out-expo);
+    }
+    .mini-listing:hover {
+      border-color: rgba(255,255,255,0.1);
+      transform: translateY(-3px);
+    }
+    .mini-listing-img {
+      width: 100%;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      background: var(--bg-surface);
+    }
+    .mini-listing-body {
+      padding: 12px;
+    }
+    .mini-listing-name {
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-listing-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mini-listing-price {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+    .mini-listing-seller {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .mini-listing-stars {
+      font-size: 0.7rem;
+      color: var(--accent-gold);
+    }
+
+    /* Bento card — Chat preview */
+    .chat-preview {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-bubble {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .chat-user {
+      align-self: flex-end;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-bottom-right-radius: 4px;
+      color: var(--text-secondary);
+    }
+    .chat-bot {
+      align-self: flex-start;
+      background: linear-gradient(135deg, rgba(0,229,195,0.1), rgba(167,139,250,0.08));
+      border: 1px solid rgba(0,229,195,0.15);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bot-name {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent-primary);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* Bento — live counter */
+    .live-counter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-primary);
+    }
+    .live-counter .live-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+
+    /* ═══════════════════════════════════════
+       MARKETPLACE SECTION
+       ═══════════════════════════════════════ */
+    .marketplace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .marketplace-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: var(--font-body);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      background: var(--accent-primary);
+      color: var(--bg-deep);
+      border-color: var(--accent-primary);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.4s var(--ease-out-expo);
+      position: relative;
+    }
+    .product-card:hover {
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .product-img {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      background: linear-gradient(135deg, var(--bg-surface), var(--bg-elevated));
+      position: relative;
+    }
+    .product-category {
+      position: absolute;
+      top: 14px; left: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--accent-primary);
+    }
+    .product-rating {
+      position: absolute;
+      top: 14px; right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .product-body {
+      padding: 20px 24px 24px;
+    }
+    .product-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .product-seller {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .product-avatar {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: white;
+    }
+    .product-seller-name {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .product-price {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: var(--accent-primary);
+    }
+
+    /* ═══════════════════════════════════════
+       CTA SECTION
+       ═══════════════════════════════════════ */
+    .cta-section {
+      padding: 120px 0;
+    }
+    .cta-card {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: clamp(48px, 6vw, 80px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at 50% 50%, rgba(0,229,195,0.04), transparent 50%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .cta-desc {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+      position: relative;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════ */
+    .site-footer {
+      padding: 48px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-copy {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .footer-links {
+      display: flex;
+      gap: 32px;
+    }
+    .footer-links a {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: color 0.3s;
+    }
+    .footer-links a:hover {
+      color: var(--accent-primary);
+    }
+    .footer-sentinel {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      transition: all 0.3s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+    }
+    .footer-sentinel:hover {
+      color: var(--accent-secondary);
+      border-color: rgba(255,107,107,0.3);
+      background: rgba(255,107,107,0.05);
+    }
+
+    /* ═══════════════════════════════════════
+       DIVIDER
+       ═══════════════════════════════════════ */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+      margin: 0;
+      border: none;
+    }
+
+    /* ═══════════════════════════════════════
+       MOBILE NAV
+       ═══════════════════════════════════════ */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 8px;
+    }
+    .mobile-menu-btn span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: currentColor;
+      margin: 5px 0;
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+       ═══════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+      .hero-visual {
+        min-height: 380px;
+      }
+      .steps-track {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+      .steps-track::before { display: none; }
+      .bento-wide, .bento-narrow { grid-column: span 6; }
+      .bento-third { grid-column: span 6; }
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: block; }
+      .header-actions .btn-ghost { display: none; }
+
+      .hero { min-height: auto; padding-top: 120px; padding-bottom: 80px; }
+      .hero-stats { gap: 24px; }
+      .hero-visual { min-height: 320px; }
+      .flow-diagram { max-width: 340px; height: 360px; }
+      .flow-card { padding: 16px; }
+      .flow-card-seeker { width: 170px; }
+      .flow-card-supporter { width: 170px; }
+      .flow-card-qr { width: 90px; height: 90px; }
+
+      .steps-track { grid-template-columns: 1fr 1fr; }
+      .bento-wide, .bento-narrow, .bento-third { grid-column: span 12; }
+      .product-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="#" class="logo" aria-label="Workigom Ana Sayfa">
+      workigom<span class="dot"></span>
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#nasil-calisir">Nasıl Çalışır</a></li>
+        <li><a href="#ozellikler">Özellikler</a></li>
+        <li><a href="#pazar">Workigom Market</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-ghost">Giriş Yap</button>
+      <button class="btn btn-primary">Başla</button>
+      <button class="mobile-menu-btn" aria-label="Menüyü Aç">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero-content">
+      <div class="reveal">
+        <div class="hero-tag">
+          <span class="status-dot"></span>
+          Platformda 847 aktif kullanıcı
+        </div>
+        <h1 class="hero-title">
+          <span class="line">Yemek kartını</span>
+          <span class="line"><span class="highlight">değere</span> dönüştür,</span>
+          <span class="line">birlikte kazan.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Kullanmadığın yemek kartı bakiyeni güvenle paylaş, indirimli ye veya workigom markette ihtiyacın olan ürünleri satınal.
+        </p>
+        <div class="hero-cta-group">
+          <button class="btn btn-primary btn-large">Hemen Keşfet</button>
+          <button class="btn btn-outline-accent btn-large">Nasıl Çalışır? →</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-value mint" data-count="15247">0</span>
+            <span class="stat-label">Aktif Üye</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value coral">₺2.4M+</span>
+            <span class="stat-label">İşlem Hacmi</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value gold">99.8%</span>
+            <span class="stat-label">Güvenli İşlem</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal reveal-delay-2">
+        <div class="flow-diagram">
+          <!-- Connection lines -->
+          <svg class="flow-lines" viewBox="0 0 480 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="flow-line-path" stroke="#ff6b6b" d="M110 130 Q240 160 240 220" />
+            <path class="flow-line-path" stroke="#00e5c3" d="M240 220 Q240 300 370 310" />
+          </svg>
+
+          <!-- Seeker Card -->
+          <div class="flow-card flow-card-seeker">
+            <div class="flow-card-label">Arayan</div>
+            <div class="flow-card-icon">🍽️</div>
+            <div class="flow-card-text">İndirimli yemek</div>
+            <div class="flow-card-sub">Nakit ödeme yapacak</div>
+          </div>
+
+          <!-- QR Card -->
+          <div class="flow-card flow-card-qr">
+            <div class="qr-grid">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Supporter Card -->
+          <div class="flow-card flow-card-supporter">
+            <div class="flow-card-label">Paylaşan</div>
+            <div class="flow-card-icon">💳</div>
+            <div class="flow-card-text">₺300 Bakiye</div>
+            <div class="flow-card-sub">Yemek kartı sahibi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ═══ NASIL ÇALIŞIR ═══ -->
+<section class="section" id="nasil-calisir">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// Süreç</span>
+      <h2 class="section-title">Beş adımda güvenli<br/>yemek kartı paylaşımı</h2>
+      <p class="section-subtitle">
+        Talep oluşturmaktan ödeme almaya kadar her adım platform güvencesinde.
+      </p>
+    </div>
+
+    <div class="steps-track">
+      <div class="step-card reveal reveal-delay-1">
+        <div class="step-number step-number-1"><span class="step-emoji">📝</span></div>
+        <h3 class="step-name">İlan Oluştur</h3>
+        <p class="step-desc">Talebini gir, bakiye ve oranı belirle</p>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-number step-number-2"><span class="step-emoji">🤝</span></div>
+        <h3 class="step-name">Eşleşme</h3>
+        <p class="step-desc">Sistem en uygun kullanıcıyı saniyeler içinde bulur</p>
+      </div>
+      <div class="step-card reveal reveal-delay-3">
+        <div class="step-number step-number-3"><span class="step-emoji">🔒</span></div>
+        <h3 class="step-name">Emanet Havuzu</h3>
+        <p class="step-desc">Tutar işlem bitene kadar güvenle bloke edilir</p>
+      </div>
+      <div class="step-card reveal reveal-delay-4">
+        <div class="step-number step-number-4"><span class="step-emoji">📱</span></div>
+        <h3 class="step-name">QR Tarama</h3>
+        <p class="step-desc">QR kodu POS cihazında taratarak ödeme yapılır</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-number step-number-5"><span class="step-emoji">✅</span></div>
+        <h3 class="step-name">Transfer</h3>
+        <p class="step-desc">Onay sonrası bakiye anında cüzdana aktarılır</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ═══ ÖZELLİKLER — BENTO GRID ═══ -->
+<section class="section" id="ozellikler">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// Neden Workigom</span>
+      <h2 class="section-title">Tasarruf, güvenlik ve<br/>topluluk bir arada</h2>
+    </div>
+
+    <div class="bento-grid">
+
+      <!-- Card 1: Tasarruf -->
+      <div class="bento-card bento-wide reveal">
+        <div class="bento-icon bento-icon-mint">💰</div>
+        <h3 class="bento-title">Her işlemde %10-25 kâr</h3>
+        <p class="bento-desc">
+          Yemek kartı bakiyeni paylaşarak nakit hediye kazan. hemde paylaşım arayan taraf da indirimli yiyor — iki taraf da kazanıyor.
+        </p>
+        <div class="live-counter">
+          <span class="live-dot"></span>
+          Bugün 342 işlem tamamlandı
+        </div>
+      </div>
+
+      <!-- Card 2: Güvenlik -->
+      <div class="bento-card bento-narrow reveal reveal-delay-1">
+        <div class="bento-icon bento-icon-coral">🛡️</div>
+        <h3 class="bento-title">Emanet sistemiyle sıfır risk</h3>
+        <p class="bento-desc">
+          Tutar, her iki taraf da onaylayana kadar havuzda. İşlem kanıtlanmadan para akmaz.
+        </p>
+      </div>
+
+      <!-- Card 3: Takas Pazarı mini preview -->
+      <div class="bento-card bento-narrow reveal reveal-delay-1">
+        <div class="bento-icon bento-icon-gold">🏪</div>
+        <h3 class="bento-title">Takas Pazarı</h3>
+        <p class="bento-desc">Bakiyenle doğrudan ürün takasla.</p>
+        <div class="mini-listings">
+          <div class="mini-listing">
+            <div class="mini-listing-img">📱</div>
+            <div class="mini-listing-body">
+              <div class="mini-listing-name">Bluetooth Tripod</div>
+              <div class="mini-listing-meta">
+                <span class="mini-listing-price">₺400</span>
+                <span class="mini-listing-stars">★ 5.0</span>
+              </div>
+            </div>
+          </div>
+          <div class="mini-listing">
+            <div class="mini-listing-img">🧥</div>
+            <div class="mini-listing-body">
+              <div class="mini-listing-name">Erkek Deri Mont</div>
+              <div class="mini-listing-meta">
+                <span class="mini-listing-price">₺6.000</span>
+                <span class="mini-listing-stars">★ 5.0</span>
+              </div>
+            </div>
+          </div>
+          <div class="mini-listing">
+            <div class="mini-listing-img">🧀</div>
+            <div class="mini-listing-body">
+              <div class="mini-listing-name">Taze Kaşar</div>
+              <div class="mini-listing-meta">
+                <span class="mini-listing-price">₺250</span>
+                <span class="mini-listing-stars">★ 5.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Muhabbet -->
+      <div class="bento-card bento-wide reveal">
+        <div class="bento-icon bento-icon-lavender">💬</div>
+        <h3 class="bento-title">Muhabbet Odaları</h3>
+        <p class="bento-desc">
+          Sesli mesaj, geçici medya ve global sohbet. Snapchat gibi kaybolan fotoğraflar, özel odalar ve @workigom AI asistanı.
+        </p>
+        <div class="chat-preview">
+          <div class="chat-bubble chat-user">@workigom bugün en popüler yemek kartı hangisi?</div>
+          <div class="chat-bubble chat-bot">
+            <div class="chat-bot-name">⚡ workigom ai</div>
+            Yemek harcamanı bu ay içinde workigom paylaşımcıları ile paylaşarak yaparsan % 50 tasarruf edersin
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ═══ MARKETPLACE ═══ -->
+<section class="section" id="pazar">
+  <div class="container">
+    <div class="marketplace-header">
+      <div class="reveal">
+        <span class="section-tag">// Pazar</span>
+        <h2 class="section-title">Yemek kartıyla alışveriş</h2>
+        <p class="section-subtitle">Bakiyeni kullanarak ihtiyacın olan ürünleri satınalabilirsin.</p>
+      </div>
+      <div class="marketplace-filters reveal reveal-delay-1">
+        <button class="filter-chip active">Tümü</button>
+        <button class="filter-chip">Elektronik</button>
+        <button class="filter-chip">Giyim</button>
+        <button class="filter-chip">Gıda</button>
+        <button class="filter-chip">Hediye Kartı</button>
+      </div>
+    </div>
+
+    <div class="product-grid">
+      <div class="product-card reveal">
+        <div class="product-img" style="background: linear-gradient(135deg, #151720, #1a1d2e);">
+          <span style="font-size:4.5rem">📷</span>
+          <span class="product-category">Elektronik</span>
+          <span class="product-rating">★ 5.0</span>
+        </div>
+        <div class="product-body">
+          <h3 class="product-name">Siyah Bluetooth Tripod</h3>
+          <div class="product-footer">
+            <div class="product-seller">
+              <div class="product-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">HI</div>
+              <span class="product-seller-name">hasan iki</span>
+            </div>
+            <span class="product-price">₺400</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card reveal reveal-delay-1">
+        <div class="product-img" style="background: linear-gradient(135deg, #1a1520, #201828);">
+          <span style="font-size:4.5rem">🧥</span>
+          <span class="product-category">Giyim</span>
+          <span class="product-rating">★ 5.0</span>
+        </div>
+        <div class="product-body">
+          <h3 class="product-name">Erkek Suni Deri Mont</h3>
+          <div class="product-footer">
+            <div class="product-seller">
+              <div class="product-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);">HI</div>
+              <span class="product-seller-name">hasan iki</span>
+            </div>
+            <span class="product-price">₺6.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card reveal reveal-delay-2">
+        <div class="product-img" style="background: linear-gradient(135deg, #15191a, #1a2018);">
+          <span style="font-size:4.5rem">🧀</span>
+          <span class="product-category">Gıda</span>
+          <span class="product-rating">★ 5.0</span>
+        </div>
+        <div class="product-body">
+          <h3 class="product-name">Taze Kaşar Peyniri</h3>
+          <div class="product-footer">
+            <div class="product-seller">
+              <div class="product-avatar" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">AY</div>
+              <span class="product-seller-name">ayşe yılmaz</span>
+            </div>
+            <span class="product-price">₺250</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card reveal">
+      <h2 class="cta-title">Atıl bakiyen seni bekliyor</h2>
+      <p class="cta-desc">
+        Binlerce kişi zaten kazanıyor. Kayıt ol, ilk talebini oluştur ve topluluğa katıl.
+      </p>
+      <div class="cta-buttons">
+        <button class="btn btn-primary btn-large">Ücretsiz Kayıt Ol</button>
+        <button class="btn btn-ghost btn-large">Talepler'i İncele →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo" style="font-size:1.3rem;">workigom<span class="dot"></span></span>
+        <span class="footer-copy">© 2026 Workigom. Tüm hakları saklıdır.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#">Hakkımızda</a>
+        <a href="#">Gizlilik</a>
+        <a href="#">Kullanım Koşulları</a>
+        <a href="#">İletişim</a>
+      </div>
+      <button class="footer-sentinel">
+        <span style="font-size: 0.8rem;">⚡</span>
+        sentinel override
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ══════════════════════════════
+  // Scroll reveal observer
+  // ══════════════════════════════
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  // ══════════════════════════════
+  // Header scroll effect
+  // ══════════════════════════════
+  const header = document.getElementById('siteHeader');
+  let lastScroll = 0;
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    header.classList.toggle('scrolled', scrollY > 50);
+    lastScroll = scrollY;
+  }, { passive: true });
+
+  // ══════════════════════════════
+  // Animated counter
+  // ══════════════════════════════
+  const counterEls = document.querySelectorAll('[data-count]');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.count);
+        let current = 0;
+        const duration = 1800;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          // ease-out cubic
+          const eased = 1 - Math.pow(1 - progress, 3);
+          current = Math.round(target * eased);
+          el.textContent = current.toLocaleString('tr-TR') + '+';
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counterEls.forEach(el => counterObserver.observe(el));
+
+  // ══════════════════════════════
+  // Bento card glow follow
+  // ══════════════════════════════
+  document.querySelectorAll('.bento-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty('--glow-x', x + '%');
+      card.style.setProperty('--glow-y', y + '%');
+    });
+  });
+
+  // ══════════════════════════════
+  // Filter chips interaction
+  // ══════════════════════════════
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
