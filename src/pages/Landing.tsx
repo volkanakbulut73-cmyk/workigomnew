@@ -1,22 +1,26 @@
 import { Header } from '../components/landing/Header';
 import { Hero } from '../components/landing/Hero';
-import { Ecosystem } from '../components/landing/Ecosystem';
 import { TaskStages } from '../components/landing/TaskStages';
-import { Market } from '../components/landing/Market';
 import { WhyJoin } from '../components/landing/WhyJoin';
+import { Market } from '../components/landing/Market';
+import { Ecosystem } from '../components/landing/Ecosystem';
 import { Footer } from '../components/landing/Footer';
 import { AdminDirectLogin } from '../components/landing/AdminDirectLogin';
 
 const Landing = () => {
     return (
-        <div className="bg-background-light dark:bg-background-dark min-h-screen overflow-x-hidden selection:bg-accent selection:text-black text-white">
+        <div className="bg-background-light min-h-screen overflow-x-hidden text-white">
             <Header />
             <main>
                 <Hero />
-                <Ecosystem />
+                {/* Divider */}
+                <div className="h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
                 <TaskStages />
-                <Market />
+                <div className="h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
                 <WhyJoin />
+                <div className="h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+                <Market />
+                <Ecosystem />
             </main>
             <Footer />
             <AdminDirectLogin />

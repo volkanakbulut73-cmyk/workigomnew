@@ -1,75 +1,131 @@
 export const Hero = () => {
     return (
-        <section className="relative pt-20 pb-4 min-h-[500px] flex flex-col items-center justify-center bg-background-light overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHBhdGggZD0iTTAgMGg0MHY0MEgwem0yMCAyMGgtdi0waDIwdjIwaC0yMHoiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==')] bg-cover bg-center bg-no-repeat bg-blend-overlay bg-opacity-30">
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0F0F1A]/80 to-[#0F0F1A]"></div>
-            <div className="absolute top-1/4 left-4 w-12 h-12 bg-warning rounded-full blur-xl opacity-40 float-anim mix-blend-screen"></div>
-            <div className="absolute bottom-1/4 right-8 w-16 h-16 bg-accent rounded-full blur-xl opacity-30 float-anim mix-blend-screen" style={{ animationDelay: '1s' }}></div>
+        <section className="relative pt-28 pb-20 md:pt-36 md:pb-28 bg-background-light overflow-hidden min-h-[90vh] flex items-center">
+            {/* Floating orbs */}
+            <div className="absolute top-[15%] left-[8%] w-72 h-72 bg-primary/20 rounded-full blur-[120px] animate-blob" />
+            <div className="absolute bottom-[10%] right-[5%] w-96 h-96 bg-accent/15 rounded-full blur-[140px] animate-blob animation-delay-2000" />
+            <div className="absolute top-[50%] left-[50%] w-48 h-48 bg-warning/10 rounded-full blur-[100px] animate-blob animation-delay-4000" />
 
-            <div className="container mx-auto px-4 relative z-10 text-center w-full">
-                <div className="inline-flex mb-2 px-3 py-0.5 rounded-full border border-accent/50 bg-black/60 backdrop-blur-md">
-                    <span className="text-accent text-[10px] font-bold tracking-widest uppercase flex items-center gap-1.5 justify-center">
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
-                        Sistem Aktif
-                    </span>
-                </div>
+            {/* Subtle grid pattern */}
+            <div className="absolute inset-0 opacity-[0.03]" style={{
+                backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
+                backgroundSize: '64px 64px'
+            }} />
 
-                <h1 className="font-display text-2xl md:text-3xl font-black mb-1 leading-tight drop-shadow-2xl">
-                    SOSYAL <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-white to-primary">DAYANIŞMA</span><br />
-                    VE AKILLI YEMEK PAYLAŞIMI
-                </h1>
-
-                <p className="text-xs text-gray-400 mb-4 max-w-md mx-auto font-body">
-                    Nakit akışını yönet, kullanım hakkını güvenle paylaş.
-                </p>
-
-                <div className="relative w-full max-w-sm mx-auto h-32 mb-6 mt-2 flex items-center justify-between px-2">
-                    <div className="absolute top-1/2 left-0 w-full h-1 -translate-y-1/2 bg-gradient-to-r from-accent via-primary to-warning opacity-50 z-0">
-                        <div className="absolute top-0 left-0 h-full w-1/3 bg-white/50 blur-[2px] animate-pulse-glow"></div>
+            <div className="max-w-6xl mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                {/* Left: Text Content */}
+                <div className="space-y-8">
+                    {/* Badge */}
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.03]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+                        <span className="text-[11px] text-gray-400 font-body tracking-wide">
+                            Platformda <span className="text-white font-medium">847</span> aktif kullanıcı
+                        </span>
                     </div>
 
-                    <div className="relative z-10 float-anim group">
-                        <div className="w-14 h-14 rounded-full border-2 border-accent bg-black p-1 shadow-neon overflow-hidden">
-                            <img alt="Saver Avatar" className="w-full h-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBroJFsjZJMvuYMIE0VnH2wJUseajPfjn2mrcy0Z4-4oOFbv0CAGm85m0YIKPAAUwjSVMP7JknJ1ZOwKq5WF8NJqOBSBMNpn9qcJ90wMHQqdF174ZtB0d1HlzvcrHMcyCnBhTIaFTeXwnLorTOkALx24cuNZmHyPzFjrTcDNRaIxoByauVeEcShSkNk-icE840wyqqkXJ_vF6i2KcfJaDnRPOy8ePe58YYoZaPXOlLopsH3E1Ybi8QzPe0Q0YD07aD-BMZLvfFrFeMF" />
-                        </div>
-                        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-accent text-black text-[9px] font-bold px-1.5 py-0.5 rounded shadow-lg whitespace-nowrap">
-                            Tasarrufçu
-                        </div>
-                        <div className="absolute -top-3 -right-3 bg-black/80 border border-accent text-accent text-[10px] font-bold px-1 rounded-full">
-                            ₺300
-                        </div>
-                        <div className="absolute top-0 -left-4 w-4 h-4 text-warning opacity-70 animate-bounce" style={{ animationDelay: '0.2s' }}>
-                            <span className="material-icons text-sm">monetization_on</span>
-                        </div>
+                    {/* Headline */}
+                    <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold leading-[1.15] tracking-tight text-white">
+                        Yemek kartını{' '}
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-accent/80 to-primary">
+                            değere
+                        </span>{' '}
+                        dönüştür, birlikte kazan.
+                    </h1>
+
+                    {/* Subtitle */}
+                    <p className="text-base md:text-lg text-gray-400 font-body leading-relaxed max-w-lg">
+                        Kullanmadığın yemek kartı bakiyeni güvenle paylaş, indirimli ye veya workigom markette ihtiyacın olan ürünleri satınal.
+                    </p>
+
+                    {/* CTAs */}
+                    <div className="flex flex-wrap gap-4 pt-2">
+                        <button className="bg-primary hover:bg-primary/90 text-white font-body font-semibold text-sm px-7 py-3.5 rounded-xl transition-all duration-200 cursor-pointer shadow-[0_0_24px_rgba(255,0,122,0.25)] hover:shadow-[0_0_40px_rgba(255,0,122,0.4)]">
+                            Hemen Keşfet
+                        </button>
+                        <button className="text-white/80 hover:text-white font-body font-medium text-sm px-7 py-3.5 rounded-xl border border-white/[0.1] hover:border-white/[0.2] bg-white/[0.03] hover:bg-white/[0.06] transition-all duration-200 cursor-pointer">
+                            Nasıl Çalışır? →
+                        </button>
                     </div>
 
-                    <div className="relative z-10 flex flex-col items-center">
-                        <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-xl border border-primary/50 shadow-neon-primary flex items-center justify-center spin-3d preserve-3d">
-                            <span className="material-icons text-white text-3xl">qr_code_2</span>
-                        </div>
-                        <div className="mt-2 text-[10px] text-primary font-bold animate-pulse">
-                            TAKAS
-                        </div>
-                    </div>
-
-                    <div className="relative z-10 float-anim group" style={{ animationDelay: '1.5s' }}>
-                        <div className="w-14 h-14 rounded-full border-2 border-warning bg-black p-1 shadow-neon-warning overflow-hidden">
-                            <img alt="Provider Avatar" className="w-full h-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZD5m_jY8gl40HteM3pCaDLfzgWoR5z-PtFPna3kBW2LmVhjBxve6qtfv54qzF5yGooJuz6I9PQbmqdaXhI9n0swsuBJGu3DgnJCWZ5J5eBARyT8bkkrBQh9iiG2PXtcxWDp8ZcIKQOxPsx_5qrHHEUHMxr6Jb3WP9MvnkIrt8RhybyefnJN0J1z_XnYtSqsy00dvNwTHtG_0RK7qxy-saqYCx2q0KIi9cbWbRbVgEwtQxPL3-FhCcaQieVsAGsLH7GbIhnrSgkNll" />
-                        </div>
-                        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-warning text-black text-[9px] font-bold px-1.5 py-0.5 rounded shadow-lg whitespace-nowrap">
-                            Paylaşımcı
-                        </div>
-                        <div className="absolute -top-3 -left-3 bg-black/80 border border-warning text-warning flex items-center justify-center w-6 h-6 rounded-full shadow-neon-warning">
-                            <span className="material-icons text-[12px]">account_balance_wallet</span>
-                        </div>
-                        <div className="absolute top-4 -right-4 w-4 h-4 text-warning opacity-70 animate-bounce" style={{ animationDelay: '0.5s' }}>
-                            <span className="material-icons text-sm">monetization_on</span>
-                        </div>
+                    {/* Stats */}
+                    <div className="flex flex-wrap gap-8 pt-6 border-t border-white/[0.06]">
+                        {[
+                            { value: '15.247+', label: 'Aktif Üye' },
+                            { value: '₺2.4M+', label: 'İşlem Hacmi' },
+                            { value: '99.8%', label: 'Güvenli İşlem' },
+                        ].map((stat) => (
+                            <div key={stat.label} className="space-y-1">
+                                <div className="text-xl font-display font-bold text-white">{stat.value}</div>
+                                <div className="text-[11px] text-gray-500 font-body tracking-wide">{stat.label}</div>
+                            </div>
+                        ))}
                     </div>
                 </div>
 
-                <button className="btn-pulse bg-primary text-white font-display font-bold text-sm px-6 py-2.5 rounded-xl uppercase tracking-widest border-2 border-white/20 hover:border-white transition-all w-full max-w-[200px] mx-auto flex items-center justify-center gap-2 cursor-pointer">
-                    HEMEN BAŞLA <span className="material-icons text-sm">rocket_launch</span>
-                </button>
+                {/* Right: Flow Diagram */}
+                <div className="relative flex items-center justify-center">
+                    {/* Glow backdrop */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-primary/5 rounded-3xl" />
+
+                    <div className="relative w-full max-w-md mx-auto py-12">
+                        {/* Connection line */}
+                        <div className="absolute top-1/2 left-[15%] right-[15%] h-px -translate-y-1/2 z-0">
+                            <div className="w-full h-full bg-gradient-to-r from-accent/60 via-primary/40 to-warning/60" />
+                            <div className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-white/30 to-transparent blur-[1px] animate-shimmer" style={{ backgroundSize: '200% 100%' }} />
+                        </div>
+
+                        <div className="relative z-10 flex items-center justify-between">
+                            {/* Arayan (Seeker) Card */}
+                            <div className="group flex flex-col items-center gap-3">
+                                <div className="relative">
+                                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/5 border border-accent/30 flex items-center justify-center text-3xl shadow-[0_8px_32px_rgba(0,240,255,0.1)] group-hover:border-accent/50 transition-all duration-300">
+                                        🔍
+                                    </div>
+                                    <div className="absolute -top-2 -right-2 bg-background-light border border-accent/40 text-accent text-[10px] font-bold font-display px-2 py-0.5 rounded-md">
+                                        ₺300
+                                    </div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-xs font-semibold text-white font-body">Arayan</div>
+                                    <div className="text-[10px] text-gray-500">İndirimli yemek</div>
+                                </div>
+                            </div>
+
+                            {/* QR Code Center */}
+                            <div className="flex flex-col items-center gap-2">
+                                <div className="w-[72px] h-[72px] rounded-2xl bg-white/[0.04] border border-white/[0.1] flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.3)] spin-3d" style={{ animationDuration: '12s' }}>
+                                    <span className="material-icons text-white/80 text-3xl">qr_code_2</span>
+                                </div>
+                                <span className="text-[10px] text-primary font-display font-bold tracking-wider uppercase">
+                                    Takas
+                                </span>
+                            </div>
+
+                            {/* Paylaşan (Supporter) Card */}
+                            <div className="group flex flex-col items-center gap-3">
+                                <div className="relative">
+                                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-warning/20 to-warning/5 border border-warning/30 flex items-center justify-center text-3xl shadow-[0_8px_32px_rgba(255,215,0,0.1)] group-hover:border-warning/50 transition-all duration-300">
+                                        🤲
+                                    </div>
+                                    <div className="absolute -top-2 -left-2 bg-background-light border border-warning/40 text-warning text-[10px] font-bold font-display px-2 py-0.5 rounded-md">
+                                        💳
+                                    </div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-xs font-semibold text-white font-body">Paylaşan</div>
+                                    <div className="text-[10px] text-gray-500">Bakiye sahibi</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Bottom annotation */}
+                        <div className="mt-10 mx-auto max-w-[280px] bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3 text-center">
+                            <p className="text-[11px] text-gray-400 font-body leading-relaxed">
+                                <span className="text-success font-medium">Emanet havuzu</span> ile korunan güvenli eşleşme sistemi
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     );
