@@ -1,10 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ChevronLeft, Settings, CircleDollarSign, Utensils, Banknote, Edit2, Shield, Bell, LogOut, ChevronRight, Camera, Trash2, Save, X, MapPin } from 'lucide-react';
+import { ChevronLeft, Settings, ShieldCheck, CheckCircle2, History, Award, LogOut, ChevronRight, Camera, Trash2, Save, X, MapPin, Star, Zap } from 'lucide-react';
 import { DBService, SwapService } from '../lib/services';
 import { formatProfileName } from '../utils/format';
 import { getCities } from '../data/locations';
+import GlassCard from '../components/ui/GlassCard';
+import ModernButton from '../components/ui/ModernButton';
+import Avatar from '../components/ui/Avatar';
+import Badge from '../components/ui/Badge';
 
 const Profile = () => {
     const { profile, user, signOut, refreshProfile } = useAuth();
@@ -18,7 +22,6 @@ const Profile = () => {
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Initialize local state when profile/user loads
     useEffect(() => {
         if (profile?.full_name) setFullName(profile.full_name);
         if (profile?.city) setCity(profile.city);
@@ -30,22 +33,13 @@ const Profile = () => {
     const handleSave = async () => {
         if (!user) return;
         try {
-            console.log("Saving profile for user:", user.id);
             const updates: Record<string, string | null> = { location: city.toUpperCase(), city: city };
             if (fullName.trim()) updates.full_name = fullName.trim();
-            
-            console.log("Sending updates to Supabase:", updates);
             await DBService.updateProfile(user.id, updates);
-            
-            console.log("Update successful, refreshing profile...");
             await refreshProfile();
-            
-            alert("Profil başarıyla güncellendi! Yeni isim: " + (fullName || profile?.full_name));
             setIsEditing(false);
-        } catch (error: unknown) {
-            console.error("Error saving profile:", error);
-            const errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
-            alert("Profil güncellenirken hata oluştu: " + errorMessage);
+        } catch (error) {
+            console.error(error);
         }
     };
 
@@ -55,7 +49,6 @@ const Profile = () => {
 
         setIsUploading(true);
         try {
-            // Using 'images' bucket if 'avatars' is not specifically created
             const publicUrl = await SwapService.uploadImage(file, 'images');
             await DBService.updateProfile(user.id, { avatar_url: publicUrl });
             await refreshProfile();
@@ -82,225 +75,221 @@ const Profile = () => {
     };
 
     return (
-        <div className="bg-[#0a0b1e] font-sans text-slate-100 min-h-screen">
-            <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden pb-24">
+        <div className="w-full flex flex-col gap-6 animate-in fade-in duration-700 pb-12 relative">
+            
+            {/* Header Banner */}
+            <div className="relative w-full h-48 md:h-64 rounded-3xl overflow-hidden glass border-none">
+                <div className="absolute inset-0 bg-gradient-to-br from-[#4D7CFF]/40 via-[#7A5CFF]/20 to-[#070B1F]"></div>
+                <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#7A5CFF]/50 rounded-full blur-[80px]"></div>
+                <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-[#4D7CFF]/50 rounded-full blur-[80px]"></div>
 
-                {/* Header / Top Bar in the Dark Section */}
-                <div className="relative w-full bg-[#181d2f] bg-cover bg-center" style={{ backgroundImage: "url('/profile.png')" }}>
-                    {/* Dark gradient overlay so white text remains readable and blends into dark theme */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-[#0a0b1e]/60 via-[#0a0b1e]/40 to-[#0a0b1e]"></div>
+                <div className="absolute top-6 left-6 right-6 flex justify-between z-10">
+                    <button onClick={() => isEditing ? setIsEditing(false) : navigate(-1)} className="w-10 h-10 rounded-full glass flex items-center justify-center text-white hover:bg-white/10 transition-colors">
+                        {isEditing ? <X size={20} /> : <ChevronLeft size={20} />}
+                    </button>
+                    <button onClick={() => isEditing ? handleSave() : setIsEditing(true)} className="w-10 h-10 rounded-full glass flex items-center justify-center text-white hover:bg-white/10 transition-colors">
+                        {isEditing ? <Save size={20} className="text-[#00FF88]" /> : <Settings size={20} />}
+                    </button>
+                </div>
+            </div>
 
-                    <div className="flex items-center p-6 justify-between relative z-10 pt-10">
-                        <button onClick={() => isEditing ? setIsEditing(false) : navigate(-1)} className="flex w-10 h-10 items-center justify-center rounded-full text-white/70 hover:text-white transition-colors">
-                            {isEditing ? <X size={28} /> : <ChevronLeft size={28} />}
-                        </button>
-                        <h2 className="text-xl font-bold tracking-widest text-white uppercase">Profile</h2>
-                        <button onClick={() => isEditing ? handleSave() : setIsEditing(true)} className="flex w-10 h-10 items-center justify-center rounded-full text-white/70 hover:text-white transition-colors">
-                            {isEditing ? <Save size={24} className="text-[#3ff91a]" /> : <Settings size={28} />}
-                        </button>
+            {/* Profile Info Section (Overlapping Header) */}
+            <div className="relative px-4 md:px-8 -mt-20 md:-mt-24 z-20 flex flex-col items-center md:items-start md:flex-row gap-6">
+                
+                <div className="relative group">
+                    <div className={`rounded-full p-1.5 bg-gradient-to-tr from-[#4D7CFF] to-[#00FF88] shadow-[0_0_30px_rgba(77,124,255,0.4)] ${isUploading ? 'animate-pulse' : ''}`}>
+                        <Avatar src={profile?.avatar_url} fallback={profile?.full_name} size="xl" className="border-4 border-[#070B1F]" />
                     </div>
-
-                    {/* Profile Header Content */}
-                    <div className="flex flex-col items-center pb-8 pt-4 relative z-10 w-full">
-                        <div className="relative group">
-                            <div className={`w-28 h-28 rounded-full border-[3px] border-white/10 p-1 mb-1 ${isUploading ? 'opacity-50 animate-pulse' : ''}`}>
-                                <div className="w-full h-full rounded-full bg-cover bg-center" style={{ backgroundImage: `url('${profile?.avatar_url || 'https://ui-avatars.com/api/?name=' + (profile?.full_name?.replace(' ', '+') || 'User') + '&background=16172d&color=fff&rounded=true'}')` }}></div>
-                            </div>
-                            {/* Always-visible camera overlay */}
-                            <button 
-                                onClick={() => fileInputRef.current?.click()}
-                                disabled={isUploading}
-                                className="absolute bottom-2 right-0 w-9 h-9 rounded-full bg-[#3ff91a] border-2 border-[#0a0b1e] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
-                                title="Profil Fotoğrafı Değiştir"
-                            >
-                                <Camera size={16} className="text-[#0a0b1e]" />
-                            </button>
-                            {profile?.avatar_url && (
-                                <button 
-                                    onClick={handleDeleteAvatar}
-                                    className="absolute bottom-2 left-0 w-7 h-7 rounded-full bg-rose-500/80 border-2 border-[#0a0b1e] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform cursor-pointer opacity-0 group-hover:opacity-100"
-                                    title="Fotoğrafı Sil"
-                                >
-                                    <Trash2 size={12} className="text-white" />
-                                </button>
-                            )}
-                            <input type="file" ref={fileInputRef} onChange={handleAvatarUpload} className="hidden" accept="image/*" />
-                        </div>
+                    
+                    <button 
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploading}
+                        className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#00FF88] text-[#070B1F] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform"
+                    >
+                        <Camera size={18} />
+                    </button>
+                    {profile?.avatar_url && (
                         <button 
-                            onClick={() => fileInputRef.current?.click()} 
-                            className="text-[#3ff91a]/80 text-[10px] font-bold uppercase tracking-widest mt-1 mb-3 hover:text-[#3ff91a] transition-colors"
+                            onClick={handleDeleteAvatar}
+                            className="absolute bottom-2 left-2 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform opacity-0 group-hover:opacity-100"
                         >
-                            Fotoğrafı Değiştir
+                            <Trash2 size={14} />
                         </button>
-                        <div className="text-center w-full px-4">
-                            <h1 className="text-[28px] font-medium tracking-wide text-white mb-1 drop-shadow-md" style={{ fontFamily: "'Playfair Display', serif" }}>
-                                {formatProfileName(profile?.full_name)}
-                            </h1>
-                            <p className="text-white/70 text-[11px] font-bold uppercase tracking-[0.2em]">
-                                {isEditing ? city : (profile?.location || 'İSTANBUL')}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="mt-4 px-6 py-2 flex justify-center w-full">
-                    <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#16172d] border border-white/5 shadow-lg">
-                        <CircleDollarSign className="text-[#3ff91a]" size={16} />
-                        <span className="text-[#3ff91a] font-bold text-sm">{profile?.rating ? profile.rating * 500 : 2450} Puan</span>
-                        <span className="text-slate-500 mx-2">|</span>
-                        <span className="text-slate-400 font-bold text-xs uppercase">Elit Paylaşımcı</span>
-                    </div>
-                </div>
-
-                {/* Transaction History */}
-                <div className="px-6 py-4">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="text-lg font-bold">İşlem Geçmişi</h3>
-                        <button className="text-[#3ff91a] text-xs font-bold uppercase tracking-wider hover:underline">Tümünü Gör</button>
-                    </div>
-                    <div className="space-y-3">
-                        <div className="bg-white/5 backdrop-blur-xl p-4 rounded-xl flex items-center justify-between border border-white/5">
-                            <div className="flex items-center gap-4">
-                                <div className="w-10 h-10 rounded-full bg-[#3ff91a]/10 flex items-center justify-center">
-                                    <Utensils className="text-[#3ff91a]" size={18} />
-                                </div>
-                                <div>
-                                    <p className="font-bold text-sm">Sushi Master P2P</p>
-                                    <p className="text-xs text-slate-400">Bugün, 12:45</p>
-                                </div>
-                            </div>
-                            <p className="text-[#3ff91a] font-bold">+₺24.00</p>
-                        </div>
-                        <div className="bg-white/5 backdrop-blur-xl p-4 rounded-xl flex items-center justify-between border border-white/5">
-                            <div className="flex items-center gap-4">
-                                <div className="w-10 h-10 rounded-full bg-slate-500/10 flex items-center justify-center">
-                                    <Banknote className="text-slate-400" size={18} />
-                                </div>
-                                <div>
-                                    <p className="font-bold text-sm">Cüzdan Yüklemesi</p>
-                                    <p className="text-xs text-slate-400">Dün, 20:20</p>
-                                </div>
-                            </div>
-                            <p className="font-bold text-white">+₺100.00</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Contact Info Display */}
-                <div className="px-6 pb-2">
-                    <div className="bg-white/5 backdrop-blur-xl p-4 rounded-xl border border-white/5 flex flex-col items-center justify-center gap-2">
-                        <span className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">İletişim Bilgileri</span>
-                        <p className="text-slate-300 font-medium text-sm tracking-wide">{user?.phone || '+90 555 123 4567'}</p>
-                        <p className="text-slate-300 font-medium text-sm tracking-wide">{user?.email || 'kullanici@workigom.com'}</p>
-                    </div>
-                </div>
-
-                {/* Settings & Editable Inputs */}
-                <div className="px-6 py-4">
-                    {/* User Edit Inputs */}
-                    {isEditing ? (
-                        <div className="bg-white/5 backdrop-blur-xl p-5 rounded-xl border border-[#3ff91a]/30 mb-8 space-y-4">
-                            <div>
-                                <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block">Ad Soyad</label>
-                                <input
-                                    type="text"
-                                    value={fullName}
-                                    onChange={(e) => setFullName(e.target.value)}
-                                    className="w-full bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 text-sm font-mono text-slate-300 focus:border-[#3ff91a]/50 focus:outline-none transition-colors"
-                                    placeholder="İsim Soyisim"
-                                />
-                            </div>
-                            <div>
-                                <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block flex items-center gap-1.5">
-                                    <MapPin size={10} /> İl (Şehir)
-                                </label>
-                                <select
-                                    value={city}
-                                    onChange={(e) => setCity(e.target.value)}
-                                    className="w-full bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 text-sm font-mono text-slate-300 focus:border-[#3ff91a]/50 focus:outline-none transition-colors appearance-none cursor-pointer"
-                                >
-                                    <option value="">İl Seçin</option>
-                                    {getCities().map(c => (
-                                        <option key={c} value={c}>{c}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block">Telefon Numarası</label>
-                                <input
-                                    type="text"
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
-                                    className="w-full bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 text-sm font-mono text-slate-300 focus:border-[#3ff91a]/50 focus:outline-none transition-colors"
-                                    placeholder="+90 555 123 4567"
-                                />
-                            </div>
-                            <div>
-                                <label className="text-[10px] uppercase tracking-widest text-[#3ff91a] font-bold mb-2 block">E-Posta Adresi</label>
-                                <input
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 text-sm font-mono text-slate-300 focus:border-[#3ff91a]/50 focus:outline-none transition-colors"
-                                    placeholder="kullanici@workigom.com"
-                                />
-                            </div>
-                            <button onClick={handleSave} className="w-full mt-4 bg-[#3ff91a] text-[#0a0b1e] font-bold py-3 rounded-xl transition-transform active:scale-95 flex items-center justify-center gap-2">
-                                <Save size={18} />
-                                Profili Kaydet
-                            </button>
-                        </div>
-                    ) : (
-                        <>
-                            <h3 className="text-lg font-bold mb-4">Ayarlar</h3>
-
-                            <div className="bg-white/5 backdrop-blur-xl p-5 rounded-xl border border-white/5 mb-8">
-                                <label className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-2 block">Ödeme Alınacak IBAN</label>
-                                <div className="flex items-center gap-3">
-                                    <div className="flex-1 bg-[#0a0b1e] border border-white/10 rounded-lg px-4 py-3 flex items-center overflow-hidden">
-                                        <span className="text-sm font-mono text-slate-300 truncate">TR76 3000 1234 5678 9012 345</span>
-                                    </div>
-                                    <button className="w-11 h-11 flex-shrink-0 flex items-center justify-center bg-[#3ff91a]/10 text-[#3ff91a] border border-[#3ff91a]/20 rounded-lg transition-colors hover:bg-[#3ff91a]/20">
-                                        <Edit2 size={18} />
-                                    </button>
-                                </div>
-                                <button className="w-full mt-3 text-[#3ff91a] text-xs font-bold uppercase tracking-wider text-left hover:underline">IBAN Güncelle</button>
-                            </div>
-
-                            <div className="space-y-2">
-                                <button className="w-full bg-white/5 backdrop-blur-xl p-4 rounded-xl flex items-center justify-between group border border-white/5 hover:bg-white/10 transition-colors">
-                                    <div className="flex items-center gap-3">
-                                        <Shield className="text-slate-400" size={20} />
-                                        <span className="text-sm font-medium">Güvenlik ve Gizlilik</span>
-                                    </div>
-                                    <ChevronRight className="text-slate-500 group-hover:text-[#3ff91a] transition-colors" size={20} />
-                                </button>
-
-                                <button className="w-full bg-white/5 backdrop-blur-xl p-4 rounded-xl flex items-center justify-between group border border-white/5 hover:bg-white/10 transition-colors">
-                                    <div className="flex items-center gap-3">
-                                        <Bell className="text-slate-400" size={20} />
-                                        <span className="text-sm font-medium">Bildirim Ayarları</span>
-                                    </div>
-                                    <ChevronRight className="text-slate-500 group-hover:text-[#3ff91a] transition-colors" size={20} />
-                                </button>
-
-                                <button
-                                    onClick={handleLogout}
-                                    className="w-full mt-6 py-4 rounded-xl flex items-center justify-center gap-2 text-rose-500 bg-rose-500/5 border border-rose-500/10 font-bold hover:bg-rose-500/10 transition-colors"
-                                >
-                                    <LogOut size={20} />
-                                    Çıkış Yap
-                                </button>
-                            </div>
-                        </>
                     )}
+                    <input type="file" ref={fileInputRef} onChange={handleAvatarUpload} className="hidden" accept="image/*" />
                 </div>
 
-                {/* VERSION FOOTER - ALWAYS VISIBLE */}
-                <div className="mt-8 pb-10 flex flex-col items-center opacity-30">
-                    <div className="h-[1px] w-20 bg-white/10 mb-2"></div>
-                    <p className="text-[9px] uppercase tracking-[0.3em] text-white">Workigom Modern</p>
-                    <p className="text-[8px] mt-1 text-[#3ff91a] font-bold">VERSIYON: v2.0.5 (DEBUG)</p>
+                <div className="flex-1 flex flex-col items-center md:items-start pt-2 md:pt-24 text-center md:text-left">
+                    <div className="flex items-center gap-2 mb-1">
+                        <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                            {formatProfileName(profile?.full_name)}
+                        </h1>
+                        <CheckCircle2 className="text-[#4D7CFF]" size={24} />
+                    </div>
+                    <p className="text-[#A9B2D0] font-medium flex items-center gap-1">
+                        <MapPin size={14} /> {isEditing ? city : (profile?.location || 'İSTANBUL')}
+                    </p>
+                    
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-4">
+                        <Badge variant="premium"><Award size={12} className="mr-1" /> Elit Üye</Badge>
+                        <Badge variant="success">Güven Skoru: 98/100</Badge>
+                        <Badge variant="primary">Seviye 42</Badge>
+                    </div>
+                </div>
+            </div>
+
+            {/* Main Content Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 px-4 md:px-8 mt-4">
+                
+                {/* Left Column: Stats & Gamification */}
+                <div className="flex flex-col gap-6">
+                    <GlassCard className="p-6">
+                        <h3 className="font-bold text-lg text-white mb-4 flex items-center gap-2">
+                            <Zap className="text-[#00FF88]" size={20} /> İlerleme Durumu
+                        </h3>
+                        
+                        <div className="mb-6">
+                            <div className="flex justify-between items-end mb-2">
+                                <div>
+                                    <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Mevcut XP</p>
+                                    <p className="text-xl font-black text-white">8,450</p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Sonraki Seviye</p>
+                                    <p className="text-sm font-bold text-[#4D7CFF]">10,000 XP</p>
+                                </div>
+                            </div>
+                            <div className="w-full bg-[#11182E] h-2.5 rounded-full overflow-hidden">
+                                <div className="bg-gradient-to-r from-[#4D7CFF] to-[#00FF88] w-[84.5%] h-full rounded-full shadow-[0_0_10px_rgba(0,255,136,0.5)]"></div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="bg-white/5 rounded-xl p-3 border border-white/5">
+                                <p className="text-[10px] text-[#A9B2D0] uppercase font-bold tracking-wider mb-1">İşlem Hacmi</p>
+                                <p className="text-lg font-bold text-white">₺12.4K</p>
+                            </div>
+                            <div className="bg-white/5 rounded-xl p-3 border border-white/5">
+                                <p className="text-[10px] text-[#A9B2D0] uppercase font-bold tracking-wider mb-1">Başarılı İşlem</p>
+                                <p className="text-lg font-bold text-white">142</p>
+                            </div>
+                        </div>
+                    </GlassCard>
+
+                    <GlassCard className="p-6">
+                        <h3 className="font-bold text-lg text-white mb-4 flex items-center gap-2">
+                            <Award className="text-[#FFD700]" size={20} /> Rozetler
+                        </h3>
+                        <div className="flex flex-wrap gap-3">
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FFA500]/20 border border-[#FFD700]/30 flex items-center justify-center shadow-[0_0_15px_rgba(255,215,0,0.15)] group relative cursor-pointer hover:scale-110 transition-transform">
+                                <Award className="text-[#FFD700]" size={24} />
+                            </div>
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#4D7CFF]/20 to-[#7A5CFF]/20 border border-[#4D7CFF]/30 flex items-center justify-center group relative cursor-pointer hover:scale-110 transition-transform">
+                                <Star className="text-[#4D7CFF]" size={24} />
+                            </div>
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00FF88]/20 to-teal-500/20 border border-[#00FF88]/30 flex items-center justify-center group relative cursor-pointer hover:scale-110 transition-transform">
+                                <ShieldCheck className="text-[#00FF88]" size={24} />
+                            </div>
+                            <div className="w-12 h-12 rounded-xl border-2 border-dashed border-white/10 flex items-center justify-center opacity-50">
+                                <span className="text-white/50 text-xs font-bold">+3</span>
+                            </div>
+                        </div>
+                    </GlassCard>
+                </div>
+
+                {/* Right Column: Editing or History */}
+                <div className="lg:col-span-2">
+                    {isEditing ? (
+                        <GlassCard className="p-6 md:p-8 border-[#4D7CFF]/30">
+                            <h3 className="text-xl font-bold text-white mb-6">Profili Düzenle</h3>
+                            <div className="space-y-5">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label className="text-xs font-bold text-[#A9B2D0] uppercase tracking-wider mb-2 block">Ad Soyad</label>
+                                        <input
+                                            type="text"
+                                            value={fullName}
+                                            onChange={(e) => setFullName(e.target.value)}
+                                            className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
+                                            placeholder="İsim Soyisim"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-[#A9B2D0] uppercase tracking-wider mb-2 block">Şehir</label>
+                                        <div className="relative">
+                                            <select
+                                                value={city}
+                                                onChange={(e) => setCity(e.target.value)}
+                                                className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all appearance-none cursor-pointer"
+                                            >
+                                                <option value="">İl Seçin</option>
+                                                {getCities().map(c => <option key={c} value={c}>{c}</option>)}
+                                            </select>
+                                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A9B2D0] rotate-90 pointer-events-none" size={16} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-[#A9B2D0] uppercase tracking-wider mb-2 block">Telefon Numarası</label>
+                                        <input
+                                            type="text"
+                                            value={phone}
+                                            onChange={(e) => setPhone(e.target.value)}
+                                            className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
+                                            placeholder="+90 555 123 4567"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-[#A9B2D0] uppercase tracking-wider mb-2 block">E-Posta Adresi</label>
+                                        <input
+                                            type="email"
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
+                                            placeholder="ornek@domain.com"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="pt-4 flex justify-end">
+                                    <ModernButton variant="primary" size="lg" onClick={handleSave} leftIcon={<Save size={18} />}>
+                                        Değişiklikleri Kaydet
+                                    </ModernButton>
+                                </div>
+                            </div>
+                        </GlassCard>
+                    ) : (
+                        <div className="flex flex-col gap-6">
+                            <GlassCard className="p-6">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h3 className="font-bold text-lg text-white flex items-center gap-2">
+                                        <History className="text-[#4D7CFF]" size={20} /> Son İşlemler
+                                    </h3>
+                                    <button className="text-xs font-bold text-[#4D7CFF] hover:text-white transition-colors uppercase tracking-wider">Tümü</button>
+                                </div>
+                                <div className="space-y-3">
+                                    {[1, 2, 3].map((_, i) => (
+                                        <div key={i} className="flex items-center justify-between p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/10 group cursor-pointer">
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-10 h-10 rounded-full bg-[#4D7CFF]/10 text-[#4D7CFF] flex items-center justify-center group-hover:scale-110 transition-transform">
+                                                    <Star size={18} />
+                                                </div>
+                                                <div>
+                                                    <p className="font-bold text-white">Yemek Kartı Alımı</p>
+                                                    <p className="text-xs text-[#A9B2D0]">Bugün, 14:30</p>
+                                                </div>
+                                            </div>
+                                            <p className="font-bold text-[#00FF88]">+₺150.00</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </GlassCard>
+
+                            <GlassCard className="p-2 overflow-hidden border-none bg-gradient-to-r from-red-500/10 to-red-900/10 hover:from-red-500/20 hover:to-red-900/20 transition-all cursor-pointer">
+                                <button onClick={handleLogout} className="w-full py-4 flex items-center justify-center gap-2 text-red-400 font-bold">
+                                    <LogOut size={20} /> Çıkış Yap
+                                </button>
+                            </GlassCard>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

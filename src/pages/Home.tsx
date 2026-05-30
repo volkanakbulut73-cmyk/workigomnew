@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRightLeft, Landmark, Activity, CreditCard, Gift, Send, Trophy, ChevronRight, QrCode } from 'lucide-react';
+import { Flame, Diamond, MapPin, Gift, Activity, ChevronRight, TrendingUp, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import GlassCard from '../components/ui/GlassCard';
+import ModernButton from '../components/ui/ModernButton';
+import Avatar from '../components/ui/Avatar';
+import Badge from '../components/ui/Badge';
 
 // Counter component for animated stats
 const AnimatedCounter = ({ value, prefix = "", suffix = "" }: { value: number, prefix?: string, suffix?: string }) => {
@@ -29,305 +33,266 @@ const AnimatedCounter = ({ value, prefix = "", suffix = "" }: { value: number, p
     return <span>{prefix}{count.toLocaleString('tr-TR', { maximumFractionDigits: 0 })}{suffix}</span>;
 };
 
-const mockLiveTransactions = [
-    { id: 1, type: "market", title: "Market Alışverişi", amount: "₺450.00", status: "TAMAMLANDI", icon: CreditCard, color: "orange" },
-    { id: 2, type: "group", title: "Restoran Ödemesi", amount: "₺120.00", status: "BEKLEMEDE", icon: Gift, color: "pink" },
-    { id: 3, type: "transfer", title: "Nakit Çekim", amount: "₺1,200.00", status: "TAMAMLANDI", icon: Send, color: "blue" },
-    { id: 4, type: "qr", title: "QR Kasa İşlemi", amount: "₺85.50", status: "TAMAMLANDI", icon: QrCode, color: "cyan" }
+const mockActivityFeed = [
+    { id: 1, user: 'Selin D.', action: '150₺ değerinde yemek kartı paylaştı', time: 'Şimdi', type: 'premium', avatar: 'https://ui-avatars.com/api/?name=Selin+Demir&background=4D7CFF&color=fff' },
+    { id: 2, user: 'Ahmet Y.', action: 'Starbucks kahve fırsatını yakaladı', time: '2 dk önce', type: 'trending', avatar: 'https://ui-avatars.com/api/?name=Ahmet+Yilmaz&background=00FF88&color=fff' },
+    { id: 3, user: 'Caner Ş.', action: 'Yeni bir rozet kazandı: Erken Kuş', time: '15 dk önce', type: 'reward', avatar: 'https://ui-avatars.com/api/?name=Caner+Sahin&background=7A5CFF&color=fff' },
+];
+
+const mockTrending = [
+    { id: 1, title: 'Multinet 500₺', discount: '%15 İndirim', seller: 'Mehmet K.', rating: '4.9' },
+    { id: 2, title: 'Sodexo 300₺', discount: '%10 İndirim', seller: 'Ayşe T.', rating: '4.8' },
 ];
 
 const Home = () => {
-    // Simulate live feed by popping top item out and pushing a new one every few seconds
-    const [transactions, setTransactions] = useState(mockLiveTransactions);
+    const [activities, setActivities] = useState(mockActivityFeed);
     
+    // Simulate live feed
     useEffect(() => {
         const interval = setInterval(() => {
-            setTransactions(prev => {
-                const newTx = { ...mockLiveTransactions[Math.floor(Math.random() * mockLiveTransactions.length)], id: Date.now() };
-                return [newTx, ...prev.slice(0, 3)];
+            setActivities(prev => {
+                const newActivity = { ...mockActivityFeed[Math.floor(Math.random() * mockActivityFeed.length)], id: Date.now(), time: 'Şimdi' };
+                return [newActivity, ...prev.slice(0, 4)];
             });
         }, 8000);
         return () => clearInterval(interval);
     }, []);
 
-    // Logic for responsive banners
-    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-
-    useEffect(() => {
-        const handleResize = () => {
-            const mobile = window.innerWidth < 768;
-            setIsMobile(mobile);
-        };
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
-    // Banner Carousel logic
-    const mobileBanners = [
-        { id: 1, image: '/ban1.png', badge: 'Canlı İşlem Ağı', title: 'Hızlı ve Güvenli QR Takas', highlight: 'QR Takas', desc: 'Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.' },
-        { id: 2, image: '/ban2.png', badge: 'Siber Güvenlik', title: 'Sıfır Hata ve Maksimum Güvenlik', highlight: 'Sıfır Hata', desc: 'Tüm işlemleriniz blok zinciri düzeyinde güvenli ağlar ve anlık moderasyon ile korunmaktadır.' },
-        { id: 3, image: '/ban3.png', badge: 'Global P2P Paylaşım', title: 'Dünya Çapında Topluluk Gücü', highlight: 'Topluluk Gücü', desc: 'Binlerce kullanıcı ile anında eşleşin, tasarruf edin ve topluluk ödüllerini toplayın.' }
-    ];
-
+    // Banner logic
     const webBanners = [
-        { id: 1, image: '/banbuyuk1.png', badge: 'Canlı İşlem Ağı', title: 'Hızlı ve Güvenli QR Takas', highlight: 'QR Takas', desc: 'Sistem sürekli aktif. Saniyeler içinde eşleş, hesabını öde ve anında kazanmaya başla.' },
-        { id: 2, image: '/banbuyuk2.png', badge: 'Siber Güvenlik', title: 'Sıfır Hata ve Maksimum Güvenlik', highlight: 'Sıfır Hata', desc: 'Tüm işlemleriniz blok zinciri düzeyinde güvenli ağlar ve anlık moderasyon ile korunmaktadır.' },
-        { id: 3, image: '/banbuyuk3.png', badge: 'Global P2P Paylaşım', title: 'Dünya Çapında Topluluk Gücü', highlight: 'Topluluk Gücü', desc: 'Binlerce kullanıcı ile anında eşleşin, tasarruf edin ve topluluk ödüllerini toplayın.' },
-        { id: 4, image: '/banbuyuk4.png', badge: 'Özel Ödüller', title: 'Sadakat Programı ve Ödüller', highlight: 'Özel Ödüller', desc: 'Sistemdeki aktifliğinize göre özel ödüller kazanın ve topluluk avantajlarından yararlanın.' }
+        { id: 1, title: 'Yeni Nesil Paylaşım', highlight: 'Workigom Premium', desc: 'Yemek kartlarınızı toplulukla paylaşın, anında nakite çevirin ve XP kazanın.', color: 'from-[#4D7CFF] to-[#7A5CFF]' },
+        { id: 2, title: 'Sıfır Komisyon', highlight: 'Hızlı Eşleşme', desc: 'Gelişmiş algoritmamızla saniyeler içinde alıcı bulun, güvenle işlem yapın.', color: 'from-[#00FF88] to-[#4D7CFF]' },
     ];
 
-    const banners = isMobile ? mobileBanners : webBanners;
-
-    const [rawCurrentSlide, setCurrentSlide] = useState(0);
-    const currentSlide = rawCurrentSlide >= banners.length ? 0 : rawCurrentSlide;
+    const [currentSlide, setCurrentSlide] = useState(0);
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentSlide((prev) => (prev + 1) % banners.length);
+            setCurrentSlide((prev) => (prev + 1) % webBanners.length);
         }, 5000);
         return () => clearInterval(timer);
-    }, [banners.length]);
+    }, [webBanners.length]);
 
     return (
-        <div className="w-full flex flex-col gap-4 md:gap-5 animate-in fade-in duration-700 min-h-screen relative">
+        <div className="w-full flex flex-col gap-6 md:gap-8 animate-in fade-in duration-700 min-h-screen relative pb-8">
             
-            {/* Animated Background Layers */}
-            <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#39ff14]/10 rounded-full blur-[120px] motion-safe:animate-blob"></div>
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-600/10 rounded-full blur-[120px] motion-safe:animate-blob motion-safe:animation-delay-2000"></div>
-                <div className="absolute top-[40%] left-[60%] w-[30%] h-[30%] bg-cyan-500/10 rounded-full blur-[120px] motion-safe:animate-blob motion-safe:animation-delay-4000"></div>
+            {/* Animated Background Orbs */}
+            <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-[#070B1F]">
+                <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[#4D7CFF] rounded-full mix-blend-screen filter blur-[150px] opacity-10 animate-pulseSlow"></div>
+                <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#7A5CFF] rounded-full mix-blend-screen filter blur-[150px] opacity-10 animate-pulseSlow" style={{ animationDelay: '2s' }}></div>
             </div>
 
-            {/* CYBERPUNK HERO CAROUSEL */}
-            <section className="relative w-full rounded-[20px] md:rounded-[24px] overflow-hidden shadow-[0_0_40px_rgba(57,255,20,0.1)] flex flex-col justify-center min-h-[160px] md:min-h-[220px] group border border-[#39ff14]/20 bg-[#0a0b1e]">
-                
+            {/* HERO CAROUSEL */}
+            <section className="relative w-full rounded-3xl overflow-hidden glass shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col justify-center min-h-[220px] md:min-h-[280px] group border-none">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={currentSlide}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -20 }}
-                        transition={{ duration: 0.6, ease: "easeOut" }}
-                        className="absolute inset-0 w-full h-full"
-                    >
-                        {/* Background Image / Render with Overlay */}
-                        <div 
-                            className="absolute inset-0 w-full h-full bg-contain bg-center bg-no-repeat transition-all duration-700 scale-[0.8]"
-                            style={{ backgroundImage: `url(${banners[currentSlide].image})` }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0b1e]/20 via-transparent to-transparent z-10 transition-opacity duration-300"></div>
-                        
-                        {/* Scanning beam for first slide or all? We can keep it fixed outside of carousel too */}
-                    </motion.div>
+                        initial={{ opacity: 0, scale: 1.05 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.8, ease: "easeOut" }}
+                        className={`absolute inset-0 w-full h-full bg-gradient-to-br ${webBanners[currentSlide].color} opacity-20`}
+                    />
                 </AnimatePresence>
 
-                {/* Hero Content Overlay (Slides with the image) */}
-                <div className="relative z-20 w-full max-w-2xl h-full flex flex-col justify-center p-5 md:p-7 lg:p-10">
-                    {/* Metin ve buton katmanları kaldırıldı, sadece göstergeler kaldı */}
-                    
+                <div className="relative z-20 w-full max-w-3xl h-full flex flex-col justify-center p-8 md:p-12">
+                    <motion.div
+                        key={`text-${currentSlide}`}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 0.2 }}
+                    >
+                        <Badge variant="premium" className="mb-4">
+                            <Sparkles size={12} className="mr-1" />
+                            {webBanners[currentSlide].highlight}
+                        </Badge>
+                        <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight">
+                            {webBanners[currentSlide].title}
+                        </h1>
+                        <p className="text-[#A9B2D0] text-sm md:text-base max-w-xl leading-relaxed font-medium">
+                            {webBanners[currentSlide].desc}
+                        </p>
+                        <div className="mt-6">
+                            <ModernButton size="lg" rightIcon={<ChevronRight size={18} />}>
+                                Hemen Başla
+                            </ModernButton>
+                        </div>
+                    </motion.div>
+
                     {/* Slide Indicators */}
-                    <div className="absolute bottom-5 right-8 flex gap-2">
-                        {banners.map((_, i) => (
+                    <div className="absolute bottom-6 left-8 md:left-12 flex gap-2">
+                        {webBanners.map((_, i) => (
                             <button 
                                 key={i}
                                 onClick={() => setCurrentSlide(i)}
-                                className={`h-1 rounded-full transition-all duration-500 ${currentSlide === i ? 'w-8 bg-[#39ff14]' : 'w-2 bg-white/20'}`}
+                                className={`h-1.5 rounded-full transition-all duration-500 ${currentSlide === i ? 'w-8 bg-white shadow-[0_0_10px_rgba(255,255,255,0.5)]' : 'w-2 bg-white/30'}`}
                             />
                         ))}
                     </div>
                 </div>
-
-                {/* Decorative Laser for that Cyber vibe */}
-                <div className="absolute right-0 top-0 w-[50%] h-full hidden md:flex items-center justify-center pointer-events-none opacity-40">
-                    <QrCode size={140} className="text-[#39ff14]/10 absolute rotate-12" />
-                    <div className="w-1 h-full bg-[#39ff14]/10 shadow-[0_0_50px_rgba(57,255,20,0.2)] animate-pulse" />
-                </div>
             </section>
 
-            {/* STATS GRID - NEON GAUGE */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 z-10 relative">
-                {/* Card 1 */}
-                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-[#39ff14]/20 p-4 rounded-[18px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(57,255,20,0.2)] hover:-translate-y-1 transition-all duration-300 max-h-[130px]">
-                    <div className="absolute top-[-50%] right-[-10%] w-32 h-32 bg-[#39ff14]/10 rounded-full blur-[40px] group-hover:bg-[#39ff14]/20 transition-colors"></div>
-                    <div className="flex justify-between items-start mb-2 relative z-10">
-                        <div className="w-9 h-9 rounded-xl bg-[#0a0b1e] border border-[#39ff14]/30 shadow-[0_0_15px_rgba(57,255,20,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <Landmark className="text-[#39ff14]" size={18} />
-                        </div>
-                        <div className="flex items-center gap-1 bg-[#39ff14]/10 px-1.5 py-0.5 rounded-md border border-[#39ff14]/20">
-                            <div className="w-1 h-1 rounded-full bg-[#39ff14] motion-safe:animate-pulse"></div>
-                            <span className="text-[#39ff14] text-[8px] font-black uppercase tracking-wider">Canlı Data</span>
-                        </div>
+            {/* QUICK STATS */}
+            <section className="grid grid-cols-2 md:grid-cols-4 gap-4 z-10 relative">
+                <GlassCard hoverEffect className="p-5 flex flex-col gap-2">
+                    <div className="w-10 h-10 rounded-xl bg-[#4D7CFF]/10 text-[#4D7CFF] flex items-center justify-center mb-1">
+                        <TrendingUp size={20} />
                     </div>
-                    <div className="relative z-10">
-                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">Toplam Tasarruf</p>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
-                                <AnimatedCounter value={1450} prefix="₺" />
-                            </span>
-                        </div>
+                    <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Aylık Hacim</p>
+                    <p className="text-2xl font-black text-white"><AnimatedCounter value={145000} prefix="₺" /></p>
+                </GlassCard>
+                <GlassCard hoverEffect className="p-5 flex flex-col gap-2">
+                    <div className="w-10 h-10 rounded-xl bg-[#00FF88]/10 text-[#00FF88] flex items-center justify-center mb-1">
+                        <Activity size={20} />
                     </div>
-                </div>
-
-                {/* Card 2 */}
-                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-indigo-500/20 p-4 rounded-[18px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(99,102,241,0.2)] hover:-translate-y-1 transition-all duration-300 max-h-[130px]">
-                    <div className="absolute top-[-50%] right-[-10%] w-32 h-32 bg-indigo-500/10 rounded-full blur-[40px] group-hover:bg-indigo-500/20 transition-colors"></div>
-                    <div className="flex justify-between items-start mb-2 relative z-10">
-                        <div className="w-9 h-9 rounded-xl bg-[#0a0b1e] border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <ArrowRightLeft className="text-indigo-400" size={18} />
-                        </div>
-                        <div className="flex items-center gap-1 bg-indigo-500/10 px-1.5 py-0.5 rounded-md border border-indigo-500/20">
-                            <div className="w-1 h-1 rounded-full bg-indigo-400 motion-safe:animate-pulse" style={{ animationDelay: '0.5s' }}></div>
-                            <span className="text-indigo-400 text-[8px] font-black uppercase tracking-wider">Senkronize</span>
-                        </div>
+                    <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Aktif İşlem</p>
+                    <p className="text-2xl font-black text-white"><AnimatedCounter value={842} /></p>
+                </GlassCard>
+                <GlassCard hoverEffect className="p-5 flex flex-col gap-2">
+                    <div className="w-10 h-10 rounded-xl bg-[#7A5CFF]/10 text-[#7A5CFF] flex items-center justify-center mb-1">
+                        <Gift size={20} />
                     </div>
-                    <div className="relative z-10">
-                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">Toplam İşlem</p>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
-                                <AnimatedCounter value={42} /> 
-                            </span>
-                            <span className="text-xs font-bold text-slate-500">Adet</span>
-                        </div>
+                    <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Dağıtılan XP</p>
+                    <p className="text-2xl font-black text-white"><AnimatedCounter value={25000} /></p>
+                </GlassCard>
+                <GlassCard hoverEffect className="p-5 flex flex-col gap-2">
+                    <div className="w-10 h-10 rounded-xl bg-yellow-500/10 text-yellow-500 flex items-center justify-center mb-1">
+                        <Diamond size={20} />
                     </div>
-                </div>
-
-                {/* Card 3 */}
-                <div className="bg-[#16172d]/80 backdrop-blur-xl border border-cyan-400/20 p-4 rounded-[18px] shadow-sm relative overflow-hidden group hover:shadow-[0_8px_30px_rgba(34,211,238,0.2)] hover:-translate-y-1 transition-all duration-300 max-h-[130px]">
-                    <div className="absolute top-[-50%] right-[-10%] w-32 h-32 bg-cyan-400/10 rounded-full blur-[40px] group-hover:bg-cyan-400/20 transition-colors"></div>
-                    <div className="flex justify-between items-start mb-2 relative z-10">
-                        <div className="w-9 h-9 rounded-xl bg-[#0a0b1e] border border-cyan-400/30 shadow-[0_0_15px_rgba(34,211,238,0.2)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <Activity className="text-cyan-400" size={18} />
-                        </div>
-                        <div className="flex items-center gap-1 bg-cyan-400/10 px-1.5 py-0.5 rounded-md border border-cyan-400/20">
-                            <div className="w-1 h-1 rounded-full bg-cyan-400 motion-safe:animate-pulse" style={{ animationDelay: '1s' }}></div>
-                            <span className="text-cyan-400 text-[8px] font-black uppercase tracking-wider">Aktif Mod</span>
-                        </div>
-                    </div>
-                    <div className="relative z-10">
-                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">Katkı Payı</p>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-xl font-black text-white tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
-                                <AnimatedCounter value={340} prefix="₺" />
-                            </span>
-                        </div>
-                    </div>
-                </div>
+                    <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Premium Üye</p>
+                    <p className="text-2xl font-black text-white"><AnimatedCounter value={124} /></p>
+                </GlassCard>
             </section>
 
-            {/* LIVE FEED & LEADERBOARD GRID */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4 mt-1 relative z-10">
-                {/* Canlı Akış (Live Feed) */}
-                <section className="lg:col-span-2 flex flex-col gap-4">
-                    <div className="flex items-center justify-between px-2">
-                        <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-red-500 motion-safe:animate-pulse shadow-[0_0_8px_red]"></div>
-                            <h3 className="font-black text-lg md:text-xl text-white tracking-tight">Canlı Akış</h3>
+            {/* MAIN CONTENT GRID */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-2 relative z-10">
+                
+                {/* Left Column (Trending & Nearby) */}
+                <div className="lg:col-span-2 flex flex-col gap-6">
+                    {/* Trending Opportunities */}
+                    <section>
+                        <div className="flex items-center justify-between mb-4 px-1">
+                            <h3 className="font-bold text-xl text-white flex items-center gap-2">
+                                <Flame className="text-orange-500" size={24} />
+                                🔥 Trending Fırsatlar
+                            </h3>
+                            <Link to="/app/market" className="text-xs font-semibold text-[#4D7CFF] hover:text-white transition-colors flex items-center">
+                                Tümü <ChevronRight size={16} />
+                            </Link>
                         </div>
-                        <Link to="/app/market" className="text-xs font-black text-[#39ff14] hover:text-white uppercase tracking-widest transition-colors flex items-center gap-1">
-                            Tümünü Gör <ChevronRight size={14} />
-                        </Link>
-                    </div>
-
-                    <div className="bg-[#16172d]/60 backdrop-blur-md border border-[#39ff14]/10 rounded-[24px] overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.2)]">
-                        <div className="hidden md:grid grid-cols-4 gap-4 p-5 py-4 border-b border-[#39ff14]/10 text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                            <div className="col-span-1">İşlem Başlığı</div>
-                            <div className="col-span-1">Ağ Zamanı</div>
-                            <div className="col-span-1 text-right">Miktar</div>
-                            <div className="col-span-1 text-right">Durum</div>
-                        </div>
-
-                        <div className="flex flex-col relative overflow-hidden min-h-[240px]">
-                            {transactions.map((tx, idx) => (
-                                <div 
-                                    key={tx.id} 
-                                    className="p-5 flex flex-col md:grid md:grid-cols-4 md:gap-4 md:items-center hover:bg-[#39ff14]/5 transition-all duration-500 border-b border-white/5 animate-in slide-in-from-top-4 fade-in hover:translate-x-1"
-                                    style={{ animationFillMode: 'both' }}
-                                >
-                                    <div className="flex items-center gap-3 col-span-1 mb-2 md:mb-0">
-                                        <div className={`w-10 h-10 rounded-xl bg-${tx.color}-500/10 border border-${tx.color}-500/30 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(var(--color-${tx.color}-500),0.2)]`}>
-                                            <tx.icon className={`text-${tx.color}-400`} size={18} />
-                                        </div>
-                                        <div>
-                                            <p className="font-bold text-sm text-white tracking-tight">{tx.title}</p>
-                                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Ağ Onayı</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {mockTrending.map(item => (
+                                <GlassCard key={item.id} hoverEffect className="p-5 flex flex-col gap-3 group relative overflow-hidden">
+                                    <div className="absolute -top-10 -right-10 w-32 h-32 bg-orange-500/20 rounded-full blur-[30px] group-hover:bg-orange-500/30 transition-colors"></div>
+                                    <div className="flex justify-between items-start z-10">
+                                        <Badge variant="warning">{item.discount}</Badge>
+                                        <div className="flex items-center gap-1 text-[11px] font-bold text-[#A9B2D0]">
+                                            ⭐ {item.rating}
                                         </div>
                                     </div>
-                                    <div className="hidden md:flex items-center text-slate-400 text-xs font-bold col-span-1">
-                                        {idx === 0 ? "Şimdi" : `${idx * 8} sn. önce`}
+                                    <h4 className="text-lg font-bold text-white z-10">{item.title}</h4>
+                                    <div className="flex items-center justify-between mt-2 z-10">
+                                        <div className="flex items-center gap-2">
+                                            <Avatar fallback={item.seller} size="sm" />
+                                            <span className="text-xs font-medium text-[#A9B2D0]">{item.seller}</span>
+                                        </div>
+                                        <ModernButton size="sm" variant="primary">İncele</ModernButton>
                                     </div>
-                                    <div className="hidden md:block col-span-1 text-right">
-                                        <span className="font-black text-white text-base font-display tracking-tight drop-shadow-md">{tx.amount}</span>
-                                    </div>
-                                    <div className="text-right flex justify-between md:justify-end items-center col-span-1 mt-2 md:mt-0">
-                                        <span className="md:hidden font-black text-white font-display">{tx.amount}</span>
-                                        <span className={`inline-flex items-center gap-1.5 bg-${tx.status === 'TAMAMLANDI' ? '[#39ff14]' : 'yellow-500'}/10 text-${tx.status === 'TAMAMLANDI' ? '[#39ff14]' : 'yellow-500'} text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border border-${tx.status === 'TAMAMLANDI' ? '[#39ff14]' : 'yellow-500'}/30 shadow-[0_0_10px_rgba(${tx.status === 'TAMAMLANDI' ? '57,255,20' : '234,179,8'},0.2)]`}>
-                                            <div className={`w-1.5 h-1.5 rounded-full bg-current ${tx.status === 'BEKLEMEDE' ? 'motion-safe:animate-pulse' : ''}`}></div>
-                                            {tx.status}
-                                        </span>
-                                    </div>
-                                </div>
+                                </GlassCard>
                             ))}
                         </div>
-                    </div>
-                </section>
+                    </section>
 
-                {/* Liderlik Tablosu (Leaderboard) */}
-                <section className="lg:col-span-1 flex flex-col gap-4">
-                    <div className="flex items-center justify-between px-2">
-                        <h3 className="font-black text-lg md:text-xl text-white tracking-tight">Sıralama</h3>
-                        <div className="w-6 h-6 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-[#39ff14] hover:border-[#39ff14]/30 cursor-pointer transition-colors shadow-sm">
-                            <span className="text-[10px] font-black">i</span>
+                    {/* Nearby Deals (Placeholder for map/location based deals) */}
+                    <section>
+                        <div className="flex items-center justify-between mb-4 px-1">
+                            <h3 className="font-bold text-xl text-white flex items-center gap-2">
+                                <MapPin className="text-[#00FF88]" size={24} />
+                                ⚡ Yakındaki İşlemler
+                            </h3>
                         </div>
-                    </div>
+                        <GlassCard className="p-8 flex flex-col items-center justify-center text-center min-h-[200px] relative overflow-hidden border-[#00FF88]/20">
+                            <div className="absolute inset-0 bg-[#00FF88]/5 flex items-center justify-center">
+                                <div className="w-64 h-64 border border-[#00FF88]/20 rounded-full animate-ping" style={{ animationDuration: '3s' }}></div>
+                                <div className="absolute w-32 h-32 border border-[#00FF88]/40 rounded-full animate-ping" style={{ animationDuration: '2s' }}></div>
+                            </div>
+                            <div className="w-16 h-16 rounded-full bg-[#00FF88]/20 text-[#00FF88] flex items-center justify-center mb-4 relative z-10 shadow-[0_0_20px_rgba(0,255,136,0.3)]">
+                                <MapPin size={28} />
+                            </div>
+                            <h4 className="text-lg font-bold text-white mb-2 relative z-10">Konum İzni Gerekli</h4>
+                            <p className="text-sm text-[#A9B2D0] max-w-md relative z-10 mb-6">
+                                Yakınınızdaki yemek kartı paylaşım fırsatlarını görmek için konum erişimine izin verin.
+                            </p>
+                            <ModernButton variant="accent" className="relative z-10">
+                                Konumu Aç
+                            </ModernButton>
+                        </GlassCard>
+                    </section>
+                </div>
 
-                    <div className="bg-[#16172d]/60 backdrop-blur-md border border-white/10 rounded-[20px] p-4 shadow-[0_4px_24px_rgba(0,0,0,0.2)] flex flex-col gap-3 h-[300px]">
-                        
-                        {/* Rank 1 - Golden Glow Bounce */}
-                        <div className="flex items-center gap-3 relative p-3 rounded-2xl bg-gradient-to-r from-yellow-500/10 to-transparent border border-yellow-500/30 shadow-[0_0_20px_rgba(234,179,8,0.15)] group motion-safe:hover:-translate-y-1 transition-transform">
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-300 to-yellow-600 p-[2px] shadow-[0_0_15px_rgba(234,179,8,0.5)] motion-safe:animate-bounce" style={{ animationDuration: '3s' }}>
-                                <img alt="Ahmet Yilmaz" src="https://ui-avatars.com/api/?name=Ahmet+Yilmaz&background=0a0b1e&color=eab308" className="w-full h-full rounded-[10px] object-cover" />
-                            </div>
-                            <div className="absolute -top-2 -left-2 w-6 h-6 bg-yellow-400 text-[#0a0b1e] font-black text-sm rounded-full border-2 border-[#0a0b1e] flex items-center justify-center shadow-[0_0_10px_rgba(234,179,8,1)] z-10">1</div>
-                            <div className="flex-1 min-w-0">
-                                <p className="font-black text-sm text-white leading-tight mb-1 truncate">Ahmet Yılmaz</p>
-                                <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden">
-                                    <div className="w-[90%] h-full bg-yellow-400 rounded-full shadow-[0_0_5px_rgba(234,179,8,0.8)] border-r border-white/50"></div>
-                                </div>
-                                <p className="text-[10px] text-yellow-400 font-bold mt-1 tracking-wider uppercase">12.4k Puan</p>
-                            </div>
-                            <Trophy size={20} className="text-yellow-400 fill-yellow-400 drop-shadow-[0_0_8px_rgba(234,179,8,0.8)]" />
+                {/* Right Column (Activity Feed & Rewards) */}
+                <div className="lg:col-span-1 flex flex-col gap-6">
+                    
+                    {/* User Activity Feed */}
+                    <section>
+                        <div className="flex items-center justify-between mb-4 px-1">
+                            <h3 className="font-bold text-xl text-white flex items-center gap-2">
+                                <Activity className="text-[#4D7CFF]" size={24} />
+                                📈 Canlı Akış
+                            </h3>
                         </div>
+                        <GlassCard className="p-5 flex flex-col gap-4 max-h-[400px] overflow-hidden relative">
+                            {/* Fade out bottom */}
+                            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#11182E] to-transparent z-10 pointer-events-none rounded-b-2xl"></div>
+                            
+                            <div className="flex flex-col gap-4 overflow-y-auto no-scrollbar pb-10">
+                                <AnimatePresence>
+                                    {activities.map((act) => (
+                                        <motion.div 
+                                            key={act.id}
+                                            initial={{ opacity: 0, y: -20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, scale: 0.95 }}
+                                            transition={{ duration: 0.4 }}
+                                            className="flex items-start gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/10"
+                                        >
+                                            <Avatar src={act.avatar} fallback={act.user} size="md" />
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center justify-between mb-1">
+                                                    <span className="text-sm font-bold text-white">{act.user}</span>
+                                                    <span className="text-[10px] text-[#A9B2D0] font-medium">{act.time}</span>
+                                                </div>
+                                                <p className="text-xs text-[#A9B2D0] leading-snug">{act.action}</p>
+                                            </div>
+                                        </motion.div>
+                                    ))}
+                                </AnimatePresence>
+                            </div>
+                        </GlassCard>
+                    </section>
 
-                        {/* Rank 2 */}
-                        <div className="flex items-center gap-3 relative px-2 group hover:bg-white/5 rounded-xl transition-colors py-1">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-300 to-slate-500 p-[1px] shadow-sm">
-                                <img alt="Selin Demir" src="https://ui-avatars.com/api/?name=Selin+Demir&background=1e293b&color=fff" className="w-full h-full rounded-[11px] object-cover" />
+                    {/* Rewards Center Teaser */}
+                    <section>
+                        <GlassCard hoverEffect variant="glow-purple" className="p-6 flex flex-col relative overflow-hidden group">
+                            <div className="absolute -right-6 -top-6 w-24 h-24 bg-[#7A5CFF]/30 rounded-full blur-[20px] group-hover:scale-150 transition-transform duration-700"></div>
+                            <Gift className="text-[#7A5CFF] mb-3 relative z-10" size={28} />
+                            <h4 className="text-lg font-bold text-white mb-1 relative z-10">🎁 Ödül Merkezi</h4>
+                            <p className="text-xs text-[#A9B2D0] mb-4 relative z-10">
+                                Görevleri tamamla, seviye atla ve özel indirimleri kap!
+                            </p>
+                            <div className="w-full bg-[#11182E] h-2 rounded-full mb-2 overflow-hidden relative z-10">
+                                <div className="bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] w-[65%] h-full rounded-full"></div>
                             </div>
-                            <div className="absolute -top-1 -left-1 w-5 h-5 bg-slate-300 text-[#0a0b1e] font-black text-xs rounded-full border border-[#0a0b1e] flex items-center justify-center">2</div>
-                            <div className="flex-1">
-                                <p className="font-bold text-sm text-white leading-tight mb-0.5">Selin Demir</p>
-                                <p className="text-[10px] text-slate-400 font-bold tracking-wider uppercase">10.1k Puan</p>
-                            </div>
-                        </div>
+                            <p className="text-[10px] font-bold text-right text-[#7A5CFF] uppercase tracking-wider relative z-10 mb-4">
+                                Seviye 5'e son 350 XP
+                            </p>
+                            <ModernButton variant="ghost" fullWidth className="border border-[#7A5CFF]/30 text-[#7A5CFF] hover:bg-[#7A5CFF]/10 relative z-10">
+                                Görevleri Gör
+                            </ModernButton>
+                        </GlassCard>
+                    </section>
 
-                        {/* Rank 3 */}
-                        <div className="flex items-center gap-3 relative px-2 group hover:bg-white/5 rounded-xl transition-colors py-1">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-orange-700 p-[1px] shadow-sm">
-                                <img alt="Caner Sahin" src="https://ui-avatars.com/api/?name=Caner+Sahin&background=431407&color=fdba74" className="w-full h-full rounded-[11px] object-cover" />
-                            </div>
-                            <div className="absolute -top-1 -left-1 w-5 h-5 bg-orange-500 text-[#0a0b1e] font-black text-xs rounded-full border border-[#0a0b1e] flex items-center justify-center">3</div>
-                            <div className="flex-1">
-                                <p className="font-bold text-sm text-white leading-tight mb-0.5">Caner Şahin</p>
-                                <p className="text-[10px] text-slate-400 font-bold tracking-wider uppercase">8.9k Puan</p>
-                            </div>
-                        </div>
-
-                        <button className="w-full mt-auto bg-transparent border border-[#39ff14]/20 hover:border-[#39ff14]/60 hover:bg-[#39ff14]/5 py-3.5 rounded-2xl text-[10px] md:text-xs font-black text-[#39ff14] transition-all uppercase tracking-[0.2em] relative overflow-hidden group/btn shadow-[inset_0_0_20px_rgba(57,255,20,0.05)]">
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#39ff14]/10 to-transparent -translate-x-[100%] group-hover/btn:animate-shimmer"></div>
-                            Tüm Liderlik Tablosu
-                        </button>
-                    </div>
-                </section>
+                </div>
             </div>
         </div>
     );

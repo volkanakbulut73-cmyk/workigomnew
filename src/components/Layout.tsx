@@ -1,5 +1,5 @@
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom';
-import { Home, Receipt, Store, MessageSquare, User, Plus, Bell, LogOut, MessageCircle } from 'lucide-react';
+import { Home, Receipt, Store, MessageSquare, User, Plus, Bell, LogOut, MessageCircle, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getSupporterBadge, getMockTransactionCount } from '../utils/badges';
 import { useNotifications } from '../hooks/useNotifications';
@@ -9,11 +9,9 @@ const Layout = () => {
     const location = useLocation();
     const { unreadCount, setUnreadCount, unreadMessageCount, setUnreadMessageCount } = useNotifications();
 
-    // Admin system notifications + DM messages combined on message icon
     const totalInboxCount = unreadMessageCount + unreadCount;
 
     const handleMessagesClick = () => {
-        // Immediately clear badge
         setUnreadCount(0);
         setUnreadMessageCount(0);
     };
@@ -31,14 +29,18 @@ const Layout = () => {
     ];
 
     return (
-        <div className="flex h-[100dvh] bg-[#0a0b1e] text-slate-100 font-sans overflow-hidden">
+        <div className="flex h-[100dvh] bg-[#070B1F] text-[#FFFFFF] font-sans overflow-hidden">
             {/* Desktop Sidebar */}
-            <aside className="hidden md:flex flex-col w-64 bg-[#0a0b1e] border-r border-[#39ff14]/10 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.2)] pb-6 relative">
-                <div className="flex flex-col items-center justify-center p-6 pb-2">
-                    <img src="/anasayfa-logo.png" alt="Logo" className="h-16 w-auto object-contain drop-shadow-md" />
+            <aside className="hidden md:flex flex-col w-[280px] bg-[#11182E]/50 backdrop-blur-xl border-r border-white/5 z-50 shadow-[4px_0_30px_rgba(0,0,0,0.5)] relative">
+                <div className="flex flex-col items-center justify-center py-8">
+                    {/* Placeholder for real logo - using text for now to ensure clean look */}
+                    <div className="text-2xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] flex items-center gap-2">
+                        <Zap className="text-[#00FF88]" fill="#00FF88" />
+                        WORKIGOM
+                    </div>
                 </div>
 
-                <nav className="flex-1 px-4 py-4 space-y-2">
+                <nav className="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
                     {navItems.map((item) => (
                         <NavLink
                             key={item.to}
@@ -46,18 +48,18 @@ const Layout = () => {
                             end={item.end}
                             onClick={item.label === 'Mesajlarım' ? handleMessagesClick : undefined}
                             className={({ isActive }) =>
-                                `flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all ${isActive
-                                    ? 'bg-[#16172d] text-[#39ff14] border border-[#39ff14]/20'
-                                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                                `flex items-center justify-between px-4 py-3 rounded-xl text-[15px] font-medium transition-all duration-300 ${isActive
+                                    ? 'bg-gradient-to-r from-[#4D7CFF]/20 to-[#7A5CFF]/10 text-white border border-white/10 shadow-[0_0_15px_rgba(77,124,255,0.15)]'
+                                    : 'text-[#A9B2D0] hover:text-white hover:bg-white/5'
                                 }`
                             }
                         >
                             <div className="flex items-center">
-                                <item.icon className="w-5 h-5 mr-3" />
+                                <item.icon className={`w-[22px] h-[22px] mr-3 ${location.pathname === item.to ? 'text-[#4D7CFF]' : ''}`} />
                                 {item.label}
                             </div>
                             {item.label === 'Mesajlarım' && totalInboxCount > 0 && (
-                                <span className="min-w-[20px] h-5 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg">
+                                <span className="min-w-[22px] h-[22px] px-1.5 bg-[#4D7CFF] text-white text-[11px] font-bold rounded-full flex items-center justify-center shadow-[0_0_10px_rgba(77,124,255,0.5)]">
                                     <span>{totalInboxCount > 9 ? '9+' : totalInboxCount}</span>
                                 </span>
                             )}
@@ -66,95 +68,102 @@ const Layout = () => {
                 </nav>
 
                 {/* Premium User Card at bottom of sidebar */}
-                <div className="px-4 mt-auto">
-                    <div className="bg-[#16172d] rounded-2xl p-4 border border-[#39ff14]/10 relative group">
-                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border ${getSupporterBadge(getMockTransactionCount(profile?.id)).bgClasses} ${getSupporterBadge(getMockTransactionCount(profile?.id)).borderClasses} mb-3`}>
-                            {getSupporterBadge(getMockTransactionCount(profile?.id)).icon}
-                            <span className={`text-[10px] uppercase font-bold tracking-wider ${getSupporterBadge(getMockTransactionCount(profile?.id)).colorClasses}`}>
-                                {getSupporterBadge(getMockTransactionCount(profile?.id)).label}
-                            </span>
-                        </div>
-                        <div className="flex justify-between items-center mb-3 gap-2">
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm font-bold text-white truncate">{profile?.full_name || 'Kullanıcı'}</p>
+                <div className="p-4 mt-auto">
+                    <div className="glass rounded-2xl p-4 relative group overflow-hidden">
+                        {/* Decorative background glow */}
+                        <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#7A5CFF] rounded-full blur-[50px] opacity-20 pointer-events-none"></div>
+                        
+                        <div className="flex justify-between items-center mb-4 gap-3 relative z-10">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#4D7CFF] to-[#00FF88] p-[2px]">
+                                <div className="w-full h-full bg-[#11182E] rounded-full flex items-center justify-center">
+                                    <User className="w-5 h-5 text-white/70" />
+                                </div>
                             </div>
-                            <button onClick={signOut} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 transition-colors border border-red-500/20 shrink-0" title="Çıkış Yap">
-                                <LogOut size={14} />
-                                <span className="text-xs font-bold">Çıkış</span>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-[15px] font-semibold text-white truncate leading-tight">{profile?.full_name || 'Kullanıcı'}</p>
+                                <p className="text-[12px] text-[#00FF88] font-medium tracking-wide">Level 42</p>
+                            </div>
+                            <button onClick={signOut} className="w-8 h-8 rounded-lg bg-white/5 hover:bg-red-500/20 text-[#A9B2D0] hover:text-red-400 flex items-center justify-center transition-all duration-300" title="Çıkış Yap">
+                                <LogOut size={16} />
                             </button>
                         </div>
-                        <div className="flex justify-between items-center mb-1.5">
-                            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">İlerleme</span>
-                            <span className="text-[10px] text-[#39ff14] font-bold">750 Puan</span>
-                        </div>
-                        <div className="w-full h-1.5 bg-[#0a0b1e] rounded-full overflow-hidden">
-                            <div className="w-2/3 h-full bg-[#39ff14] rounded-full"></div>
+                        
+                        <div className="relative z-10">
+                            <div className="flex justify-between items-center mb-1.5">
+                                <span className="text-[11px] text-[#A9B2D0] font-medium tracking-wide">XP Progress</span>
+                                <span className="text-[11px] text-white font-medium">8,450 / 10K</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden backdrop-blur-sm">
+                                <div className="w-[84.5%] h-full bg-gradient-to-r from-[#4D7CFF] to-[#00FF88] rounded-full shadow-[0_0_10px_rgba(0,255,136,0.5)]"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </aside>
 
-            {/* Main Content Area w/ Desktop Topbar */}
-            <div className={`flex-1 flex flex-col h-full relative ${isMuhabbetActive ? 'overflow-hidden' : 'overflow-y-auto no-scrollbar'} bg-[#0a0b1e]`}>
-
+            {/* Main Content Area */}
+            <div className={`flex-1 flex flex-col h-full relative ${isMuhabbetActive ? 'overflow-hidden' : 'overflow-y-auto'} bg-[#070B1F]`}>
+                
                 {/* Mobile Topbar */}
-                <header className="md:hidden flex h-[70px] items-center justify-between px-5 sticky top-0 bg-[#0a0b1e]/90 backdrop-blur-xl z-40 border-b border-[#39ff14]/10 shrink-0">
-                    <div className="flex items-center gap-3">
-                        <img src="/anasayfa-logo.png" alt="Logo" className="h-14 w-auto object-contain drop-shadow-md" />
+                <header className="md:hidden flex h-[70px] items-center justify-between px-5 sticky top-0 bg-[#070B1F]/80 backdrop-blur-xl z-40 border-b border-white/5 shrink-0">
+                    <div className="text-xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] flex items-center gap-2">
+                        <Zap className="text-[#00FF88]" fill="#00FF88" size={20} />
+                        WORKIGOM
                     </div>
-                    <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-[#16172d] border border-white/5 flex items-center justify-center text-slate-400 hover:text-[#39ff14] transition-all relative">
+                    <Link to="/app/notifications" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[#A9B2D0] hover:text-white transition-all relative">
                         <Bell size={20} />
+                        {unreadCount > 0 && (
+                            <span className="absolute top-2 right-2.5 w-2 h-2 bg-[#00FF88] rounded-full shadow-[0_0_5px_rgba(0,255,136,0.8)]"></span>
+                        )}
                     </Link>
                 </header>
 
-                {/* Desktop Topbar — Minimal */}
-                {!isMuhabbetActive && isTaleplerActive && (
-                    <header className="hidden md:flex h-14 items-center justify-end px-8 sticky top-0 bg-[#0a0b1e]/60 backdrop-blur-2xl z-40 border-b border-[#39ff14]/10 shrink-0">
-                        <Link to="/app/talepler/create" className="bg-transparent border border-[#39ff14]/50 text-[#39ff14] hover:bg-[#39ff14] hover:text-[#0a0b1e] hover:shadow-[0_0_15px_rgba(57,255,20,0.5)] px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95">
-                            <Plus size={18} />
-                            Talep Oluştur
+                {/* Desktop Topbar */}
+                <header className="hidden md:flex h-20 items-center justify-between px-8 sticky top-0 bg-[#070B1F]/80 backdrop-blur-xl z-40 shrink-0">
+                    <div className="flex-1">
+                        {/* Contextual Title or Search can go here */}
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <Link to="/app/notifications" className="w-10 h-10 rounded-full glass flex items-center justify-center text-[#A9B2D0] hover:text-white transition-all duration-300 hover:scale-105 relative">
+                            <Bell size={18} />
+                            {unreadCount > 0 && (
+                                <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-[#00FF88] rounded-full shadow-[0_0_5px_rgba(0,255,136,0.8)]"></span>
+                            )}
                         </Link>
-                    </header>
-                )}
+                        {isTaleplerActive && (
+                            <Link to="/app/talepler/create" className="bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] hover:from-[#5b86ff] hover:to-[#8a6eff] text-white px-5 py-2.5 rounded-xl text-[14px] font-semibold flex items-center gap-2 transition-all duration-300 shadow-[0_4px_15px_rgba(77,124,255,0.4)] hover:shadow-[0_6px_20px_rgba(77,124,255,0.6)] hover:-translate-y-0.5">
+                                <Plus size={18} strokeWidth={2.5} />
+                                Yeni Talep
+                            </Link>
+                        )}
+                    </div>
+                </header>
 
-                <main className={`flex-1 w-full mx-auto flex flex-col ${isMuhabbetActive ? 'p-0 max-w-none pb-[70px] md:pb-0 h-full overflow-hidden' : 'pb-24 md:pb-8 p-4 md:p-6 pt-4 md:pt-6 max-w-[1400px]'}`}>
+                <main className={`flex-1 w-full mx-auto flex flex-col ${isMuhabbetActive ? 'p-0 max-w-none pb-[70px] md:pb-0 h-full overflow-hidden' : 'pb-24 md:pb-8 p-4 md:px-8 max-w-[1600px]'}`}>
                     <Outlet />
                 </main>
 
                 {/* Mobile Bottom Navigation */}
-                <nav className="md:hidden fixed bottom-0 left-0 right-0 h-[70px] bg-[#16172d]/95 backdrop-blur-xl border-t border-[#39ff14]/20 flex items-center px-2 pb-2 pt-1 z-50">
-                    <NavLink to="/app" end className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
-                        <Home size={22} />
-                        <span className="text-[8px] font-bold uppercase tracking-wider">Ana Sayfa</span>
-                    </NavLink>
-                    <NavLink to="/app/talepler" className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
-                        <Receipt size={22} />
-                        <span className="text-[8px] font-bold uppercase tracking-wider">Talepler</span>
-                    </NavLink>
-
-                    <NavLink to="/app/market" end className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
-                        <Store size={22} />
-                        <span className="text-[8px] font-bold uppercase tracking-wider">Market</span>
-                    </NavLink>
-                    <NavLink to="/app/messages" onClick={handleMessagesClick} className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
-                        <div className="relative">
-                            <MessageSquare size={22} />
-                            {totalInboxCount > 0 && (
-                                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#16172d]">
-                                    {totalInboxCount > 9 ? '9+' : totalInboxCount}
-                                </span>
+                <nav className="md:hidden fixed bottom-0 left-0 right-0 h-[75px] bg-[#11182E]/90 backdrop-blur-2xl border-t border-white/5 flex items-center justify-around px-2 pb-safe pt-2 z-50">
+                    {[
+                        { to: '/app', icon: Home, label: 'Ana Sayfa', end: true },
+                        { to: '/app/talepler', icon: Receipt, label: 'Talepler' },
+                        { to: '/app/market', icon: Store, label: 'Market' },
+                        { to: '/app/muhabbet', icon: MessageCircle, label: 'Sohbet' },
+                        { to: '/app/profile', icon: User, label: 'Profil' }
+                    ].map((item) => (
+                        <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `flex flex-col items-center justify-center gap-1.5 w-16 h-full transition-all duration-300 ${isActive ? 'text-white' : 'text-[#A9B2D0]'}`}>
+                            {({ isActive }) => (
+                                <>
+                                    <div className={`relative flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-300 ${isActive ? 'bg-[#4D7CFF]/20 text-[#4D7CFF]' : ''}`}>
+                                        <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} />
+                                        {isActive && <div className="absolute -bottom-1 w-1 h-1 bg-[#4D7CFF] rounded-full shadow-[0_0_5px_rgba(77,124,255,0.8)]"></div>}
+                                    </div>
+                                    <span className="text-[10px] font-medium">{item.label}</span>
+                                </>
                             )}
-                        </div>
-                        <span className="text-[8px] font-bold uppercase tracking-wider">Mesaj</span>
-                    </NavLink>
-                    <NavLink to="/app/muhabbet" className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
-                        <MessageCircle size={22} />
-                        <span className="text-[8px] font-bold uppercase tracking-wider">Muhabbet</span>
-                    </NavLink>
-                    <NavLink to="/app/profile" className={({ isActive }) => `flex flex-col items-center justify-center gap-1 flex-1 ${isActive ? 'text-[#39ff14]' : 'text-slate-500'}`}>
-                        <User size={22} />
-                        <span className="text-[8px] font-bold uppercase tracking-wider">Profil</span>
-                    </NavLink>
+                        </NavLink>
+                    ))}
                 </nav>
             </div>
         </div>
