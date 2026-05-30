@@ -141,7 +141,7 @@ const Home = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2, duration: 0.5 }}
                     >
-                        <Badge variant="glow-blue" className="mb-4 inline-flex shadow-[0_0_15px_rgba(77,124,255,0.4)]">
+                        <Badge variant="primary" className="mb-4 inline-flex shadow-[0_0_15px_rgba(77,124,255,0.4)]">
                             <Sparkles size={12} className="mr-1" />
                             {webBanners[currentSlide].highlight}
                         </Badge>
