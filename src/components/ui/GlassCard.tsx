@@ -28,7 +28,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 
   return (
     <div 
-      className={`bg-white/5 backdrop-blur-xl border rounded-2xl ${getVariantStyles()} ${hoverEffect ? 'transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:translate-y-[-2px] hover:shadow-[0_12px_40px_rgba(0,0,0,0.5)]' : ''} ${className}`}
+      className={`bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_0_15px_rgba(77,124,255,0.15)] rounded-2xl ${getVariantStyles()} ${hoverEffect ? 'transition-all duration-300 hover:-translate-y-1 hover:bg-white/10 hover:shadow-[0_0_25px_rgba(77,124,255,0.3)] hover:border-white/20' : ''} ${className}`}
       {...props}
     >
       {children}

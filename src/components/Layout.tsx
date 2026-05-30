@@ -29,9 +29,9 @@ const Layout = () => {
     ];
 
     return (
-        <div className="flex h-[100dvh] bg-[#070B1F] text-[#FFFFFF] font-sans overflow-hidden">
+        <div className="flex h-[100dvh] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900 via-[#070B1F] to-black text-[#FFFFFF] font-sans overflow-hidden">
             {/* Desktop Sidebar */}
-            <aside className="hidden md:flex flex-col w-[280px] bg-[#11182E]/50 backdrop-blur-xl border-r border-white/5 z-50 shadow-[4px_0_30px_rgba(0,0,0,0.5)] relative">
+            <aside className="hidden md:flex flex-col w-[280px] bg-white/5 backdrop-blur-md border border-white/10 z-50 shadow-[0_0_15px_rgba(77,124,255,0.15)] relative">
                 <div className="flex flex-col items-center justify-center py-8">
                     {/* Placeholder for real logo - using text for now to ensure clean look */}
                     <div className="text-2xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] flex items-center gap-2">
@@ -102,10 +102,10 @@ const Layout = () => {
             </aside>
 
             {/* Main Content Area */}
-            <div className={`flex-1 flex flex-col h-full relative ${isMuhabbetActive ? 'overflow-hidden' : 'overflow-y-auto'} bg-[#070B1F]`}>
+            <div className={`flex-1 flex flex-col h-full relative ${isMuhabbetActive ? 'overflow-hidden' : 'overflow-y-auto'} bg-transparent`}>
                 
                 {/* Mobile Topbar */}
-                <header className="md:hidden flex h-[70px] items-center justify-between px-5 sticky top-0 bg-[#070B1F]/80 backdrop-blur-xl z-40 border-b border-white/5 shrink-0">
+                <header className="md:hidden flex h-[70px] items-center justify-between px-5 sticky top-0 bg-white/5 backdrop-blur-md z-40 border border-white/10 shrink-0">
                     <div className="text-xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] flex items-center gap-2">
                         <Zap className="text-[#00FF88]" fill="#00FF88" size={20} />
                         WORKIGOM
@@ -119,7 +119,7 @@ const Layout = () => {
                 </header>
 
                 {/* Desktop Topbar */}
-                <header className="hidden md:flex h-20 items-center justify-between px-8 sticky top-0 bg-[#070B1F]/80 backdrop-blur-xl z-40 shrink-0">
+                <header className="hidden md:flex h-20 items-center justify-between px-8 sticky top-0 bg-white/5 backdrop-blur-md z-40 shrink-0 border border-white/10">
                     <div className="flex-1">
                         {/* Contextual Title or Search can go here */}
                     </div>
@@ -144,7 +144,7 @@ const Layout = () => {
                 </main>
 
                 {/* Mobile Bottom Navigation */}
-                <nav className="md:hidden fixed bottom-0 left-0 right-0 h-[75px] bg-[#11182E]/90 backdrop-blur-2xl border-t border-white/5 flex items-center justify-around px-2 pb-safe pt-2 z-50">
+                <nav className="md:hidden fixed bottom-0 left-0 right-0 h-[75px] bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-around px-2 pb-safe pt-2 z-50">
                     {[
                         { to: '/app', icon: Home, label: 'Ana Sayfa', end: true },
                         { to: '/app/talepler', icon: Receipt, label: 'Talepler' },

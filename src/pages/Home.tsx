@@ -107,7 +107,7 @@ const Home = () => {
                             <Sparkles size={12} className="mr-1" />
                             {webBanners[currentSlide].highlight}
                         </Badge>
-                        <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight">
+                        <h1 className="text-3xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 tracking-tight mb-4 leading-tight">
                             {webBanners[currentSlide].title}
                         </h1>
                         <p className="text-[#A9B2D0] text-sm md:text-base max-w-xl leading-relaxed font-medium">
@@ -140,28 +140,28 @@ const Home = () => {
                         <TrendingUp size={20} />
                     </div>
                     <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Aylık Hacim</p>
-                    <p className="text-2xl font-black text-white"><AnimatedCounter value={145000} prefix="₺" /></p>
+                    <p className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400"><AnimatedCounter value={145000} prefix="₺" /></p>
                 </GlassCard>
                 <GlassCard hoverEffect className="p-5 flex flex-col gap-2">
                     <div className="w-10 h-10 rounded-xl bg-[#00FF88]/10 text-[#00FF88] flex items-center justify-center mb-1">
                         <Activity size={20} />
                     </div>
                     <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Aktif İşlem</p>
-                    <p className="text-2xl font-black text-white"><AnimatedCounter value={842} /></p>
+                    <p className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400"><AnimatedCounter value={842} /></p>
                 </GlassCard>
                 <GlassCard hoverEffect className="p-5 flex flex-col gap-2">
                     <div className="w-10 h-10 rounded-xl bg-[#7A5CFF]/10 text-[#7A5CFF] flex items-center justify-center mb-1">
                         <Gift size={20} />
                     </div>
                     <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Dağıtılan XP</p>
-                    <p className="text-2xl font-black text-white"><AnimatedCounter value={25000} /></p>
+                    <p className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400"><AnimatedCounter value={25000} /></p>
                 </GlassCard>
                 <GlassCard hoverEffect className="p-5 flex flex-col gap-2">
                     <div className="w-10 h-10 rounded-xl bg-yellow-500/10 text-yellow-500 flex items-center justify-center mb-1">
                         <Diamond size={20} />
                     </div>
                     <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Premium Üye</p>
-                    <p className="text-2xl font-black text-white"><AnimatedCounter value={124} /></p>
+                    <p className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400"><AnimatedCounter value={124} /></p>
                 </GlassCard>
             </section>
 
@@ -173,7 +173,7 @@ const Home = () => {
                     {/* Trending Opportunities */}
                     <section>
                         <div className="flex items-center justify-between mb-4 px-1">
-                            <h3 className="font-bold text-xl text-white flex items-center gap-2">
+                            <h3 className="font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 flex items-center gap-2">
                                 <Flame className="text-orange-500" size={24} />
                                 🔥 Trending Fırsatlar
                             </h3>
@@ -207,7 +207,7 @@ const Home = () => {
                     {/* Nearby Deals (Placeholder for map/location based deals) */}
                     <section>
                         <div className="flex items-center justify-between mb-4 px-1">
-                            <h3 className="font-bold text-xl text-white flex items-center gap-2">
+                            <h3 className="font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 flex items-center gap-2">
                                 <MapPin className="text-[#00FF88]" size={24} />
                                 ⚡ Yakındaki İşlemler
                             </h3>
@@ -237,7 +237,7 @@ const Home = () => {
                     {/* User Activity Feed */}
                     <section>
                         <div className="flex items-center justify-between mb-4 px-1">
-                            <h3 className="font-bold text-xl text-white flex items-center gap-2">
+                            <h3 className="font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 flex items-center gap-2">
                                 <Activity className="text-[#4D7CFF]" size={24} />
                                 📈 Canlı Akış
                             </h3>
@@ -277,7 +277,7 @@ const Home = () => {
                         <GlassCard hoverEffect variant="glow-purple" className="p-6 flex flex-col relative overflow-hidden group">
                             <div className="absolute -right-6 -top-6 w-24 h-24 bg-[#7A5CFF]/30 rounded-full blur-[20px] group-hover:scale-150 transition-transform duration-700"></div>
                             <Gift className="text-[#7A5CFF] mb-3 relative z-10" size={28} />
-                            <h4 className="text-lg font-bold text-white mb-1 relative z-10">🎁 Ödül Merkezi</h4>
+                            <h4 className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 mb-1 relative z-10">🎁 Ödül Merkezi</h4>
                             <p className="text-xs text-[#A9B2D0] mb-4 relative z-10">
                                 Görevleri tamamla, seviye atla ve özel indirimleri kap!
                             </p>

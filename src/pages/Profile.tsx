@@ -152,14 +152,14 @@ const Profile = () => {
                             <div className="flex justify-between items-end mb-2">
                                 <div>
                                     <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Mevcut XP</p>
-                                    <p className="text-xl font-black text-white">8,450</p>
+                                    <p className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">8,450</p>
                                 </div>
                                 <div className="text-right">
                                     <p className="text-[11px] font-bold text-[#A9B2D0] uppercase tracking-wider">Sonraki Seviye</p>
                                     <p className="text-sm font-bold text-[#4D7CFF]">10,000 XP</p>
                                 </div>
                             </div>
-                            <div className="w-full bg-[#11182E] h-2.5 rounded-full overflow-hidden">
+                            <div className="w-full bg-white/5 h-2.5 rounded-full overflow-hidden">
                                 <div className="bg-gradient-to-r from-[#4D7CFF] to-[#00FF88] w-[84.5%] h-full rounded-full shadow-[0_0_10px_rgba(0,255,136,0.5)]"></div>
                             </div>
                         </div>
@@ -167,11 +167,11 @@ const Profile = () => {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="bg-white/5 rounded-xl p-3 border border-white/5">
                                 <p className="text-[10px] text-[#A9B2D0] uppercase font-bold tracking-wider mb-1">İşlem Hacmi</p>
-                                <p className="text-lg font-bold text-white">₺12.4K</p>
+                                <p className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">₺12.4K</p>
                             </div>
                             <div className="bg-white/5 rounded-xl p-3 border border-white/5">
                                 <p className="text-[10px] text-[#A9B2D0] uppercase font-bold tracking-wider mb-1">Başarılı İşlem</p>
-                                <p className="text-lg font-bold text-white">142</p>
+                                <p className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">142</p>
                             </div>
                         </div>
                     </GlassCard>
@@ -210,7 +210,7 @@ const Profile = () => {
                                             type="text"
                                             value={fullName}
                                             onChange={(e) => setFullName(e.target.value)}
-                                            className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
                                             placeholder="İsim Soyisim"
                                         />
                                     </div>
@@ -220,7 +220,7 @@ const Profile = () => {
                                             <select
                                                 value={city}
                                                 onChange={(e) => setCity(e.target.value)}
-                                                className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all appearance-none cursor-pointer"
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all appearance-none cursor-pointer"
                                             >
                                                 <option value="">İl Seçin</option>
                                                 {getCities().map(c => <option key={c} value={c}>{c}</option>)}
@@ -234,7 +234,7 @@ const Profile = () => {
                                             type="text"
                                             value={phone}
                                             onChange={(e) => setPhone(e.target.value)}
-                                            className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
                                             placeholder="+90 555 123 4567"
                                         />
                                     </div>
@@ -244,7 +244,7 @@ const Profile = () => {
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full bg-[#11182E]/80 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] outline-none transition-all"
                                             placeholder="ornek@domain.com"
                                         />
                                     </div>
@@ -260,7 +260,7 @@ const Profile = () => {
                         <div className="flex flex-col gap-6">
                             <GlassCard className="p-6">
                                 <div className="flex justify-between items-center mb-6">
-                                    <h3 className="font-bold text-lg text-white flex items-center gap-2">
+                                    <h3 className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 flex items-center gap-2">
                                         <Settings className="text-[#4D7CFF]" size={20} /> Hesap Bilgileri
                                     </h3>
                                     <button onClick={() => setIsEditing(true)} className="text-xs font-bold text-[#4D7CFF] hover:text-white transition-colors uppercase tracking-wider">Düzenle</button>
@@ -279,9 +279,9 @@ const Profile = () => {
                                     
                                     <div className="border-b border-white/5 pb-4">
                                         <p className="text-[10px] text-[#A9B2D0] font-bold uppercase tracking-widest mb-1">Yaşadığı Şehir</p>
-                                        <p className="text-sm font-medium text-white flex items-center gap-1">
+                                        <h2 className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 flex items-center gap-2">
                                             <MapPin size={14} className="text-[#00FF88]" /> {city || profile?.location || 'Belirtilmemiş'}
-                                        </p>
+                                        </h2>
                                     </div>
 
                                     <div>
@@ -296,7 +296,7 @@ const Profile = () => {
                             </GlassCard>
                             <GlassCard className="p-6">
                                 <div className="flex justify-between items-center mb-6">
-                                    <h3 className="font-bold text-lg text-white flex items-center gap-2">
+                                    <h3 className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 flex items-center gap-2">
                                         <History className="text-[#4D7CFF]" size={20} /> Son İşlemler
                                     </h3>
                                     <button className="text-xs font-bold text-[#4D7CFF] hover:text-white transition-colors uppercase tracking-wider">Tümü</button>
