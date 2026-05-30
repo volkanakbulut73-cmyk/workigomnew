@@ -78,12 +78,13 @@ const Home = () => {
             
             {/* Animated Background Orbs */}
             <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-[#070B1F]">
-                <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[#4D7CFF] rounded-full mix-blend-screen filter blur-[150px] opacity-10 animate-pulseSlow"></div>
-                <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#7A5CFF] rounded-full mix-blend-screen filter blur-[150px] opacity-10 animate-pulseSlow" style={{ animationDelay: '2s' }}></div>
+                <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-[#4D7CFF] rounded-full filter blur-[150px] opacity-30 animate-pulseSlow"></div>
+                <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#7A5CFF] rounded-full filter blur-[150px] opacity-30 animate-pulseSlow" style={{ animationDelay: '2s' }}></div>
+                <div className="absolute top-[40%] left-[40%] w-[30%] h-[30%] bg-[#00FF88] rounded-full filter blur-[120px] opacity-20 animate-pulseSlow" style={{ animationDelay: '4s' }}></div>
             </div>
 
             {/* HERO CAROUSEL */}
-            <section className="relative w-full rounded-3xl overflow-hidden glass shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col justify-center min-h-[220px] md:min-h-[280px] group border-none">
+            <section className="relative w-full rounded-3xl overflow-hidden glass shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col justify-center min-h-[220px] md:min-h-[280px] group border border-white/10">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={currentSlide}
@@ -91,7 +92,7 @@ const Home = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.8, ease: "easeOut" }}
-                        className={`absolute inset-0 w-full h-full bg-gradient-to-br ${webBanners[currentSlide].color} opacity-20`}
+                        className={`absolute inset-0 w-full h-full bg-gradient-to-br ${webBanners[currentSlide].color} opacity-40`}
                     />
                 </AnimatePresence>
 
