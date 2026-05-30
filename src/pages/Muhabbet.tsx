@@ -1,9 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { Send, Users, Bell, Image as ImageIcon, X, Mic, Square, Hash, Ban, SmilePlus, Crown, ShieldCheck, Gamepad2, ChevronDown } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useNotifications } from '../hooks/useNotifications';
+import { Send, Users, Image as ImageIcon, X, Mic, Square, Hash, SmilePlus, Crown, ShieldCheck, Gamepad2, ChevronDown } from 'lucide-react';
 import Avatar from '../components/ui/Avatar';
 import Badge from '../components/ui/Badge';
 import GlassCard from '../components/ui/GlassCard';
@@ -40,7 +38,6 @@ const GLOBAL_ROOM: ChatRoom = { id: 'public-chat', name: 'Global Chat', type: 'p
 
 const Muhabbet = () => {
     const { profile, user } = useAuth();
-    const { unreadCount } = useNotifications();
     const [newMessage, setNewMessage] = useState('');
 
     const [activeRoom, setActiveRoom] = useState<ChatRoom>(GLOBAL_ROOM);
@@ -63,17 +60,6 @@ const Muhabbet = () => {
         };
         fetchBlocks();
     }, [user]);
-
-    const blockUser = async (userId: string) => {
-        if (!user) return;
-        blockedUsersRef.current.add(userId);
-        await supabase.from('user_blocks').insert({ blocker_id: user.id, blocked_id: userId });
-        
-        setJoinedRooms((prev) => prev.filter((r) => r.id !== userId));
-        if (activeRoom.id === userId) {
-            setActiveRoom(GLOBAL_ROOM);
-        }
-    };
 
     const closeRoom = (userId: string) => {
         setJoinedRooms((prev) => prev.filter((r) => r.id !== userId));

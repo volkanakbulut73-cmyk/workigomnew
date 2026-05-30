@@ -1,8 +1,8 @@
-import { Search, MapPin, SlidersHorizontal, Star, Plus, RefreshCw, AlertCircle, X, ChevronLeft, ChevronDown, Info, LayoutGrid, List } from 'lucide-react';
+import { Search, MapPin, SlidersHorizontal, Star, Plus, X, ChevronDown, Info, LayoutGrid, List } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SwapService } from '../lib/services';
-import { useAuth } from '../context/AuthContext';
+
 import type { SwapListing } from '../types';
 import { MARKET_CITIES, getMarketDistricts } from '../data/marketLocations';
 import type { MarketCity } from '../data/marketLocations';
@@ -16,12 +16,10 @@ const CATEGORIES = ['Tümü', 'Elektronik', 'Gıda', 'Eşya'];
 const LOCATIONS = ['Tüm Konumlar', ...MARKET_CITIES];
 
 const Market = () => {
-    const { user } = useAuth();
     const navigate = useNavigate();
     const [activeFilter, setActiveFilter] = useState('Tümü');
     const [listings, setListings] = useState<SwapListing[]>([]);
     const [loading, setLoading] = useState(true);
-    const [renewingId, setRenewingId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterOpen, setFilterOpen] = useState(false);
     const [selectedLocation, setSelectedLocation] = useState('Tüm Konumlar');
@@ -68,20 +66,6 @@ const Market = () => {
         if (item.status === 'expired') return true;
         if (!item.expiry_date) return false;
         return new Date(item.expiry_date) < new Date();
-    };
-
-    const handleRenew = async (e: React.MouseEvent, id: string) => {
-        e.preventDefault();
-        e.stopPropagation();
-        try {
-            setRenewingId(id);
-            await SwapService.renewListing(id);
-            await fetchListings();
-        } catch (err) {
-            console.error("Renew error:", err);
-        } finally {
-            setRenewingId(null);
-        }
     };
 
     const displayListings = listings.filter(item => {
@@ -378,7 +362,6 @@ const Market = () => {
                     </div>
                 ) : displayListings.map((item) => {
                     const mainPhoto = item.photo_url ? item.photo_url.split(',')[0] : null;
-                    const itemIsExpired = isExpired(item);
 
                     if (viewMode === 'list') {
                         // LIST VIEW

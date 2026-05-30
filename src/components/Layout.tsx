@@ -1,7 +1,7 @@
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom';
 import { Home, Receipt, Store, MessageSquare, User, Plus, Bell, LogOut, MessageCircle, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getSupporterBadge, getMockTransactionCount } from '../utils/badges';
+
 import { useNotifications } from '../hooks/useNotifications';
 
 const Layout = () => {
