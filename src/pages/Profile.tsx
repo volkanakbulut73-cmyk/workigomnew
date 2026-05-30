@@ -261,6 +261,42 @@ const Profile = () => {
                             <GlassCard className="p-6">
                                 <div className="flex justify-between items-center mb-6">
                                     <h3 className="font-bold text-lg text-white flex items-center gap-2">
+                                        <Settings className="text-[#4D7CFF]" size={20} /> Hesap Bilgileri
+                                    </h3>
+                                    <button onClick={() => setIsEditing(true)} className="text-xs font-bold text-[#4D7CFF] hover:text-white transition-colors uppercase tracking-wider">Düzenle</button>
+                                </div>
+                                <div className="space-y-4">
+                                    <div className="flex flex-col md:flex-row justify-between gap-4 border-b border-white/5 pb-4">
+                                        <div className="flex-1">
+                                            <p className="text-[10px] text-[#A9B2D0] font-bold uppercase tracking-widest mb-1">E-Posta Adresi</p>
+                                            <p className="text-sm font-medium text-white">{email || 'Belirtilmemiş'}</p>
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="text-[10px] text-[#A9B2D0] font-bold uppercase tracking-widest mb-1">Telefon Numarası</p>
+                                            <p className="text-sm font-medium text-white">{phone || 'Belirtilmemiş'}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="border-b border-white/5 pb-4">
+                                        <p className="text-[10px] text-[#A9B2D0] font-bold uppercase tracking-widest mb-1">Yaşadığı Şehir</p>
+                                        <p className="text-sm font-medium text-white flex items-center gap-1">
+                                            <MapPin size={14} className="text-[#00FF88]" /> {city || profile?.location || 'Belirtilmemiş'}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[10px] text-[#A9B2D0] font-bold uppercase tracking-widest mb-2">Ödeme Alınacak IBAN</p>
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex-1 bg-[#070B1F] border border-white/10 rounded-xl px-4 py-3 flex items-center">
+                                                <span className="text-sm font-mono text-white truncate">TR76 3000 1234 5678 9012 345</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </GlassCard>
+                            <GlassCard className="p-6">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h3 className="font-bold text-lg text-white flex items-center gap-2">
                                         <History className="text-[#4D7CFF]" size={20} /> Son İşlemler
                                     </h3>
                                     <button className="text-xs font-bold text-[#4D7CFF] hover:text-white transition-colors uppercase tracking-wider">Tümü</button>
