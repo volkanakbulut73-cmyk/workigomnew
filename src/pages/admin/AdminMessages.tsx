@@ -262,7 +262,7 @@ const AdminMessages: React.FC = () => {
                       <ChevronDown size={12} className="text-[#baccb0]/30" />
                     </div>
                     {showDropdown && (
-                      <div className="absolute z-50 top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-[#191c1f] border border-[#3c4b35]/30 shadow-xl">
+                      <div className="absolute z-50 top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-[#191c1f] border border-[#3c4b35]/30 shadow-[0_0_20px_rgba(77,124,255,0.2)]">
                         {filteredUsers.length === 0 ? (
                           <div className="px-4 py-6 text-center text-[#baccb0]/40 text-xs font-['Space_Grotesk']">
                             Kullanıcı bulunamadı

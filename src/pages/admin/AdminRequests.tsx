@@ -203,7 +203,7 @@ const AdminRequests: React.FC = () => {
             <p className="text-[#baccb0]/40 font-['Space_Grotesk'] text-sm uppercase text-center">Aktif döngü bulunmuyor</p>
           </div>
         ) : (
-          <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 overflow-hidden shadow-xl">
+          <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 overflow-hidden shadow-[0_0_20px_rgba(77,124,255,0.2)]">
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-[#3c4b35]/20 bg-black/20">
@@ -267,7 +267,7 @@ const AdminRequests: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="relative bg-[#1d2023]/30 backdrop-blur-xl border border-[#3c4b35]/10 overflow-hidden shadow-2xl">
+          <div className="relative bg-[#1d2023]/30 backdrop-blur-xl border border-[#3c4b35]/10 overflow-hidden shadow-[0_0_25px_rgba(77,124,255,0.3)]">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left border-collapse">
                 <thead>

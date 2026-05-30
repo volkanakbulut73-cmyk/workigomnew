@@ -41,8 +41,8 @@ const Login = () => {
     };
 
     return (
-        <div className="bg-[#0a0b1e] font-sans text-slate-100 min-h-screen flex flex-col items-center justify-center p-0 m-0">
-            <div className="relative flex h-full min-h-screen w-full max-w-[430px] flex-col bg-[#0a0b1e] overflow-x-hidden shadow-2xl">
+        <div className="bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900 via-[#070B1F] to-black font-sans text-slate-100 min-h-screen flex flex-col items-center justify-center p-0 m-0">
+            <div className="relative flex h-full min-h-screen w-full max-w-[430px] flex-col bg-white/5 backdrop-blur-md border border-white/10 overflow-x-hidden shadow-[0_0_25px_rgba(77,124,255,0.3)]">
 
                 {/* Header Image Area */}
                 <div className="relative w-full h-[35vh] flex flex-col items-center justify-center pt-8">
@@ -60,7 +60,7 @@ const Login = () => {
                 </div>
 
                 <div className="px-8 text-center -mt-6 z-30 flex flex-col items-center">
-                    <img src="/logo.png" alt="Workigom Logo" className="w-24 h-24 rounded-2xl mb-2 object-cover shadow-lg border border-white/20" />
+                    <img src="/logo.png" alt="Workigom Logo" className="w-24 h-24 rounded-2xl mb-2 object-cover shadow-[0_0_15px_rgba(77,124,255,0.15)] border border-white/20" />
                     <h1 className="text-white tracking-tight text-4xl font-bold leading-tight drop-shadow-md">Workigom</h1>
                     <p className="text-[#39ff14]/80 text-sm font-medium uppercase tracking-[0.2em] mt-2 drop-shadow-sm">Siber P2P Platformu</p>
                 </div>
@@ -72,7 +72,7 @@ const Login = () => {
                             {error || stateError}
                         </div>
                     )}
-                    <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 shadow-2xl relative z-20">
+                    <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 shadow-[0_0_25px_rgba(77,124,255,0.3)] relative z-20">
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <label className="flex flex-col gap-2">
                                 <span className="text-slate-300 text-sm font-medium ml-1">E-posta</span>
@@ -84,7 +84,7 @@ const Login = () => {
                                         autoComplete="username"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
-                                        className="w-full bg-slate-900/50 border border-[#39ff14]/20 rounded-xl h-14 pl-12 pr-4 text-white placeholder:text-slate-600 focus:ring-1 focus:ring-[#39ff14] focus:border-[#39ff14] outline-none transition-all"
+                                        className="w-full bg-white/5 backdrop-blur-md border border-white/10 rounded-xl h-14 pl-12 pr-4 text-white placeholder:text-slate-600 focus:ring-1 focus:ring-[#39ff14] focus:border-[#39ff14] outline-none transition-all"
                                         placeholder="ad@siber.com"
                                     />
                                 </div>
@@ -100,7 +100,7 @@ const Login = () => {
                                         autoComplete="current-password"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
-                                        className="w-full bg-slate-900/50 border border-[#39ff14]/20 rounded-xl h-14 pl-12 pr-12 text-white placeholder:text-slate-600 focus:ring-1 focus:ring-[#39ff14] focus:border-[#39ff14] outline-none transition-all"
+                                        className="w-full bg-white/5 backdrop-blur-md border border-white/10 rounded-xl h-14 pl-12 pr-12 text-white placeholder:text-slate-600 focus:ring-1 focus:ring-[#39ff14] focus:border-[#39ff14] outline-none transition-all"
                                         placeholder="••••••••"
                                     />
                                     <button

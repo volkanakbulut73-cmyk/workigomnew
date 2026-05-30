@@ -209,7 +209,7 @@ const AdminMarket: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 shadow-2xl">
+          <div className="bg-[#1d2023]/60 backdrop-blur-xl border border-[#3c4b35]/20 shadow-[0_0_25px_rgba(77,124,255,0.3)]">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -286,7 +286,7 @@ const AdminMarket: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="relative bg-[#1d2023]/30 backdrop-blur-xl border border-[#3c4b35]/10 overflow-hidden shadow-2xl">
+          <div className="relative bg-[#1d2023]/30 backdrop-blur-xl border border-[#3c4b35]/10 overflow-hidden shadow-[0_0_25px_rgba(77,124,255,0.3)]">
             {/* Table Glitch Line */}
             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#39ff14]/20 to-transparent"></div>
             

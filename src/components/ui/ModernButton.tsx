@@ -26,7 +26,7 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
       case 'primary':
         return 'bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] text-white shadow-[0_4px_15px_rgba(77,124,255,0.4)] hover:shadow-[0_6px_20px_rgba(77,124,255,0.6)] hover:-translate-y-0.5 hover:from-[#5b86ff] hover:to-[#8a6eff] border-none';
       case 'secondary':
-        return 'bg-white/10 text-white hover:bg-white/20 border border-white/5 backdrop-blur-md shadow-lg';
+        return 'bg-white/10 text-white hover:bg-white/20 border border-white/5 backdrop-blur-md shadow-[0_0_15px_rgba(77,124,255,0.15)]';
       case 'accent':
         return 'bg-[#00FF88]/10 text-[#00FF88] border border-[#00FF88]/30 hover:bg-[#00FF88]/20 hover:shadow-[0_0_15px_rgba(0,255,136,0.3)]';
       case 'danger':

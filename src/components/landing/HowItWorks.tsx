@@ -66,7 +66,7 @@ export const HowItWorks: React.FC = () => {
                             whileHover={{ scale: 1.02, x: 5 }}
                             className="relative flex gap-6 items-center group cursor-pointer"
                         >
-                            <div className={`z-10 flex size-[4.5rem] shrink-0 items-center justify-center rounded-2xl font-black text-2xl shadow-xl transition-all duration-300 group-hover:shadow-2xl group-hover:-rotate-3 ${step.color}`}>
+                            <div className={`z-10 flex size-[4.5rem] shrink-0 items-center justify-center rounded-2xl font-black text-2xl shadow-[0_0_20px_rgba(77,124,255,0.2)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(77,124,255,0.3)] group-hover:-rotate-3 ${step.color}`}>
                                 {step.number}
                             </div>
                             <div className="bg-white dark:bg-[#102216] border border-slate-100 dark:border-slate-800 p-6 rounded-3xl shadow-sm group-hover:shadow-md transition-shadow flex-1">

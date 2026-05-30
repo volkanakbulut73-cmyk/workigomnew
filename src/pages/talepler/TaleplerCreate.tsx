@@ -58,7 +58,7 @@ const TaleplerCreate = () => {
     };
 
     return (
-        <div className="w-full min-h-screen bg-[#0a0b1e] flex flex-col items-center p-4 md:p-8 animate-in fade-in duration-700 overflow-y-auto">
+        <div className="w-full min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900 via-[#070B1F] to-black flex flex-col items-center p-4 md:p-8 animate-in fade-in duration-700 overflow-y-auto">
             <style>{`
                 .glass-card {
                     background: rgba(22, 23, 45, 0.7);
@@ -104,7 +104,7 @@ const TaleplerCreate = () => {
                                 alt=""
                             />
                         ))}
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1c2541] ring-4 ring-[#0a0b1e] text-[10px] font-bold text-[#39ff14]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 backdrop-blur-md border border-white/10 ring-4 ring-[#0a0b1e] text-[10px] font-bold text-[#39ff14]">
                             +12
                         </div>
                     </div>
@@ -209,9 +209,9 @@ const TaleplerCreate = () => {
                                             onChange={(e) => { setCity(e.target.value); setDistrict(''); }}
                                             className="w-full custom-input-bg border border-white/5 rounded-2xl py-4 px-5 text-sm font-bold text-white appearance-none focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all cursor-pointer"
                                         >
-                                            <option value="" className="bg-[#0a0b1e]">İl Seçin</option>
+                                            <option value="" className="bg-white/5 backdrop-blur-md border border-white/10">İl Seçin</option>
                                             {getCities().map(c => (
-                                                <option key={c} value={c} className="bg-[#0a0b1e]">{c}</option>
+                                                <option key={c} value={c} className="bg-white/5 backdrop-blur-md border border-white/10">{c}</option>
                                             ))}
                                         </select>
                                         <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[#39ff14]/50 pointer-events-none">▾</div>
@@ -223,9 +223,9 @@ const TaleplerCreate = () => {
                                             disabled={!city}
                                             className="w-full custom-input-bg border border-white/5 rounded-2xl py-4 px-5 text-sm font-bold text-white appearance-none focus:outline-none focus:ring-2 focus:ring-[#39ff14]/30 focus:border-[#39ff14]/30 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                         >
-                                            <option value="" className="bg-[#0a0b1e]">İlçe Seçin</option>
+                                            <option value="" className="bg-white/5 backdrop-blur-md border border-white/10">İlçe Seçin</option>
                                             {city && getDistricts(city).map(d => (
-                                                <option key={d} value={d} className="bg-[#0a0b1e]">{d}</option>
+                                                <option key={d} value={d} className="bg-white/5 backdrop-blur-md border border-white/10">{d}</option>
                                             ))}
                                         </select>
                                         <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[#39ff14]/50 pointer-events-none">▾</div>
@@ -249,7 +249,7 @@ const TaleplerCreate = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full py-5 rounded-2xl bg-[#52796F] hover:bg-[#39ff14] text-white hover:text-[#0a0b1e] font-black text-base md:text-lg transition-all active:scale-[0.98] shadow-lg hover:shadow-[0_10px_30px_rgba(57,255,20,0.3)] flex items-center justify-center gap-3 disabled:opacity-50"
+                                className="w-full py-5 rounded-2xl bg-[#52796F] hover:bg-[#39ff14] text-white hover:text-[#0a0b1e] font-black text-base md:text-lg transition-all active:scale-[0.98] shadow-[0_0_15px_rgba(77,124,255,0.15)] hover:shadow-[0_10px_30px_rgba(57,255,20,0.3)] flex items-center justify-center gap-3 disabled:opacity-50"
                             >
                                 {loading ? 'Oluşturuluyor...' : (
                                     <>
@@ -265,7 +265,7 @@ const TaleplerCreate = () => {
                     <div className="lg:col-span-5 flex flex-col gap-6">
                         {/* Featured Info Card */}
                         <div className="bg-[#1C2541]/40 rounded-[32px] p-8 md:p-10 border border-white/5 flex flex-col items-center text-center group hover:border-[#39ff14]/20 transition-all duration-500 min-h-[300px] justify-center">
-                            <div className="w-20 h-20 rounded-full bg-[#1c2541] border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-8 shadow-md group-hover:scale-110 transition-transform">
+                            <div className="w-20 h-20 rounded-full bg-white/5 backdrop-blur-md border border-white/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-8 shadow-md group-hover:scale-110 transition-transform">
                                 <Heart size={40} className="fill-current" />
                             </div>
                             <h4 className="text-white font-black text-2xl mb-4 tracking-tight">Birlikten Kuvvet Doğar</h4>

@@ -7,7 +7,7 @@ const PrivateRoute = () => {
 
     if (isLoading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-gray-900">
+            <div className="flex h-screen items-center justify-center bg-white/5 backdrop-blur-md border border-white/10">
                 <div className="relative">
                     <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary-500"></div>
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -20,8 +20,8 @@ const PrivateRoute = () => {
 
     if (authError && user) {
         return (
-            <div className="flex h-screen items-center justify-center bg-gray-900 p-4">
-                <div className="max-w-md w-full bg-gray-800 rounded-2xl p-8 border border-gray-700 text-center shadow-2xl">
+            <div className="flex h-screen items-center justify-center bg-white/5 backdrop-blur-md border border-white/10 p-4">
+                <div className="max-w-md w-full bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 border border-gray-700 text-center shadow-[0_0_25px_rgba(77,124,255,0.3)]">
                     <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                         <span className="text-2xl">⚠️</span>
                     </div>

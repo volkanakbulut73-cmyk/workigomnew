@@ -110,7 +110,7 @@ const Market = () => {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="İlan, kullanıcı veya ID ara..."
-                        className="w-full bg-[#11182E]/80 border border-white/10 rounded-2xl py-3.5 pl-11 pr-10 text-sm text-white placeholder:text-[#A9B2D0]/50 focus:outline-none focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] transition-all shadow-[0_0_15px_rgba(0,0,0,0.2)]"
+                        className="w-full bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl py-3.5 pl-11 pr-10 text-sm text-white placeholder:text-[#A9B2D0]/50 focus:outline-none focus:border-[#4D7CFF] focus:ring-1 focus:ring-[#4D7CFF] transition-all shadow-[0_0_15px_rgba(0,0,0,0.2)]"
                     />
                     {searchQuery && (
                         <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A9B2D0] hover:text-white transition-colors p-1 bg-white/5 rounded-full">
@@ -123,7 +123,7 @@ const Market = () => {
                 <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 no-scrollbar">
                     
                     {/* View Toggle */}
-                    <div className="hidden md:flex items-center bg-[#11182E]/80 border border-white/10 rounded-xl p-1 shrink-0">
+                    <div className="hidden md:flex items-center bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-1 shrink-0">
                         <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-[#4D7CFF] text-white shadow-md' : 'text-[#A9B2D0] hover:text-white hover:bg-white/5'}`}>
                             <LayoutGrid size={16} />
                         </button>
@@ -136,7 +136,7 @@ const Market = () => {
                         onClick={() => setFilterOpen(!filterOpen)}
                         className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all shrink-0 ${filterOpen || activeFilter !== 'Tümü'
                             ? 'bg-[#4D7CFF]/10 border-[#4D7CFF]/30 text-[#4D7CFF]'
-                            : 'bg-[#11182E]/80 border-white/10 text-[#A9B2D0] hover:text-white hover:border-white/30'
+                            : 'bg-white/5 backdrop-blur-md border border-white/10 text-[#A9B2D0] hover:text-white hover:border-white/30'
                         }`}
                     >
                         <SlidersHorizontal size={16} />
@@ -153,7 +153,7 @@ const Market = () => {
                                 onClick={() => { setLocationOpen(!locationOpen); setDistrictOpen(false); }}
                                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all ${selectedLocation !== 'Tüm Konumlar'
                                     ? 'bg-[#00FF88]/10 border-[#00FF88]/30 text-[#00FF88]'
-                                    : 'bg-[#11182E]/80 border-white/10 text-[#A9B2D0] hover:text-white hover:border-white/30'
+                                    : 'bg-white/5 backdrop-blur-md border border-white/10 text-[#A9B2D0] hover:text-white hover:border-white/30'
                                 }`}
                             >
                                 <MapPin size={16} />
@@ -169,7 +169,7 @@ const Market = () => {
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
-                                        className="absolute top-full left-0 mt-2 w-56 glass border border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden"
+                                        className="absolute top-full left-0 mt-2 w-56 glass border border-white/10 rounded-2xl shadow-[0_0_25px_rgba(77,124,255,0.3)] z-50 overflow-hidden"
                                     >
                                         <div className="px-4 py-3 border-b border-white/10 bg-black/20">
                                             <span className="text-[10px] text-[#A9B2D0] uppercase tracking-widest font-bold">Şehir Seçin</span>
@@ -204,7 +204,7 @@ const Market = () => {
                                     onClick={() => { setDistrictOpen(!districtOpen); setLocationOpen(false); }}
                                     className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all ${selectedDistrict !== 'Tüm İlçeler'
                                         ? 'bg-[#00FF88]/10 border-[#00FF88]/30 text-[#00FF88]'
-                                        : 'bg-[#11182E]/80 border-white/10 text-[#A9B2D0] hover:text-white hover:border-white/30'
+                                        : 'bg-white/5 backdrop-blur-md border border-white/10 text-[#A9B2D0] hover:text-white hover:border-white/30'
                                     }`}
                                 >
                                     <span className="text-sm font-bold truncate max-w-[100px]">
@@ -219,7 +219,7 @@ const Market = () => {
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 10 }}
-                                            className="absolute top-full right-0 mt-2 w-56 glass border border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden"
+                                            className="absolute top-full right-0 mt-2 w-56 glass border border-white/10 rounded-2xl shadow-[0_0_25px_rgba(77,124,255,0.3)] z-50 overflow-hidden"
                                         >
                                             <div className="px-4 py-3 border-b border-white/10 bg-black/20">
                                                 <span className="text-[10px] text-[#A9B2D0] uppercase tracking-widest font-bold">İlçe Seçin</span>
@@ -369,7 +369,7 @@ const Market = () => {
                             <GlassCard key={item.id} hoverEffect className="p-4 flex flex-col sm:flex-row gap-4 relative overflow-hidden group">
                                 <Link to={`/app/market/${item.id}`} className="absolute inset-0 z-0"></Link>
                                 
-                                <div className={`relative w-full sm:w-48 h-32 rounded-xl overflow-hidden shrink-0 ${mainPhoto ? '' : 'bg-[#11182E]'}`}>
+                                <div className={`relative w-full sm:w-48 h-32 rounded-xl overflow-hidden shrink-0 ${mainPhoto ? '' : 'bg-white/5 backdrop-blur-md border border-white/10'}`}>
                                     {mainPhoto ? (
                                         <img src={mainPhoto} alt={item.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                     ) : (
@@ -417,7 +417,7 @@ const Market = () => {
                         <GlassCard key={item.id} hoverEffect className="p-0 flex flex-col relative overflow-hidden group h-full border-transparent hover:border-[#4D7CFF]/30">
                             <Link to={`/app/market/${item.id}`} className="absolute inset-0 z-0"></Link>
                             
-                            <div className={`relative aspect-[4/3] w-full overflow-hidden ${mainPhoto ? '' : 'bg-[#11182E]'}`}>
+                            <div className={`relative aspect-[4/3] w-full overflow-hidden ${mainPhoto ? '' : 'bg-white/5 backdrop-blur-md border border-white/10'}`}>
                                 {mainPhoto ? (
                                     <img src={mainPhoto} alt={item.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                 ) : (

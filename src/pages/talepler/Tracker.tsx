@@ -195,7 +195,7 @@ const Tracker = () => {
 
     const renderActionCard = () => {
         return (
-            <div className="mt-4 max-w-sm glass-panel rounded-xl p-4 border-l-4 border-l-[#00e5ff] shadow-lg">
+            <div className="mt-4 max-w-sm glass-panel rounded-xl p-4 border-l-4 border-l-[#00e5ff] shadow-[0_0_15px_rgba(77,124,255,0.15)]">
                 <div className="mb-3">
                     <h4 className="text-[10px] text-[#00e5ff]/80 uppercase tracking-widest font-bold mb-2">Alıcı Bilgisi</h4>
                     <div className="flex items-center gap-3">
@@ -446,7 +446,7 @@ const Tracker = () => {
                                             </div>
                                         </div>
                                     ) : isCompleted ? (
-                                        <div className="w-10 h-10 rounded-full bg-slate-900 border-2 border-indigo-500/50 flex items-center justify-center text-indigo-400 z-10 shrink-0 shadow-sm">
+                                        <div className="w-10 h-10 rounded-full bg-white/5 backdrop-blur-md border border-white/10 border-2 border-indigo-500/50 flex items-center justify-center text-indigo-400 z-10 shrink-0 shadow-sm">
                                             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                             </svg>

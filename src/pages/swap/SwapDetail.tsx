@@ -106,8 +106,8 @@ const SwapDetail = () => {
                 <h2 className="text-xl font-bold text-white tracking-wide">İlan Detayı</h2>
             </div>
 
-            <div className="bg-[#16172d] border border-white/5 rounded-3xl overflow-hidden shadow-xl shrink-0">
-                <div className="relative h-64 lg:h-96 w-full bg-[#0a0b1e] flex items-center justify-center overflow-hidden border-b border-white/5">
+            <div className="bg-[#16172d] border border-white/5 rounded-3xl overflow-hidden shadow-[0_0_20px_rgba(77,124,255,0.2)] shrink-0">
+                <div className="relative h-64 lg:h-96 w-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center overflow-hidden border-b border-white/5">
                     {mainPhoto ? (
                         <img src={mainPhoto} alt={listing.title} className="w-full h-full object-contain" />
                     ) : (
@@ -115,14 +115,14 @@ const SwapDetail = () => {
                             <span className="text-6xl text-white/10 font-black">{listing.title[0]}</span>
                         </div>
                     )}
-                    <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-1.5 shadow-lg">
+                    <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-1.5 shadow-[0_0_15px_rgba(77,124,255,0.15)]">
                         <Star size={14} className="text-yellow-400 fill-yellow-400" />
                         <span className="text-white font-bold text-sm">{sellerInfo?.rating || '5.0'}</span>
                     </div>
                 </div>
 
                 {photoUrls.length > 1 && (
-                    <div className="flex gap-2 p-4 overflow-x-auto no-scrollbar bg-[#0a0b1e]/50 border-b border-white/5">
+                    <div className="flex gap-2 p-4 overflow-x-auto no-scrollbar bg-white/5 backdrop-blur-md border border-white/10 border-b border-white/5">
                         {photoUrls.map((url, idx) => (
                             <button
                                 key={idx}
@@ -175,7 +175,7 @@ const SwapDetail = () => {
                         </p>
                     </div>
 
-                    <div className="flex items-center justify-between gap-4 bg-[#0a0b1e] p-5 rounded-2xl border border-white/5 flex-wrap shadow-lg">
+                    <div className="flex items-center justify-between gap-4 bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl border border-white/5 flex-wrap shadow-[0_0_15px_rgba(77,124,255,0.15)]">
                         <div className="flex items-center gap-4">
                             <div className="w-14 h-14 rounded-full border border-[#39ff14]/30 overflow-hidden shrink-0">
                                 <img src={sellerAvatar} alt={sellerName} className="w-full h-full object-cover" />

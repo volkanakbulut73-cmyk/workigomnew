@@ -440,7 +440,7 @@ const Muhabbet = () => {
         <div className="flex flex-1 w-full flex-col bg-[#070B1F] overflow-hidden animate-in fade-in duration-500">
             {lightboxImage && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in" onClick={() => setLightboxImage(null)}>
-                    <img src={lightboxImage} alt="Ephemeral" className="max-h-[90vh] max-w-full rounded-2xl shadow-2xl" />
+                    <img src={lightboxImage} alt="Ephemeral" className="max-h-[90vh] max-w-full rounded-2xl shadow-[0_0_25px_rgba(77,124,255,0.3)]" />
                     <button className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-all backdrop-blur-md">
                         <X size={24} />
                     </button>
@@ -448,7 +448,7 @@ const Muhabbet = () => {
             )}
 
             {/* Header */}
-            <header className="flex h-[75px] w-full items-center justify-between border-b border-white/5 bg-[#11182E]/80 px-6 backdrop-blur-xl shrink-0 z-20">
+            <header className="flex h-[75px] w-full items-center justify-between border-b border-white/5 bg-white/5 backdrop-blur-md border border-white/10 px-6 backdrop-blur-xl shrink-0 z-20">
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-3">
                         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#4D7CFF]/20 to-[#7A5CFF]/20 border border-white/10 text-[#4D7CFF] shadow-[0_0_15px_rgba(77,124,255,0.15)]">
@@ -480,7 +480,7 @@ const Muhabbet = () => {
                             }`}
                         >
                             {joinedRooms.map(room => (
-                                <option key={room.id} value={room.id} className="bg-[#11182E]">
+                                <option key={room.id} value={room.id} className="bg-white/5 backdrop-blur-md border border-white/10">
                                     {room.name} {unreadRooms.includes(room.id) && room.id !== activeRoom.id ? ' 🔴' : ''}
                                 </option>
                             ))}
@@ -548,7 +548,7 @@ const Muhabbet = () => {
                                             </span>
                                             <span className="text-[11px] text-[#A9B2D0] font-medium">{msg.timestamp}</span>
                                         </div>
-                                        <div className={`relative mt-1 group-hover:shadow-lg transition-shadow ${isMe ? 'items-end' : 'items-start'} flex flex-col`}>
+                                        <div className={`relative mt-1 group-hover:shadow-[0_0_15px_rgba(77,124,255,0.15)] transition-shadow ${isMe ? 'items-end' : 'items-start'} flex flex-col`}>
                                             <div className={`
                                                 px-5 py-3.5 text-[15px] leading-relaxed shadow-sm border
                                                 ${isMe 
@@ -578,7 +578,7 @@ const Muhabbet = () => {
                         })}
                         {isBotTyping && (
                             <div className="flex items-start gap-4">
-                                <div className="h-12 w-12 rounded-2xl bg-[#11182E] flex items-center justify-center border border-white/10 shadow-sm"><Gamepad2 size={20} className="text-[#A9B2D0]" /></div>
+                                <div className="h-12 w-12 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center border border-white/10 shadow-sm"><Gamepad2 size={20} className="text-[#A9B2D0]" /></div>
                                 <GlassCard className="px-5 py-4 rounded-tl-none w-24">
                                     <div className="flex justify-center gap-1.5">
                                         <div className="w-2 h-2 rounded-full bg-[#4D7CFF] animate-bounce"></div>
@@ -643,7 +643,7 @@ const Muhabbet = () => {
                 </section>
 
                 {/* Sidebar Users */}
-                <aside className={`fixed inset-y-0 right-0 z-50 w-[300px] flex flex-col border-l border-white/5 bg-[#11182E]/95 backdrop-blur-2xl transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} md:relative md:translate-x-0`}>
+                <aside className={`fixed inset-y-0 right-0 z-50 w-[300px] flex flex-col border-l border-white/5 bg-white/5 backdrop-blur-md border border-white/10 backdrop-blur-2xl transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} md:relative md:translate-x-0`}>
                     <div className="p-6 border-b border-white/5">
                         <div className="flex items-center justify-between">
                             <h3 className="font-bold text-white flex items-center gap-2">

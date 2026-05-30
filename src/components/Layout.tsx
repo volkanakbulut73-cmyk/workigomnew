@@ -75,7 +75,7 @@ const Layout = () => {
                         
                         <div className="flex justify-between items-center mb-4 gap-3 relative z-10">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#4D7CFF] to-[#00FF88] p-[2px]">
-                                <div className="w-full h-full bg-[#11182E] rounded-full flex items-center justify-center">
+                                <div className="w-full h-full bg-white/5 backdrop-blur-md border border-white/10 rounded-full flex items-center justify-center">
                                     <User className="w-5 h-5 text-white/70" />
                                 </div>
                             </div>

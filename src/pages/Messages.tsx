@@ -243,10 +243,10 @@ const MessagesPage = () => {
         <div className="w-full flex gap-4 xl:gap-6 animate-in fade-in duration-500 pb-10 h-[calc(100vh-100px)]">
             {/* Left Panel: Thread List */}
             {showList && (
-                <div className="w-full lg:w-[350px] xl:w-[400px] flex flex-col bg-[#16172d] border border-white/5 rounded-3xl overflow-hidden shadow-xl shrink-0">
+                <div className="w-full lg:w-[350px] xl:w-[400px] flex flex-col bg-[#16172d] border border-white/5 rounded-3xl overflow-hidden shadow-[0_0_20px_rgba(77,124,255,0.2)] shrink-0">
                     <div className="p-5 border-b border-white/5 flex flex-col gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-slate-800 border border-white/10 rounded-xl flex items-center justify-center text-indigo-400 shadow-sm">
+                            <div className="w-10 h-10 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl flex items-center justify-center text-indigo-400 shadow-sm">
                                 <MessageSquare size={20} />
                             </div>
                             <div>
@@ -254,7 +254,7 @@ const MessagesPage = () => {
                             </div>
                         </div>
                         <div className="relative">
-                            <input type="text" placeholder="Sohbetlerde ara..." className="w-full bg-[#0a0b1e] border border-white/10 rounded-xl py-2.5 px-4 text-sm text-white placeholder:text-slate-500 focus:border-[#39ff14]/50 focus:outline-none transition-colors" />
+                            <input type="text" placeholder="Sohbetlerde ara..." className="w-full bg-white/5 backdrop-blur-md border border-white/10 rounded-xl py-2.5 px-4 text-sm text-white placeholder:text-slate-500 focus:border-[#39ff14]/50 focus:outline-none transition-colors" />
                         </div>
                     </div>
 
@@ -282,7 +282,7 @@ const MessagesPage = () => {
                                                         : 'border-transparent hover:bg-white/5'
                                                 }`}
                                             >
-                                                <div className="w-10 h-10 rounded-full bg-[#0a0b1e] border border-[#39ff14]/20 flex items-center justify-center shrink-0">
+                                                <div className="w-10 h-10 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center shrink-0">
                                                     {n.type === 'transaction'
                                                         ? <AlertTriangle size={16} className="text-yellow-400" />
                                                         : <ShieldCheck size={16} className="text-[#39ff14]" />
@@ -333,12 +333,12 @@ const MessagesPage = () => {
                                     <div key={thread.id} className="relative group mb-1">
                                         <Link
                                             to={`/app/messages/${thread.id}`}
-                                            className={`flex items-start gap-3 p-3 rounded-2xl transition-all ${isActive ? 'bg-[#0a0b1e] border border-[#39ff14]/20 shadow-[0_0_15px_rgba(57,255,20,0.05)]' : 'hover:bg-white/5 border border-transparent'}`}
+                                            className={`flex items-start gap-3 p-3 rounded-2xl transition-all ${isActive ? 'bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_0_15px_rgba(57,255,20,0.05)]' : 'hover:bg-white/5 border border-transparent'}`}
                                         >
                                             <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/10 relative">
                                                 <img src={avatar} className="w-full h-full object-cover" alt="" />
                                                 {thread.listing?.photo_url && (
-                                                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg border border-[#0a0b1e] overflow-hidden shadow-lg">
+                                                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg border border-[#0a0b1e] overflow-hidden shadow-[0_0_15px_rgba(77,124,255,0.15)]">
                                                         <img src={thread.listing.photo_url.split(',')[0]} className="w-full h-full object-cover" alt="" />
                                                     </div>
                                                 )}
@@ -370,7 +370,7 @@ const MessagesPage = () => {
 
             {/* Right Panel: Active Chat */}
             {showChat && (
-                <div className="flex-1 flex flex-col bg-[#16172d] border border-white/5 rounded-3xl overflow-hidden shadow-xl lg:flex relative">
+                <div className="flex-1 flex flex-col bg-[#16172d] border border-white/5 rounded-3xl overflow-hidden shadow-[0_0_20px_rgba(77,124,255,0.2)] lg:flex relative">
                     {!thread_id ? (
                         <div className="flex-1 flex flex-col items-center justify-center text-slate-500 gap-4 opacity-50 p-10">
                             <MessageSquare size={64} className="text-slate-600" />
@@ -379,7 +379,7 @@ const MessagesPage = () => {
                     ) : (
                         <>
                             {/* Chat Context Header */}
-                            <div className="bg-[#0a0b1e]/80 backdrop-blur-xl border-b border-white/5 flex flex-col z-10 shrink-0">
+                            <div className="bg-white/5 backdrop-blur-md border border-white/10 backdrop-blur-xl border-b border-white/5 flex flex-col z-10 shrink-0">
                                 <div className="p-3 lg:p-4 flex items-center gap-3 border-b border-white/5 relative">
                                     <button onClick={() => navigate('/app/messages')} className="lg:hidden w-8 h-8 flex items-center justify-center bg-white/5 rounded-lg text-white">
                                         <ArrowLeft size={18} />
@@ -418,7 +418,7 @@ const MessagesPage = () => {
 
                             {/* Messages List */}
                             <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 no-scrollbar bg-[#0b141a] relative">
-                                <div className="absolute inset-0 bg-[#0a0b1e]/50 backdrop-blur-[2px]"></div>
+                                <div className="absolute inset-0 bg-white/5 backdrop-blur-md border border-white/10 backdrop-blur-[2px]"></div>
                                 <div className="relative z-10 flex flex-col space-y-4">
                                 {loadingChat ? (
                                     <div className="flex justify-center p-10"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#39ff14]"></div></div>
@@ -432,7 +432,7 @@ const MessagesPage = () => {
                                                 <div className="flex flex-col max-w-[80%] lg:max-w-[70%]">
                                                     <div className={`px-4 py-2.5 text-[14px] leading-relaxed shadow-sm relative group ${isMe
                                                         ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm' 
-                                                        : 'bg-slate-800 border border-white/5 text-slate-100 rounded-2xl rounded-tl-sm' 
+                                                        : 'bg-white/5 backdrop-blur-md border border-white/10 text-slate-100 rounded-2xl rounded-tl-sm' 
                                                         }`}>
                                                         <span>{msg.content}</span>
                                                         <div className={`text-[10px] mt-1 text-right flex items-center justify-end gap-1 ${isMe ? 'text-white/60' : 'text-slate-400'}`}>
@@ -471,7 +471,7 @@ const MessagesPage = () => {
                                     <button
                                         type="submit"
                                         disabled={!newMessage.trim()}
-                                        className="w-12 h-12 shrink-0 bg-[#00a884] text-white rounded-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#00a884]/90 transition-colors shadow-lg"
+                                        className="w-12 h-12 shrink-0 bg-[#00a884] text-white rounded-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#00a884]/90 transition-colors shadow-[0_0_15px_rgba(77,124,255,0.15)]"
                                     >
                                         <Send size={20} className="-ml-0.5" />
                                     </button>

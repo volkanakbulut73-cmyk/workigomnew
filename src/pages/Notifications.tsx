@@ -106,7 +106,7 @@ const NotificationsPage = () => {
                         {notifications.map((notif) => (
                             <div key={notif.id} className={`p-4 sm:p-6 transition-colors hover:bg-white/[0.02] flex flex-col sm:flex-row gap-4 items-start ${!notif.read ? 'bg-[#39ff14]/[0.02]' : ''}`}>
                                 <div className="flex w-full gap-4">
-                                    <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center shrink-0 bg-[#0a0b1e]">
+                                    <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center shrink-0 bg-white/5 backdrop-blur-md border border-white/10">
                                         {getIcon(notif.type)}
                                     </div>
                                     <div className="flex-1 min-w-0">

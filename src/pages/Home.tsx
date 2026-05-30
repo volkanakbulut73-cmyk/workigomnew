@@ -319,7 +319,7 @@ const Home = () => {
                             <p className="text-xs text-[#A9B2D0] mb-4 relative z-10">
                                 Görevleri tamamla, seviye atla ve özel indirimleri kap!
                             </p>
-                            <div className="w-full bg-[#11182E] h-2 rounded-full mb-2 overflow-hidden relative z-10">
+                            <div className="w-full bg-white/5 backdrop-blur-md border border-white/10 h-2 rounded-full mb-2 overflow-hidden relative z-10">
                                 <div className="bg-gradient-to-r from-[#4D7CFF] to-[#7A5CFF] w-[65%] h-full rounded-full"></div>
                             </div>
                             <p className="text-[10px] font-bold text-right text-[#7A5CFF] uppercase tracking-wider relative z-10 mb-4">

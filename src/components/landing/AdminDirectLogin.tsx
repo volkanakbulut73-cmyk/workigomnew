@@ -80,7 +80,7 @@ export const AdminDirectLogin = () => {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="E-posta Adresiniz"
-                            className="w-full bg-[#0a0b1e] border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm text-white focus:outline-none focus:border-red-500/50 transition-colors placeholder:text-slate-500"
+                            className="w-full bg-white/5 backdrop-blur-md border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm text-white focus:outline-none focus:border-red-500/50 transition-colors placeholder:text-slate-500"
                         />
                     </div>
                     <div className="relative">
@@ -91,7 +91,7 @@ export const AdminDirectLogin = () => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Şifreniz"
-                            className="w-full bg-[#0a0b1e] border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm text-white focus:outline-none focus:border-red-500/50 transition-colors placeholder:text-slate-500"
+                            className="w-full bg-white/5 backdrop-blur-md border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm text-white focus:outline-none focus:border-red-500/50 transition-colors placeholder:text-slate-500"
                         />
                     </div>
                     

@@ -138,7 +138,7 @@ const SwapCreate = () => {
     return (
         <div className="w-full flex items-center justify-center animate-in fade-in duration-500">
             {/* White Modal Card */}
-            <div className="w-full max-w-2xl bg-white rounded-3xl p-6 md:p-8 shadow-xl">
+            <div className="w-full max-w-2xl bg-white rounded-3xl p-6 md:p-8 shadow-[0_0_20px_rgba(77,124,255,0.2)]">
 
                 {/* Header */}
                 <div className="flex items-center justify-between mb-8">
@@ -221,7 +221,7 @@ const SwapCreate = () => {
                                     onClick={() => setCategory(cat)}
                                     className={`flex-1 py-2.5 text-xs font-bold rounded-xl border transition-all ${
                                         category === cat
-                                            ? 'bg-[#0a0b1e] text-white border-[#0a0b1e] shadow-md'
+                                            ? 'bg-white/5 backdrop-blur-md border border-white/10 text-white border-[#0a0b1e] shadow-md'
                                             : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'
                                     }`}
                                 >
@@ -325,7 +325,7 @@ const SwapCreate = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-[#0a0b1e] hover:bg-[#16172d] text-white py-4 rounded-xl text-sm font-bold shadow-lg shadow-blue-500/10 transition-transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100"
+                            className="w-full bg-white/5 backdrop-blur-md border border-white/10 hover:bg-[#16172d] text-white py-4 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(77,124,255,0.15)] shadow-blue-500/10 transition-transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100"
                         >
                             {loading ? 'Yayınlanıyor...' : 'İlanı Yayınla'}
                         </button>

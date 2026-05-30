@@ -53,7 +53,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         rounded-full bg-gradient-to-tr from-[#4D7CFF] to-[#7A5CFF] p-[2px] 
         shadow-[0_4px_10px_rgba(0,0,0,0.2)]
       `}>
-        <div className="w-full h-full bg-[#11182E] rounded-full overflow-hidden flex items-center justify-center text-white font-bold">
+        <div className="w-full h-full bg-white/5 backdrop-blur-md border border-white/10 rounded-full overflow-hidden flex items-center justify-center text-white font-bold">
           {src ? (
             <img src={src} alt="Avatar" className="w-full h-full object-cover" />
           ) : fallback ? (

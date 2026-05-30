@@ -74,8 +74,8 @@ const Talepler = () => {
     const otherRequests = transactions.filter(t => t.seeker_id !== user?.id);
 
     return (
-        <div className="bg-[#0a0b1e] font-sans text-slate-100 min-h-screen flex flex-col">
-            <header className="sticky top-0 z-20 bg-[#0a0b1e]/90 backdrop-blur-md border-b border-[#33f20d]/10">
+        <div className="bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900 via-[#070B1F] to-black font-sans text-slate-100 min-h-screen flex flex-col">
+            <header className="sticky top-0 z-20 bg-white/5 backdrop-blur-md border border-white/10 backdrop-blur-md border-b border-[#33f20d]/10">
                 <div className="flex items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2">
                         <button onClick={() => navigate(-1)} className="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-[#33f20d] transition-colors">
@@ -83,7 +83,7 @@ const Talepler = () => {
                         </button>
                         <h2 className="text-[11px] font-bold text-[#33f20d] tracking-[0.2em] uppercase">talepler</h2>
                     </div>
-                    <Link to="/app/talepler/create" className="bg-[#33f20d] text-[#0a0b1e] w-8 h-8 md:hidden flex items-center justify-center rounded-lg shadow-lg">
+                    <Link to="/app/talepler/create" className="bg-[#33f20d] text-[#0a0b1e] w-8 h-8 md:hidden flex items-center justify-center rounded-lg shadow-[0_0_15px_rgba(77,124,255,0.15)]">
                         <Plus size={18} className="font-bold" />
                     </Link>
                 </div>

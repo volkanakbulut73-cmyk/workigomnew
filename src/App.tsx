@@ -35,7 +35,7 @@ const AppContent = () => {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0a0b1e] text-slate-500 gap-4">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900 via-[#070B1F] to-black text-slate-500 gap-4">
         <div className="w-10 h-10 border-4 border-[#39ff14]/20 border-t-[#39ff14] rounded-full animate-spin"></div>
         <span className="text-xs uppercase font-bold tracking-widest text-[#39ff14]/80">Sistem Yükleniyor...</span>
       </div>

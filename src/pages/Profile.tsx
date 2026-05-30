@@ -104,14 +104,14 @@ const Profile = () => {
                     <button 
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isUploading}
-                        className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#00FF88] text-[#070B1F] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform"
+                        className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#00FF88] text-[#070B1F] flex items-center justify-center shadow-[0_0_15px_rgba(77,124,255,0.15)] hover:scale-110 active:scale-95 transition-transform"
                     >
                         <Camera size={18} />
                     </button>
                     {profile?.avatar_url && (
                         <button 
                             onClick={handleDeleteAvatar}
-                            className="absolute bottom-2 left-2 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform opacity-0 group-hover:opacity-100"
+                            className="absolute bottom-2 left-2 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center shadow-[0_0_15px_rgba(77,124,255,0.15)] hover:scale-110 active:scale-95 transition-transform opacity-0 group-hover:opacity-100"
                         >
                             <Trash2 size={14} />
                         </button>
