@@ -60,8 +60,30 @@ const Home = () => {
 
     // Banner logic
     const webBanners = [
-        { id: 1, title: 'Yeni Nesil Paylaşım', highlight: 'Workigom Premium', desc: 'Yemek kartlarınızı toplulukla paylaşın, anında nakite çevirin ve XP kazanın.', color: 'from-[#4D7CFF] to-[#7A5CFF]' },
-        { id: 2, title: 'Sıfır Komisyon', highlight: 'Hızlı Eşleşme', desc: 'Gelişmiş algoritmamızla saniyeler içinde alıcı bulun, güvenle işlem yapın.', color: 'from-[#00FF88] to-[#4D7CFF]' },
+        {
+            id: 1,
+            title: "Sıfır Komisyon",
+            highlight: "HIZLI EŞLEŞME",
+            desc: "Gelişmiş algoritmamızla saniyeler içinde alıcı bulun, güvenle işlem yapın.",
+            desktopImage: "/banners/desktop_1.png",
+            mobileImage: "/banners/mobile_1.png"
+        },
+        {
+            id: 2,
+            title: "Premium Fırsatlar",
+            highlight: "ÖZEL İNDİRİMLER",
+            desc: "Sadece premium üyelere özel ekstra indirimlerle %40'a varan tasarruf edin.",
+            desktopImage: "/banners/desktop_2.png",
+            mobileImage: "/banners/mobile_2.png"
+        },
+        {
+            id: 3,
+            title: "Anında Nakit",
+            highlight: "GÜVENLİ İŞLEM",
+            desc: "Kart bakiyenizi saniyeler içinde banka hesabınıza aktarın.",
+            desktopImage: "/banners/desktop_3.png",
+            mobileImage: "/banners/mobile_3.png"
+        }
     ];
 
     const [currentSlide, setCurrentSlide] = useState(0);
@@ -83,8 +105,8 @@ const Home = () => {
                 <div className="absolute top-[40%] left-[40%] w-[30%] h-[30%] bg-[#00FF88] rounded-full filter blur-[120px] opacity-20 animate-pulseSlow" style={{ animationDelay: '4s' }}></div>
             </div>
 
-            {/* HERO CAROUSEL */}
-            <section className="relative w-full rounded-3xl overflow-hidden glass shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col justify-center min-h-[220px] md:min-h-[280px] group border border-white/10">
+            {/* HERO CAROUSEL / AD BANNER */}
+            <section className="relative w-full rounded-3xl overflow-hidden glass shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col justify-center min-h-[260px] md:min-h-[340px] group border border-white/10">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={currentSlide}
@@ -92,25 +114,41 @@ const Home = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.8, ease: "easeOut" }}
-                        className={`absolute inset-0 w-full h-full bg-gradient-to-br ${webBanners[currentSlide].color} opacity-40`}
-                    />
+                        className="absolute inset-0 w-full h-full"
+                    >
+                        {/* Desktop Image */}
+                        <img 
+                            src={webBanners[currentSlide].desktopImage} 
+                            alt={webBanners[currentSlide].title} 
+                            className="hidden md:block w-full h-full object-cover object-center absolute inset-0 z-0"
+                        />
+                        {/* Mobile Image */}
+                        <img 
+                            src={webBanners[currentSlide].mobileImage} 
+                            alt={webBanners[currentSlide].title} 
+                            className="block md:hidden w-full h-full object-cover object-center absolute inset-0 z-0"
+                        />
+                        {/* Dark Gradient Overlay for Text Readability */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#070B1F]/90 via-[#070B1F]/60 to-transparent z-10"></div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#070B1F]/90 via-transparent to-transparent md:hidden z-10"></div>
+                    </motion.div>
                 </AnimatePresence>
 
-                <div className="relative z-20 w-full max-w-3xl h-full flex flex-col justify-center p-8 md:p-12">
+                <div className="relative z-20 px-6 md:px-12 py-10 md:py-14 max-w-2xl">
                     <motion.div
                         key={`text-${currentSlide}`}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
+                        transition={{ delay: 0.2, duration: 0.5 }}
                     >
-                        <Badge variant="premium" className="mb-4">
+                        <Badge variant="glow-blue" className="mb-4 inline-flex shadow-[0_0_15px_rgba(77,124,255,0.4)]">
                             <Sparkles size={12} className="mr-1" />
                             {webBanners[currentSlide].highlight}
                         </Badge>
-                        <h1 className="text-3xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 tracking-tight mb-4 leading-tight">
+                        <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]">
                             {webBanners[currentSlide].title}
                         </h1>
-                        <p className="text-[#A9B2D0] text-sm md:text-base max-w-xl leading-relaxed font-medium">
+                        <p className="text-white/90 text-sm md:text-base max-w-xl leading-relaxed font-medium drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
                             {webBanners[currentSlide].desc}
                         </p>
                         <div className="mt-6">
