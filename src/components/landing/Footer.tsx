@@ -24,13 +24,24 @@ export const Footer = () => {
 
                     {/* Links */}
                     <nav className="flex flex-wrap items-center gap-6">
-                        {['Hakkımızda', 'Gizlilik', 'Kullanım Koşulları', 'İletişim'].map((link) => (
+                        {[
+                            { label: 'Hakkımızda', path: '#' },
+                            { label: 'Gizlilik', path: '/gizlilik' },
+                            { label: 'Kullanım Koşulları', path: '#' },
+                            { label: 'İletişim', path: '#' }
+                        ].map((link) => (
                             <a
-                                key={link}
-                                href="#"
-                                className="text-[13px] text-gray-500 hover:text-gray-300 font-body transition-colors duration-200"
+                                key={link.label}
+                                href={link.path !== '#' ? link.path : undefined}
+                                onClick={(e) => {
+                                    if (link.path !== '#') {
+                                        e.preventDefault();
+                                        navigate(link.path);
+                                    }
+                                }}
+                                className="text-[13px] text-gray-500 hover:text-gray-300 font-body transition-colors duration-200 cursor-pointer"
                             >
-                                {link}
+                                {link.label}
                             </a>
                         ))}
                     </nav>

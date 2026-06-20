@@ -7,6 +7,7 @@ import PrivateRoute from './components/PrivateRoute';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import Home from './pages/Home';
 import Talepler from './pages/Talepler';
 import TaleplerCreate from './pages/talepler/TaleplerCreate';
@@ -46,6 +47,7 @@ const AppContent = () => {
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<Landing />} />
+      <Route path="/gizlilik" element={<PrivacyPolicy />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
